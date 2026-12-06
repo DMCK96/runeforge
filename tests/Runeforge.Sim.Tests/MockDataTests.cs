@@ -135,4 +135,30 @@ public class MockDataTests
         Assert.True(world.Run("S = EXPANSION1 .. LEVEL_CAP .. tostring(FLAG)"), string.Join("; ", world.Errors));
         Assert.Equal("Burning80true", world.GlobalString("S"));
     }
+
+    [Fact]
+    public void NumbersSetFromCodeReadTheSameAsNumbersParsedFromJson()
+    {
+        var world = new SimWorld();
+        var data = new MockData();
+        data.Root["realms"] = new System.Text.Json.Nodes.JsonObject
+        {
+            ["categories"] = new System.Text.Json.Nodes.JsonArray("One", "All"),
+            ["list"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject
+            {
+                ["name"] = "A", ["characters"] = 7, ["category"] = 1, ["expansion"] = 2, ["gameMode"] = 1, ["image"] = "Art",
+                ["unlocked"] = true, ["page"] = 3, ["index"] = 4, ["descriptionSpell"] = 0,
+            }),
+        };
+        data.Root["player"] = new System.Text.Json.Nodes.JsonObject { ["level"] = 60 };
+        world.Data = data;
+
+        Assert.True(world.Run("INFO, CHARS = GetRealmInfo(2, 1) NAME, TABCHARS = GetRealmInfo(1, 1) N = GetNumRealms(1)"), string.Join("; ", world.Errors));
+
+        Assert.Equal("A!2!1!Art!1!3!4!0", world.GlobalString("INFO"));
+        Assert.Equal("7", world.GlobalString("CHARS"));
+        Assert.Equal("7", world.GlobalString("TABCHARS"));
+        Assert.Equal("1", world.GlobalString("N"));
+        Assert.Equal(60, data.GetNumber("player.level"));
+    }
 }

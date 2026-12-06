@@ -684,8 +684,7 @@ public partial class MainWindow : Window
         {
             vm.Status = "Preparing the simulator (scanning the client's Lua and toc files) ...";
             var all = await Task.Run(() => GameUiCatalog.Scan(root, null, [".xml", ".lua", ".toc"]));
-            var textures = await Task.Run(() => SimulationSession.ScanTextures(root));
-            var session = new SimulationSession(all, chosen) { Textures = textures };
+            var session = new SimulationSession(all, chosen) { ClientRoot = root };
             new SimulationWindow(session, () => vm.Project, (project, status) => vm.LoadSimulated(project, status)).Show(this);
         }
         else if (chosen is not null)

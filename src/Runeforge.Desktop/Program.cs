@@ -161,15 +161,28 @@ internal static class Program
                 return 2;
             }
 
-            var session = new SimulationSession(entries, target) { Textures = SimulationSession.ScanTextures(client) };
+            var session = new SimulationSession(entries, target) { ClientRoot = client };
             var loaded = session.Run();
             File.WriteAllText(Path.GetFullPath(args[simIndex + 3]), ProjectCodec.Serialize(session.Panel!));
             Console.WriteLine($"loaded={loaded} frames={session.Panel!.Frames.Count} errors={session.Errors.Count} missingTemplates={session.World!.MissingTemplates.Count} missingApis={session.Missing.Count}");
+            if (Environment.GetEnvironmentVariable("RUNEFORGE_SIM_PROBE") is { Length: > 0 } probe)
+            {
+                var before = session.World.Output.Count;
+                if (!session.World.Run(File.Exists(probe) ? File.ReadAllText(probe) : probe, "probe"))
+                    Console.WriteLine("PROBE ERROR " + session.World.Errors[^1]);
+                foreach (var line in session.World.Output.Skip(before))
+                    Console.WriteLine("PROBE " + line);
+            }
+
             if (Environment.GetEnvironmentVariable("RUNEFORGE_SIM_ENV") == "1")
             {
                 foreach (var error in session.EnvironmentProblems)
                     Console.WriteLine("ENV " + error);
             }
+
+            Console.WriteLine("TIMINGS " + string.Join(", ", session.Timings));
+            if (session.PlaceholderStrings.Count > 0)
+                Console.WriteLine("PLACEHOLDERS " + string.Join(", ", session.PlaceholderStrings));
 
             foreach (var error in session.Errors.Take(30))
                 Console.WriteLine("ERROR " + error);
@@ -220,9 +233,11 @@ internal static class Program
             }
 
             var wanted = args[readGameIndex + 2].Replace('/', '\\');
-            var found = GameUiCatalog.Scan(Path.GetFullPath(args[readGameIndex + 1]), null, [".xml", ".lua", ".toc"])
+            var readRoot = Path.GetFullPath(args[readGameIndex + 1]);
+            var found = GameUiCatalog.Scan(readRoot, null, [".xml", ".lua", ".toc"])
                 .FirstOrDefault(e => e.Path.Equals(wanted, StringComparison.OrdinalIgnoreCase));
-            var bytes = found is null ? null : GameUiCatalog.Read(found);
+            var text = found is null ? new ClientFileSource([], null, GameUiCatalog.DiscoverArchives(readRoot)).ReadText(wanted) : null;
+            var bytes = found is not null ? GameUiCatalog.Read(found) : text is null ? null : System.Text.Encoding.UTF8.GetBytes(text);
             if (bytes is null)
             {
                 Console.Error.WriteLine("The client has no such UI file.");
@@ -230,7 +245,7 @@ internal static class Program
             }
 
             File.WriteAllBytes(Path.GetFullPath(args[readGameIndex + 3]), bytes);
-            Console.WriteLine($"Wrote {bytes.Length} bytes from {found!.Path}.");
+            Console.WriteLine($"Wrote {bytes.Length} bytes from {found?.Path ?? wanted + " (not in any listfile)"}.");
             return 0;
         }
 

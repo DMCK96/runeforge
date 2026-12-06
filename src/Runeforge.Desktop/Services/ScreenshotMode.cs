@@ -75,7 +75,10 @@ public static class ScreenshotMode
             if (Simulate)
             {
                 var all = await Task.Run(() => Assets.GameUiCatalog.Scan(GameClientPath, null, [".xml", ".lua", ".toc"]));
-                var session = new Assets.SimulationSession(all, all.First(e => e.Path.Equals(entry.Path, StringComparison.OrdinalIgnoreCase)));
+                var session = new Assets.SimulationSession(all, all.First(e => e.Path.Equals(entry.Path, StringComparison.OrdinalIgnoreCase)))
+                {
+                    ClientRoot = GameClientPath,
+                };
                 var simWindow = new Views.SimulationWindow(session, () => vm.Project, (project, status) => vm.LoadSimulated(project, status));
                 simWindow.Show();
                 for (var i = 0; i < 600 && !simWindow.Finished; i++)

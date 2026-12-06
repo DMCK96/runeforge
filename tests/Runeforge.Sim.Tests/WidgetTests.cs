@@ -183,10 +183,10 @@ public class WidgetTests
             D = tostring(c:IsVisible())
             """);
 
-        Assert.Equal("false", world.GlobalString("A"));
-        Assert.Equal("true", world.GlobalString("B"));
-        Assert.Equal("false", world.GlobalString("C"));
-        Assert.Equal("true", world.GlobalString("D"));
+        Assert.Equal("nil", world.GlobalString("A"));
+        Assert.Equal("1", world.GlobalString("B"));
+        Assert.Equal("nil", world.GlobalString("C"));
+        Assert.Equal("1", world.GlobalString("D"));
     }
 
     [Fact]
@@ -266,7 +266,7 @@ public class WidgetTests
             """);
 
         Assert.Equal("Go", world.GlobalString("TEXT"));
-        Assert.Equal("false", world.GlobalString("ENABLED"));
+        Assert.Equal("nil", world.GlobalString("ENABLED"));
         Assert.Equal("Interface\\Buttons\\Up", world.GlobalString("NORMAL"));
     }
 

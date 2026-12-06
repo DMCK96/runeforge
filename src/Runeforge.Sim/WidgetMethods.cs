@@ -68,6 +68,9 @@ internal sealed class WidgetMethods
 
     private static DynValue Bool(bool value) => DynValue.NewBoolean(value);
 
+    /// <summary>The 3.3.5a client's predicates (<c>IsShown</c>, <c>IsEnabled</c>, <c>GetChecked</c>) return 1 or nil, not booleans; code compares them with <c>== 1</c>.</summary>
+    private static DynValue Flag(bool value) => value ? DynValue.NewNumber(1) : DynValue.Nil;
+
     private void Stub(Table table, params string[] names)
     {
         foreach (var name in names)
@@ -100,8 +103,8 @@ internal sealed class WidgetMethods
         });
         Def(t, "Show", (o, _) => { SetShown(o, true); return DynValue.Nil; });
         Def(t, "Hide", (o, _) => { SetShown(o, false); return DynValue.Nil; });
-        Def(t, "IsShown", (o, _) => Bool(o.Shown));
-        Def(t, "IsVisible", (o, _) => Bool(o.IsVisible));
+        Def(t, "IsShown", (o, _) => Flag(o.Shown));
+        Def(t, "IsVisible", (o, _) => Flag(o.IsVisible));
         Def(t, "GetLeft", (o, _) => Edge(o, r => r.Left + _world.Screen.Width / 2));
         Def(t, "GetRight", (o, _) => Edge(o, r => r.Right + _world.Screen.Width / 2));
         Def(t, "GetBottom", (o, _) => Edge(o, r => r.Bottom + _world.Screen.Height / 2));
@@ -131,6 +134,12 @@ internal sealed class WidgetMethods
         Def(t, "GetSize", (o, _) => DynValue.NewTuple(
             Number(o.Width > 0 ? o.Width : Rect(o)?.Width ?? 0), Number(o.Height > 0 ? o.Height : Rect(o)?.Height ?? 0)));
         Def(t, "SetShown", (o, a) => { SetShown(o, a.Bool(0)); return DynValue.Nil; });
+        if (kind == SimKind.Texture)
+        {
+            Stub(t, "SetDollyStartCoords", "SetDollyEndCoords", "SetDollyTimeScale", "MoveDollyForward", "MoveDollyBackward",
+                "ResetDolly");
+        }
+
         Def(t, "HookEvent", (o, a) => { o.HookedEvents.Add(a.Str(0) ?? string.Empty); return DynValue.Nil; });
         Def(t, "UnhookEvent", (o, a) => { o.HookedEvents.Remove(a.Str(0) ?? string.Empty); return DynValue.Nil; });
         Def(t, "ClearAndSetPoint", (o, a) =>
@@ -223,7 +232,7 @@ internal sealed class WidgetMethods
         Def(t, "SetScale", (o, a) => { o.Scale = a.Num(0, 1); return DynValue.Nil; });
         Def(t, "GetScale", (o, _) => Number(o.Scale));
         Def(t, "EnableMouse", (o, a) => { o.MouseEnabled = a.Bool(0); return DynValue.Nil; });
-        Def(t, "IsMouseEnabled", (o, _) => Bool(o.MouseEnabled));
+        Def(t, "IsMouseEnabled", (o, _) => Flag(o.MouseEnabled));
         Def(t, "SetID", (o, a) => { o.Id = (int)a.Num(0); return DynValue.Nil; });
         Def(t, "GetID", (o, _) => Number(o.Id));
         Def(t, "GetNumChildren", (o, _) => Number(o.Children.Count));
@@ -296,7 +305,7 @@ internal sealed class WidgetMethods
         Def(t, "GetText", (o, _) => Text(o.Text));
         Def(t, "Enable", (o, _) => { o.Enabled = true; return DynValue.Nil; });
         Def(t, "Disable", (o, _) => { o.Enabled = false; return DynValue.Nil; });
-        Def(t, "IsEnabled", (o, _) => Bool(o.Enabled));
+        Def(t, "IsEnabled", (o, _) => Flag(o.Enabled));
         Def(t, "Click", (o, _) => { _world.CallScript(o, "OnClick", Text("LeftButton"), Bool(false)); return DynValue.Nil; });
         foreach (var state in kind == SimKind.CheckButton
                      ? new[] { "Normal", "Pushed", "Highlight", "Disabled", "Checked", "DisabledChecked" }
@@ -319,7 +328,7 @@ internal sealed class WidgetMethods
         if (kind == SimKind.CheckButton)
         {
             Def(t, "SetChecked", (o, a) => { o.Value = a.Bool(0) ? 1 : 0; return DynValue.Nil; });
-            Def(t, "GetChecked", (o, _) => Bool(o.Value > 0));
+            Def(t, "GetChecked", (o, _) => Flag(o.Value > 0));
         }
     }
 
@@ -433,6 +442,8 @@ internal sealed class WidgetMethods
         Def(t, "GetJustifyV", (o, _) => Text(o.JustifyV ?? "MIDDLE"));
         Def(t, "SetTextColor", (o, a) => { o.Color = [a.Num(0), a.Num(1), a.Num(2), a.Num(3, 1)]; _world.Touch(); return DynValue.Nil; });
         Def(t, "GetTextColor", (o, _) => o.Color is { } c ? DynValue.NewTuple(c.Select(Number).ToArray()) : DynValue.NewTuple(Number(1), Number(1), Number(1), Number(1)));
+        Def(t, "SetVertexColor", (o, a) => { o.Color = [a.Num(0), a.Num(1), a.Num(2), a.Num(3, 1)]; _world.Touch(); return DynValue.Nil; });
+        Def(t, "GetVertexColor", (o, _) => o.Color is { } c ? DynValue.NewTuple(c.Select(Number).ToArray()) : DynValue.NewTuple(Number(1), Number(1), Number(1), Number(1)));
         Def(t, "GetStringWidth", (o, _) => Number((o.Text?.Length ?? 0) * o.FontSize * 0.5));
         Def(t, "GetStringHeight", (o, _) => Number(o.FontSize));
         Def(t, "SetDrawLayer", (o, a) => { o.DrawLayer = a.Str(0) ?? "ARTWORK"; _world.Touch(); return DynValue.Nil; });
@@ -528,8 +539,7 @@ internal sealed class WidgetMethods
         if (item == _world.UIParent)
             return Runeforge.Core.Geometry.LayoutResolver.ScreenRect(_world.Screen);
 
-        var (_, layout) = _world.Layout();
-        return layout.Rects.TryGetValue(_world.InternalName(item), out var rect) ? rect : null;
+        return _world.RectOf(item);
     }
 
     private DynValue Edge(SimObject item, Func<Runeforge.Core.Geometry.FrameRect, double> pick) =>

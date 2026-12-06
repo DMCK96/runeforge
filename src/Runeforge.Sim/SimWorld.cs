@@ -19,8 +19,7 @@ public sealed partial class SimWorld
     private readonly WidgetMethods _methods;
     private int _version;
     private int _layoutVersion = -1;
-    private LayoutResult? _layout;
-    private Project? _layoutProject;
+    private readonly Dictionary<SimObject, FrameRect?> _rects = [];
 
     public SimWorld(Screen? screen = null, SimProfile profile = SimProfile.Stock335)
     {
@@ -201,6 +200,9 @@ public sealed partial class SimWorld
 
     public DynValue Global(string name) => _lua.Globals.Get(name);
 
+    /// <summary>Sets a global string, as the client's string tables would.</summary>
+    public void DefineString(string name, string value) => _lua.Globals[name] = DynValue.NewString(value);
+
     public string? GlobalString(string name)
     {
         var value = Global(name);
@@ -223,7 +225,7 @@ public sealed partial class SimWorld
 
             if (value.TryGetValue<string>(out var text))
                 _lua.Globals[name] = DynValue.NewString(text);
-            else if (value.TryGetValue<double>(out var number))
+            else if (MockData.AsNumber(value) is { } number)
                 _lua.Globals[name] = DynValue.NewNumber(number);
             else if (value.TryGetValue<bool>(out var flag))
                 _lua.Globals[name] = DynValue.NewBoolean(flag);
@@ -382,16 +384,50 @@ public sealed partial class SimWorld
         _ => DynValue.NewString(Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty),
     };
 
-    /// <summary>The resolved layout of the current frame tree, recomputed only after the tree changed.</summary>
-    internal (Project Project, LayoutResult Layout) Layout()
+    /// <summary>
+    /// The resolved rectangle of one frame or region, or null when it cannot be placed. Only the frames it depends on (its
+    /// parents and anchor targets, transitively) are laid out, and the results are kept until the tree next changes: a
+    /// panel asks for sizes thousands of times while it builds itself, and laying out every frame for each question is
+    /// what made loading large panels slow.
+    /// </summary>
+    internal FrameRect? RectOf(SimObject item)
     {
-        if (_layout is null || _layoutVersion != _version)
+        if (_layoutVersion != _version)
         {
-            _layoutProject = Snapshot();
-            _layout = LayoutResolver.Resolve(_layoutProject);
+            _rects.Clear();
             _layoutVersion = _version;
         }
 
-        return (_layoutProject!, _layout);
+        if (_rects.TryGetValue(item, out var cached))
+            return cached;
+
+        var closure = LayoutClosure(item);
+        var layout = LayoutResolver.Resolve(Build(closure, clip: false));
+        foreach (var member in closure)
+            _rects[member] = layout.Rects.TryGetValue(InternalName(member), out var rect) ? rect : null;
+        return _rects[item];
+    }
+
+    private HashSet<SimObject> LayoutClosure(SimObject item)
+    {
+        var closure = new HashSet<SimObject>();
+        var pending = new Stack<SimObject>();
+        pending.Push(item);
+        while (pending.Count > 0)
+        {
+            var next = pending.Pop();
+            if (next == UIParent || !closure.Add(next))
+                continue;
+
+            if (next.Parent is { } parent)
+                pending.Push(parent);
+            foreach (var point in next.Points)
+            {
+                if (point.RelativeTo is { } target)
+                    pending.Push(target);
+            }
+        }
+
+        return closure;
     }
 }

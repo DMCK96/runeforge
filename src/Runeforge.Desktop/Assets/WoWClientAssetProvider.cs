@@ -148,6 +148,54 @@ public sealed class ManagedMpqArchiveReader : IWoWArchiveReader
     }
 }
 
+/// <summary>
+/// Reads entries from archives it keeps open, for callers that look up many paths in the same archives (the simulator
+/// asks every archive for each file a listfile does not name). Opening an MPQ parses its tables, so doing it once per
+/// archive instead of once per lookup is what keeps those lookups cheap.
+/// </summary>
+public sealed class CachedMpqArchiveReader : IWoWArchiveReader, IDisposable
+{
+    private readonly Dictionary<string, Nmpq.IMpqArchive?> _open = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ManagedMpqArchiveReader _fallback = new();
+    private readonly object _gate = new();
+
+    public bool TryRead(string archivePath, string entryPath, out byte[]? bytes)
+    {
+        lock (_gate)
+        {
+            if (!_open.TryGetValue(archivePath, out var archive))
+            {
+                try
+                {
+                    archive = Nmpq.MpqArchive.Open(archivePath);
+                }
+                catch (Exception ex) when (ex is Nmpq.MpqParsingException or IOException or InvalidDataException)
+                {
+                    archive = null;
+                }
+
+                _open[archivePath] = archive;
+            }
+
+            if (archive is null)
+                return _fallback.TryRead(archivePath, entryPath, out bytes);
+
+            bytes = archive.ReadFile(entryPath);
+            return bytes is { Length: > 0 };
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            foreach (var archive in _open.Values)
+                archive?.Dispose();
+            _open.Clear();
+        }
+    }
+}
+
 /// <summary>Validates a 3.3.5a client and materializes only requested Interface assets.</summary>
 public sealed class WoWClientAssetProvider : IWoWClientAssetProvider
 {

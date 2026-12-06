@@ -390,4 +390,25 @@ public class GeometryTests
     {
         Assert.Null(LayoutResolver.Resolve(ProjectFactory.Create("empty", [])).Bounds);
     }
+
+    [Fact]
+    public void RegionsPaintWithTheirFrameByDrawLayerAndBeforeChildFrames()
+    {
+        FrameDef Region(string name, FrameKind kind, string layer) => new()
+        {
+            Name = name, Parent = "Tab", Kind = kind, Width = 10, Height = 10,
+            Visual = new FrameVisual { DrawLayer = layer },
+        };
+
+        var project = ProjectFactory.Create("tabs", [
+            new FrameDef { Name = "Tab", Width = 100, Height = 40 },
+            Region("Label", FrameKind.FONTSTRING, "ARTWORK"),
+            new FrameDef { Name = "Child", Parent = "Tab", Width = 20, Height = 20 },
+            Region("Checked", FrameKind.TEXTURE, "BORDER"),
+            Region("Glow", FrameKind.TEXTURE, "HIGHLIGHT"),
+            Region("Back", FrameKind.TEXTURE, "BACKGROUND"),
+        ]);
+
+        Assert.Equal(["Tab", "Back", "Checked", "Label", "Glow", "Child"], LayoutResolver.ComputePaintOrder(project));
+    }
 }

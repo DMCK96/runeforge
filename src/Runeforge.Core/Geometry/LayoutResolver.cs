@@ -240,6 +240,17 @@ public static class LayoutResolver
         return new AnchorOutcome(FrameRect.FromSize(left, top, width, height), notes0);
     }
 
+    private static bool IsRegion(FrameDef frame) => frame.Kind is FrameKind.TEXTURE or FrameKind.FONTSTRING;
+
+    private static int LayerRank(string? layer) => layer?.ToUpperInvariant() switch
+    {
+        "BACKGROUND" => 0,
+        "BORDER" => 1,
+        "OVERLAY" => 3,
+        "HIGHLIGHT" => 4,
+        _ => 2,
+    };
+
     private static string Describe(double value) => value == Math.Floor(value)
         ? value.ToString("0", System.Globalization.CultureInfo.InvariantCulture)
         : value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
@@ -248,16 +259,27 @@ public static class LayoutResolver
     /// Draw order: shallower frames first, then stratum, then level, then authored order.
     /// Depth keeps parents behind their children, which is what makes nested frames
     /// readable when they overlap.
+    /// <para>
+    /// Textures and font strings are drawn with the frame that owns them, as the client does: after the frame, before its
+    /// child frames, and among themselves by draw layer (BACKGROUND, BORDER, ARTWORK, OVERLAY, HIGHLIGHT) before
+    /// authored order. A checked tab texture in BORDER therefore stays under its ARTWORK label even when it was created
+    /// later.
+    /// </para>
     /// </summary>
     public static IReadOnlyList<string> ComputePaintOrder(Project project)
     {
         var depth = FrameHierarchy.Depths(project);
+        var byName = project.Frames.GroupBy(f => f.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+
+        FrameDef Owner(FrameDef frame) =>
+            IsRegion(frame) && frame.Parent is { } parent && byName.TryGetValue(parent, out var owner) ? owner : frame;
 
         var sourceOrder = project.Frames
-            .Select((frame, index) => (frame, index))
-            .OrderBy(e => depth.TryGetValue(e.frame.Name, out var d) ? d : 0)
-            .ThenBy(e => StratumRank(e.frame.StratumOrDefault))
-            .ThenBy(e => e.frame.LevelOrDefault)
+            .Select((frame, index) => (frame, index, owner: Owner(frame)))
+            .OrderBy(e => depth.TryGetValue(e.owner.Name, out var d) ? d : 0)
+            .ThenBy(e => StratumRank(e.owner.StratumOrDefault))
+            .ThenBy(e => e.owner.LevelOrDefault)
+            .ThenBy(e => ReferenceEquals(e.owner, e.frame) ? -1 : LayerRank(e.frame.Visual?.DrawLayer))
             .ThenBy(e => e.index)
             .Select(e => e.frame.Name)
             .ToList();

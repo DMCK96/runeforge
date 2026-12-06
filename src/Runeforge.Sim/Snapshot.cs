@@ -20,14 +20,17 @@ public sealed partial class SimWorld
     /// </summary>
     public Project Snapshot(int fromSerial) => Build(fromSerial, clip: true);
 
-    private Project Build(int fromSerial, bool clip)
+    private Project Build(int fromSerial, bool clip) =>
+        Build(_objects.Where(o => o != UIParent && o.Serial >= fromSerial).ToHashSet(), clip);
+
+    private Project Build(HashSet<SimObject> included, bool clip)
     {
         var frames = new List<FrameDef>();
-        var included = _objects.Where(o => o != UIParent && o.Serial >= fromSerial).ToHashSet();
-        foreach (var item in _objects.Where(included.Contains))
+        foreach (var item in included.OrderBy(o => o.Serial))
         {
             var primary = item.Points.Count > 0 ? item.Points[0] : null;
             var scale = clip ? EffectiveScale(item) : 1.0;
+            var (width, height) = clip ? SizeForEditor(item) : (item.Width, item.Height);
             var extra = item.Points.Skip(1).Select(p => FrameAnchor.Create(
                 Parse(p.Point), AnchorTarget(item, p, included), Parse(p.RelativePoint), p.X * scale, p.Y * scale)).ToArray();
 
@@ -37,8 +40,8 @@ public sealed partial class SimWorld
                 Parent = item.Parent is null || !included.Contains(item.Parent) ? null : InternalName(item.Parent),
                 Kind = KindOf(item.Kind),
                 WidgetType = item.Tag is { } tag ? tag : WidgetTypeOf(item.Kind),
-                Width = item.Width * scale,
-                Height = item.Height * scale,
+                Width = width * scale,
+                Height = height * scale,
                 Point = primary is null ? AnchorPoint.TOPLEFT : Parse(primary.Point),
                 RelativeTo = primary is null ? null : AnchorTarget(item, primary, included),
                 RelativePoint = primary is null ? AnchorPoint.TOPLEFT : Parse(primary.RelativePoint),
@@ -46,7 +49,7 @@ public sealed partial class SimWorld
                 OffsetY = (primary?.Y ?? 0) * scale,
                 ExtraAnchors = extra,
                 SetAllPoints = item.SetAllPoints,
-                Visible = item.Shown,
+                Visible = item.Shown && (!clip || ShownAtRest(item)),
                 Anonymous = item.Name is null,
                 Inherits = item.Inherits,
                 Stratum = item.Strata is { } s && Enum.TryParse<Stratum>(s, out var parsed) ? parsed : null,
@@ -93,6 +96,52 @@ public sealed partial class SimWorld
         return hidden.Count == 0
             ? project
             : project with { Frames = [.. project.Frames.Select(f => hidden.Contains(f.Name) ? f with { Visible = false } : f)] };
+    }
+
+    /// <summary>
+    /// Whether the client draws a region when nothing is hovered or pressed: the HIGHLIGHT layer shows only under the
+    /// mouse, a button's pushed and disabled textures only in those states, and its checked texture only when checked.
+    /// The editor shows the panel at rest, so it hides the rest.
+    /// </summary>
+    private static bool ShownAtRest(SimObject item)
+    {
+        if (!item.IsRegion)
+            return true;
+        if (item.DrawLayer == "HIGHLIGHT")
+            return false;
+
+        var owner = item.Parent;
+        return item.FontObject switch
+        {
+            "PushedTexture" => false,
+            "HighlightTexture" => false,
+            "DisabledTexture" => owner is { Enabled: false },
+            "DisabledCheckedTexture" => owner is { Enabled: false } && owner.Value > 0,
+            "CheckedTexture" => owner is { Value: > 0 },
+            "NormalTexture" => owner is not { Enabled: false } || !HasRegion(owner, "DisabledTexture"),
+            _ => true,
+        };
+    }
+
+    private static bool HasRegion(SimObject owner, string state) =>
+        owner.Regions.Any(r => r.Kind == SimKind.Texture && r.FontObject == state && r.Texture is not null);
+
+    /// <summary>
+    /// A font string with no size of its own takes the size of its text in the client, so one anchored by a single point
+    /// still shows. The editor needs that size to draw it; it is estimated from the font height and the length of the
+    /// visible text (colour codes removed). Anchors that stretch it still win in the layout.
+    /// </summary>
+    private (double Width, double Height) SizeForEditor(SimObject item)
+    {
+        if (item.Kind != SimKind.FontString || string.IsNullOrEmpty(item.Text) || (item.Width > 0 && item.Height > 0))
+            return (item.Width, item.Height);
+
+        var fontHeight = FontHeight(item.FontObject) ?? item.FontSize;
+        var visible = System.Text.RegularExpressions.Regex.Replace(item.Text, @"\|c[0-9a-fA-F]{8}|\|r|\|T[^|]*\|t", string.Empty);
+        var lines = visible.Split('\n');
+        var width = item.Width > 0 ? item.Width : Math.Ceiling(lines.Max(l => l.Length) * fontHeight * 0.55);
+        var height = item.Height > 0 ? item.Height : Math.Ceiling(fontHeight * 1.2 * lines.Length);
+        return (width, height);
     }
 
     /// <summary>
@@ -148,7 +197,8 @@ public sealed partial class SimWorld
         }
 
         if (item.Kind == SimKind.FontString || (item.Kind is SimKind.Button or SimKind.CheckButton && item.ButtonFontString is null && (item.Text is not null || item.FontObject is not null)))
-            text = new TextVisual(item.Text, item.JustifyH, item.JustifyV, item.Kind == SimKind.FontString ? item.FontObject : null);
+            text = new TextVisual(item.Text, item.JustifyH ?? (item.Kind == SimKind.FontString ? "CENTER" : null),
+                item.JustifyV ?? (item.Kind == SimKind.FontString ? "MIDDLE" : null), item.Kind == SimKind.FontString ? item.FontObject : null);
 
         if (item.Kind == SimKind.StatusBar)
         {

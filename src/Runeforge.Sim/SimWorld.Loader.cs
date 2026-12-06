@@ -129,13 +129,32 @@ public sealed partial class SimWorld
     private readonly HashSet<string> _loadedScripts = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<string>> _deferredErrors = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The height a named font object (a <c>&lt;Font&gt;</c> or <c>&lt;FontString&gt;</c> template) declares, following what it inherits.</summary>
+    internal double? FontHeight(string? fontObject)
+    {
+        for (var depth = 0; fontObject is { Length: > 0 } && depth < 8; depth++)
+        {
+            if (!_templates.TryGetValue(fontObject, out var element))
+                return null;
+
+            if (element.Child("FontHeight") is { } height && ReadNumber(height.Child("AbsValue") ?? height, "val") is { } size)
+                return size;
+            if (ReadNumber(element, "height") is { } attribute)
+                return attribute;
+
+            fontObject = (string?)element.Attribute("inherits");
+        }
+
+        return null;
+    }
+
     /// <summary>Registers the <c>virtual="true"</c> templates of an XML file without instantiating anything.</summary>
     public void RegisterTemplates(string xml)
     {
         try
         {
             var document = XDocument.Parse(xml.TrimStart('\uFEFF'));
-            foreach (var element in document.Descendants().Where(IsVirtual))
+            foreach (var element in document.Descendants().Where(IsTemplate))
             {
                 if ((string?)element.Attribute("name") is { Length: > 0 } name)
                     _templates[name] = element;
@@ -168,7 +187,7 @@ public sealed partial class SimWorld
         }
 
         var before = Errors.Count;
-        foreach (var virtualElement in root.Descendants().Where(IsVirtual))
+        foreach (var virtualElement in root.Descendants().Where(IsTemplate))
         {
             if ((string?)virtualElement.Attribute("name") is { Length: > 0 } name)
                 _templates[name] = new XElement(virtualElement);
@@ -179,6 +198,9 @@ public sealed partial class SimWorld
         ResolvePendingAnchors();
         return Errors.Count == before;
     }
+
+    /// <summary>Virtual templates, and named font objects, which other elements inherit from by name.</summary>
+    private static bool IsTemplate(XElement element) => IsVirtual(element) || element.Name.LocalName == "Font";
 
     private static bool IsVirtual(XElement element) =>
         string.Equals((string?)element.Attribute("virtual"), "true", StringComparison.OrdinalIgnoreCase);

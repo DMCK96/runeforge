@@ -25,18 +25,14 @@ public sealed partial class SimulationSession
 
     public MockData Data { get; set; }
 
-    /// <summary>The client's texture paths without extension, so <c>GetTexture</c> can tell a missing file from an existing one.</summary>
-    public IReadOnlySet<string>? Textures { get; set; }
+    /// <summary>
+    /// Global strings the panel reads that neither the client's files nor the mock data's <c>globals</c> define. Each
+    /// stands in as its own name; give it real text under <c>globals</c> in the mock data.
+    /// </summary>
+    public IReadOnlyList<string> PlaceholderStrings { get; private set; } = [];
 
-    public static HashSet<string> ScanTextures(string clientRoot) => new(
-        GameUiCatalog.Scan(clientRoot, null, [".blp", ".tga"]).Select(e => TextureKey(e.Path)), StringComparer.OrdinalIgnoreCase);
-
-    private static string TextureKey(string path)
-    {
-        var normalized = DictionaryFileSource.Normalize(path);
-        var dot = normalized.LastIndexOf('.');
-        return dot > normalized.LastIndexOf((char)92) ? normalized[..dot] : normalized;
-    }
+    /// <summary>The client folder, so files its archives hold but their listfiles do not name can still be read.</summary>
+    public string? ClientRoot { get; set; }
 
     /// <summary>Events fired after the panel loads, one per entry, as the game would when its screen opens.</summary>
     public IReadOnlyList<string> Events { get; set; }
@@ -53,11 +49,15 @@ public sealed partial class SimulationSession
     /// <summary>Builds a fresh world, loads the environment and the panel, fires the events and snapshots the panel.</summary>
     public bool Run()
     {
-        var files = new ClientFileSource(_entries);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var timings = new List<string>();
+        void Mark(string phase) { timings.Add($"{phase} {clock.ElapsedMilliseconds} ms"); clock.Restart(); }
+        _files?.Dispose();
+        var files = new ClientFileSource(_entries, null, ClientRoot is null ? null : GameUiCatalog.DiscoverArchives(ClientRoot));
+        _files = files;
         var world = new SimWorld(null, SimProfile.Ascension) { Files = files, Data = Data, InGlue = _target.Path.Contains((char)92 + "GlueXML" + (char)92, StringComparison.OrdinalIgnoreCase) };
         World = world;
-        if (Textures is { } textures)
-            world.TextureExists = file => textures.Contains(TextureKey(file));
+        world.TextureExists = file => files.TextureExists(file, ClientRoot);
 
         var targetPath = DictionaryFileSource.Normalize(_target.Path);
         foreach (var entry in _entries.Where(e => e.Path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
@@ -74,13 +74,16 @@ public sealed partial class SimulationSession
             world.LoadFile("Interface\\FrameXML\\GlobalStrings.lua");
 
         world.ApplyDataGlobals();
+        Mark("templates");
         LoadSharedXml(world, files);
+        Mark("shared");
 
         var environment = _target.Path.Contains("\\GlueXML\\", StringComparison.OrdinalIgnoreCase)
             ? "Interface\\GlueXML\\GlueXML.toc"
             : "Interface\\FrameXML\\FrameXML.toc";
         if (files.ReadText(environment) is not null)
             world.LoadToc(environment, path => ReplacedByTarget(path, targetPath));
+        Mark("toc");
 
         var directory = _target.Path[..(_target.Path.LastIndexOf((char)92) + 1)];
         foreach (var sibling in _entries.Where(e => e.Path.StartsWith(directory, StringComparison.OrdinalIgnoreCase)
@@ -92,14 +95,26 @@ public sealed partial class SimulationSession
             world.LoadFile(sibling.Path);
         }
 
+        var panelSources = _entries.Where(e => e.Path.StartsWith(directory, StringComparison.OrdinalIgnoreCase)
+                                               && e.Path.EndsWith(".lua", StringComparison.OrdinalIgnoreCase))
+            .Select(e => files.ReadText(e.Path) ?? string.Empty);
+        PlaceholderStrings = UndefinedStrings.Find(panelSources, name => !world.Global(name).IsNil());
+        foreach (var name in PlaceholderStrings)
+            world.DefineString(name, name);
+
         _environmentErrors = world.Errors.Count;
         var before = world.Objects.Count;
+        Mark("siblings");
         var ok = world.LoadFile(targetPath);
+        Mark("panel");
         foreach (var name in Events)
             world.FireEvent(name);
 
+        Mark("events");
         Panel = world.Snapshot(before) with { Name = Path.GetFileNameWithoutExtension(_target.FileName) };
         Panel = ShowTopLevel(Panel);
+        Mark("snapshot");
+        Timings = timings;
         return ok;
     }
 
@@ -167,7 +182,11 @@ public sealed partial class SimulationSession
                && target.StartsWith(directory, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>How long each phase of the last run took.</summary>
+    public IReadOnlyList<string> Timings { get; private set; } = [];
+
     private int _environmentErrors;
+    private ClientFileSource? _files;
 
     /// <summary>Errors raised while loading the client's base UI before the panel; they are the environment's, not the panel's.</summary>
     public int EnvironmentErrors => _environmentErrors;

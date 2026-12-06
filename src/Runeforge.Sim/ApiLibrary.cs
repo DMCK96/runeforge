@@ -65,7 +65,7 @@ internal static class ApiLibrary
                 return DynValue.Nil;
 
             string S(string k) => realm[k]?.GetValue<string>() ?? string.Empty;
-            double N(string k) => realm[k] is JsonValue v && v.TryGetValue<double>(out var n) ? n : 0;
+            double N(string k) => MockData.AsNumber(realm[k]) ?? 0;
             bool B(string k) => realm[k] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
             if (category >= (D().GetArray("realms.categories")?.Count ?? 0))
             {
@@ -97,6 +97,6 @@ internal static class ApiLibrary
         if (category <= 0 || category >= categories)
             return all;
 
-        return [.. all.Where(r => r is JsonObject o && o["category"] is JsonValue v && v.TryGetValue<int>(out var c) && c == category)];
+        return [.. all.Where(r => r is JsonObject o && MockData.AsNumber(o["category"]) == category)];
     }
 }

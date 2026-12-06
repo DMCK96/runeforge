@@ -23,8 +23,8 @@ public class ProfileTests
 
         Assert.Equal("30", world.GlobalString("W"));
         Assert.Equal("20", world.GlobalString("H"));
-        Assert.Equal("false", world.GlobalString("SHOWN"));
-        Assert.Equal("true", world.GlobalString("SHOWN2"));
+        Assert.Equal("nil", world.GlobalString("SHOWN"));
+        Assert.Equal("1", world.GlobalString("SHOWN2"));
     }
 
     [Fact]

@@ -54,10 +54,19 @@ public sealed class MockData
         Get(path) is JsonValue value && value.TryGetValue<string>(out var text) ? text : fallback;
 
     public double GetNumber(string path, double fallback = 0) =>
-        Get(path) is JsonValue value && value.TryGetValue<double>(out var number) ? number : fallback;
+        AsNumber(Get(path)) ?? fallback;
 
     public bool GetBool(string path, bool fallback = false) =>
         Get(path) is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : fallback;
+
+    /// <summary>
+    /// The number a node holds, whatever numeric type it was built with: values parsed from JSON and values set from code
+    /// (an <c>int</c> stays an <c>int</c> inside a <see cref="JsonValue"/>) both convert.
+    /// </summary>
+    public static double? AsNumber(JsonNode? node) =>
+        node is JsonValue value && value.GetValueKind() == JsonValueKind.Number
+            ? double.Parse(value.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture)
+            : null;
 
     public JsonArray? GetArray(string path) => Get(path) as JsonArray;
 

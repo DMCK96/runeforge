@@ -335,9 +335,11 @@ public sealed class VisualContentLayer : ICanvasLayer
         Color color)
     {
         const double size = 11;
-        var label = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+        var (plain, runs) = WowTextMarkup.Parse(text);
+        var label = new FormattedText(plain, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
             new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Normal), size,
             new SolidColorBrush(color));
+        ApplyRuns(label, plain, runs);
         var zoom = canvas.Viewport.Zoom;
         var placement = PreviewTextLayout.Place(host, label.Width, label.Height, zoom, justifyH, justifyV);
         using (context.PushClip(host))
@@ -357,6 +359,8 @@ public sealed class VisualContentLayer : ICanvasLayer
     {
         var size = Math.Max(1, style.Size);
         var color = ToColor(previewColor ?? style.Color);
+        var (plain, runs) = WowTextMarkup.Parse(text);
+        text = plain;
         var typeface = new Typeface(style.AvaloniaFamily, FontStyle.Normal, FontWeight.Normal);
         var zoom = canvas.Viewport.Zoom;
         var displayText = canvas.StockTemplates is { } stock
@@ -364,6 +368,7 @@ public sealed class VisualContentLayer : ICanvasLayer
             : text;
         var label = new FormattedText(displayText, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
             typeface, size, new SolidColorBrush(color));
+        ApplyRuns(label, displayText, runs);
         var justifyH = declaredJustifyH ?? style.JustifyH;
         var justifyV = declaredJustifyV ?? style.JustifyV;
         var placement = PreviewTextLayout.Place(host, label.Width, label.Height, zoom, justifyH, justifyV);
@@ -385,6 +390,17 @@ public sealed class VisualContentLayer : ICanvasLayer
                     context.DrawText(outline, offset);
             }
             context.DrawText(label, default);
+        }
+    }
+
+    /// <summary>Colours the runs that inline <c>|c</c> codes asked for, within what is actually displayed.</summary>
+    private static void ApplyRuns(FormattedText label, string displayed, IReadOnlyList<WowTextRun> runs)
+    {
+        foreach (var run in runs)
+        {
+            if (run.Color is not { } runColor || run.Start >= displayed.Length)
+                continue;
+            label.SetForegroundBrush(new SolidColorBrush(ToColor(runColor)), run.Start, Math.Min(run.Length, displayed.Length - run.Start));
         }
     }
 
