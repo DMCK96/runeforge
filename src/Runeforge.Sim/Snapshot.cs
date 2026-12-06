@@ -1,0 +1,110 @@
+using Runeforge.Core.Models;
+
+namespace Runeforge.Sim;
+
+public sealed partial class SimWorld
+{
+    /// <summary>The project-internal name of a frame or region: its global name, or a stable generated one.</summary>
+    internal string InternalName(SimObject item) =>
+        item.Name is { Length: > 0 } name ? name : $"{item.Kind}#{item.Serial}";
+
+    /// <summary>
+    /// Converts the live frame tree into a Runeforge project, so the renderer, inspector and exporters work on what the
+    /// panel's Lua built. UIParent is the screen, so it is not a frame of the project.
+    /// </summary>
+    public Project Snapshot()
+    {
+        var frames = new List<FrameDef>();
+        foreach (var item in _objects.Where(o => o != UIParent))
+        {
+            var primary = item.Points.Count > 0 ? item.Points[0] : null;
+            var extra = item.Points.Skip(1).Select(p => FrameAnchor.Create(
+                Parse(p.Point), AnchorTarget(item, p), Parse(p.RelativePoint), p.X, p.Y)).ToArray();
+
+            frames.Add(new FrameDef
+            {
+                Name = InternalName(item),
+                Parent = item.Parent is null || item.Parent == UIParent ? null : InternalName(item.Parent),
+                Kind = KindOf(item.Kind),
+                WidgetType = WidgetTypeOf(item.Kind),
+                Width = item.Width,
+                Height = item.Height,
+                Point = primary is null ? AnchorPoint.TOPLEFT : Parse(primary.Point),
+                RelativeTo = primary is null ? null : AnchorTarget(item, primary),
+                RelativePoint = primary is null ? AnchorPoint.TOPLEFT : Parse(primary.RelativePoint),
+                OffsetX = primary?.X ?? 0,
+                OffsetY = primary?.Y ?? 0,
+                ExtraAnchors = extra,
+                SetAllPoints = item.SetAllPoints,
+                Visible = item.Shown,
+                Anonymous = item.Name is null,
+                Inherits = item.Inherits,
+                Stratum = item.Strata is { } s && Enum.TryParse<Stratum>(s, out var parsed) ? parsed : null,
+                Level = item.Level,
+                Visual = VisualOf(item),
+            });
+        }
+
+        return new Project { Name = "Simulation", Screen = Screen, Frames = frames };
+    }
+
+    private string? AnchorTarget(SimObject item, SimPoint point)
+    {
+        if (point.RelativeTo is null)
+            return null;
+        if (point.RelativeTo == UIParent)
+            return item.Parent == UIParent || item.Parent is null ? null : "UIParent";
+        return InternalName(point.RelativeTo);
+    }
+
+    private static AnchorPoint Parse(string point) => Enum.Parse<AnchorPoint>(point, ignoreCase: true);
+
+    private static FrameKind KindOf(SimKind kind) => kind switch
+    {
+        SimKind.Frame => FrameKind.FRAME,
+        SimKind.Button or SimKind.CheckButton => FrameKind.BUTTON,
+        SimKind.StatusBar => FrameKind.STATUSBAR,
+        SimKind.Texture => FrameKind.TEXTURE,
+        SimKind.FontString => FrameKind.FONTSTRING,
+        _ => FrameKind.OTHER,
+    };
+
+    private static string? WidgetTypeOf(SimKind kind) => kind switch
+    {
+        SimKind.Frame or SimKind.Button or SimKind.StatusBar or SimKind.Texture or SimKind.FontString => null,
+        _ => kind.ToString(),
+    };
+
+    private static FrameVisual? VisualOf(SimObject item)
+    {
+        TextureVisual? texture = null;
+        TextVisual? text = null;
+        StatusBarVisual? bar = null;
+
+        if (item.Kind == SimKind.Texture && (item.Texture is not null || item.Color is not null))
+        {
+            var coords = item.TexCoords is { Length: 4 } c ? new TexCoords(c[0], c[1], c[2], c[3]) : TexCoords.Full;
+            var color = item.Color is { Length: 4 } k ? new ColorRgba(k[0], k[1], k[2], k[3]) : (ColorRgba?)null;
+            texture = new TextureVisual(item.Texture, coords, color, item.Alpha < 1 ? item.Alpha : null, null, item.BlendMode);
+        }
+
+        if (item.Kind is SimKind.FontString or SimKind.Button or SimKind.CheckButton && (item.Text is not null || item.FontObject is not null))
+            text = new TextVisual(item.Text, item.JustifyH, item.JustifyV, item.Kind == SimKind.FontString ? item.FontObject : null);
+
+        if (item.Kind == SimKind.StatusBar)
+        {
+            var color = item.Color is { Length: 4 } k ? new ColorRgba(k[0], k[1], k[2], k[3]) : (ColorRgba?)null;
+            bar = new StatusBarVisual(item.Min, item.Max, item.Value, item.BarTexture, color);
+        }
+
+        var visual = new FrameVisual
+        {
+            Texture = texture,
+            Text = text,
+            StatusBar = bar,
+            DrawLayer = item.IsRegion ? item.DrawLayer : null,
+            Id = item.Id != 0 ? item.Id : null,
+        };
+        return visual.IsEmpty ? null : visual;
+    }
+}

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Runeforge.Sim</RootNamespace>
+    <AssemblyName>Runeforge.Sim</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MoonSharp" Version="2.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Runeforge.Core\Runeforge.Core.csproj" />
+  </ItemGroup>
+
+</Project>
