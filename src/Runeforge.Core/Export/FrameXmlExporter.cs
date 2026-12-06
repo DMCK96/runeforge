@@ -30,9 +30,10 @@ public static class FrameXmlExporter
 
         var context = new Context(project, options);
         var roots = project.Frames.Where(f => f.Virtual).Concat(project.Frames.Where(f => !f.Virtual && f.Parent is null)).ToList();
+        context.AssignNames(roots);
         var document = new XElement(Ui + "Ui");
         foreach (var root in roots)
-            document.Add(context.Write(root, null));
+            document.Add(context.Write(root));
 
         diagnostics.AddRange(context.Diagnostics);
         var failed = diagnostics.Any(d => d.Severity == ExportSeverity.Error);
@@ -45,16 +46,72 @@ public static class FrameXmlExporter
         private readonly Dictionary<string, FrameDef> _byName = project.Frames.GroupBy(f => f.Name).ToDictionary(g => g.Key, g => g.First());
         private readonly ILookup<string, FrameDef> _children = project.Frames.Where(f => f.Parent is not null).ToLookup(f => f.Parent!);
         private readonly Dictionary<string, string?> _written = [];
+        private readonly Dictionary<string, string?> _global = [];
+        private HashSet<string> _anchorTargets = [];
+
+        /// <summary>
+        /// Decides every frame's <c>name</c> attribute and the global name other frames anchor to it by. A named frame keeps
+        /// its name (written as <c>$parent...</c> when it starts with its parent's); an unnamed one that something anchors to
+        /// is given <c>$parent</c> plus its identity without punctuation, because <c>Texture#22784</c> exists only in the
+        /// editor; unnamed frames nothing anchors to stay unnamed.
+        /// </summary>
+        public void AssignNames(IEnumerable<FrameDef> roots)
+        {
+            _anchorTargets = project.Frames.Where(f => !f.FromTemplate)
+                .SelectMany(f => f.AllAnchors.Select(a => (Frame: f, Target: a.RelativeTo)))
+                .Where(t => t.Target is not null && t.Target != t.Frame.Parent && !IsKeyedSibling(t.Frame, t.Target))
+                .Select(t => t.Target!)
+                .ToHashSet(StringComparer.Ordinal);
+            foreach (var root in roots)
+                Assign(root, null, root.Virtual);
+        }
+
+        private bool IsKeyedSibling(FrameDef frame, string target) =>
+            _byName.TryGetValue(target, out var other) && other.Parent == frame.Parent && other.ParentKey is { Length: > 0 };
+
+        private void Assign(FrameDef frame, FrameDef? parent, bool inTemplate)
+        {
+            string? written;
+            string? global;
+            var parentGlobal = parent is null ? null : _global.GetValueOrDefault(parent.Name);
+            if (frame.Virtual || parent is null)
+            {
+                written = global = frame.Name;
+            }
+            else if (!frame.Anonymous && !frame.Name.Contains('.') && !frame.Name.Contains('#'))
+            {
+                written = parentGlobal is not null && frame.Name.Length > parentGlobal.Length && frame.Name.StartsWith(parentGlobal, StringComparison.Ordinal)
+                    ? "$parent" + frame.Name[parentGlobal.Length..]
+                    : frame.Name;
+                global = inTemplate ? written : frame.Name;
+            }
+            else if (_anchorTargets.Contains(frame.Name))
+            {
+                var suffix = new string(frame.Name.Where(char.IsLetterOrDigit).ToArray());
+                while (_byName.ContainsKey((parentGlobal ?? string.Empty) + suffix))
+                    suffix += "_";
+                written = "$parent" + suffix;
+                global = inTemplate ? written : (parentGlobal ?? string.Empty) + suffix;
+            }
+            else
+            {
+                written = global = null;
+            }
+
+            _written[frame.Name] = written;
+            _global[frame.Name] = global;
+            foreach (var child in _children[frame.Name].Where(c => !c.FromTemplate))
+                Assign(child, frame, inTemplate);
+        }
 
         public List<ExportDiagnostic> Diagnostics { get; } = [];
 
         public List<string> ArtFiles { get; } = [];
 
-        public XElement Write(FrameDef frame, string? parentWritten)
+        public XElement Write(FrameDef frame)
         {
             var element = new XElement(Ui + ElementName(frame));
-            var written = WrittenName(frame, parentWritten);
-            _written[frame.Name] = written;
+            var written = _written.GetValueOrDefault(frame.Name);
             if (written is not null)
             {
                 element.SetAttributeValue("name", written);
@@ -95,7 +152,7 @@ public static class FrameXmlExporter
                         continue;
                     var layerElement = new XElement(Ui + "Layer", new XAttribute("level", layer));
                     foreach (var region in members)
-                        layerElement.Add(Write(region, written ?? parentWritten));
+                        layerElement.Add(Write(region));
                     layers.Add(layerElement);
                 }
 
@@ -104,7 +161,7 @@ public static class FrameXmlExporter
 
             var frames = children.Where(c => !IsRegion(c)).ToList();
             if (frames.Count > 0)
-                element.Add(new XElement(Ui + "Frames", frames.Select(child => Write(child, written ?? parentWritten))));
+                element.Add(new XElement(Ui + "Frames", frames.Select(Write)));
             return element;
         }
 
@@ -122,17 +179,6 @@ public static class FrameXmlExporter
             _ => "Frame",
         };
 
-        private static string? WrittenName(FrameDef frame, string? parentWritten)
-        {
-            if (frame.Virtual || frame.Parent is null)
-                return frame.Name;
-            if (frame.Anonymous || frame.Name.Contains('.') || frame.Name.Contains('#'))
-                return null;
-            return parentWritten is not null && frame.Name.Length > parentWritten.Length && frame.Name.StartsWith(parentWritten, StringComparison.Ordinal)
-                ? "$parent" + frame.Name[parentWritten.Length..]
-                : frame.Name;
-        }
-
         private XElement Anchors(FrameDef frame)
         {
             var anchors = new XElement(Ui + "Anchors");
@@ -143,8 +189,11 @@ public static class FrameXmlExporter
                 {
                     if (_byName.TryGetValue(target, out var other) && other.Parent == frame.Parent && other.ParentKey is { Length: > 0 } siblingKey)
                         element.SetAttributeValue("relativeKey", "$parent." + siblingKey);
+                    else if (_global.GetValueOrDefault(target) is { } named)
+                        element.SetAttributeValue("relativeTo", named);
                     else
-                        element.SetAttributeValue("relativeTo", target);
+                        Diagnostics.Add(new ExportDiagnostic(ExportSeverity.Error, "anchor-target-missing",
+                            $"{frame.Name} is anchored to {target}, which is not in the exported window or has no name the client could find it by.", frame.Name));
                 }
 
                 if (anchor.RelativePoint != anchor.Point)

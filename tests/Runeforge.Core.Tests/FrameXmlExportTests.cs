@@ -116,4 +116,53 @@ public class FrameXmlExportTests
         Assert.Equal(@"Interface\AddOns\CoAItemProbe\Art\crest", (string?)crest.Attribute("file"));
         Assert.Equal(["art/crest.png"], export.ArtFiles);
     }
+
+    [Fact]
+    public void AnUnnamedFrameThatSomethingAnchorsToGetsARealNameAndTheAnchorUsesIt()
+    {
+        var project = new Project
+        {
+            Name = "Win",
+            Frames =
+            [
+                new FrameDef { Name = "Win", Width = 300, Height = 100 },
+                new FrameDef { Name = "Texture#22784", Parent = "Win", Anonymous = true, Kind = FrameKind.TEXTURE, Width = 32, Height = 32,
+                    Visual = new FrameVisual { DrawLayer = "ARTWORK", Texture = new TextureVisual(@"Interface\Icons\X", TexCoords.Full, null, null, null, null) } },
+                new FrameDef { Name = "FontString#22785", Parent = "Win", Anonymous = true, Kind = FrameKind.FONTSTRING,
+                    RelativeTo = "Texture#22784", Point = AnchorPoint.LEFT, RelativePoint = AnchorPoint.RIGHT, OffsetX = 6,
+                    Visual = new FrameVisual { DrawLayer = "OVERLAY", Text = new TextVisual("Dust", null, null, "GameFontNormal") } },
+                new FrameDef { Name = "Texture#22786", Parent = "Win", Anonymous = true, Kind = FrameKind.TEXTURE, Width = 4, Height = 4 },
+            ],
+        };
+
+        var root = Root(FrameXmlExporter.Build(project, Options));
+
+        var icon = root.Descendants(Ui + "Texture").Single(e => (string?)e.Attribute("file") == @"Interface\Icons\X");
+        Assert.Equal("$parentTexture22784", (string?)icon.Attribute("name"));
+        var label = root.Descendants(Ui + "FontString").Single();
+        Assert.Equal("WinTexture22784", (string?)label.Element(Ui + "Anchors")!.Element(Ui + "Anchor")!.Attribute("relativeTo"));
+        Assert.Null(root.Descendants(Ui + "Texture").Single(e => e != icon).Attribute("name"));
+        Assert.DoesNotContain("#", root.ToString());
+    }
+
+    [Fact]
+    public void AnAnchorToAnUnnamedFrameNothingCanReachIsAnError()
+    {
+        var project = new Project
+        {
+            Name = "Win",
+            Frames =
+            [
+                new FrameDef { Name = "Win" },
+                new FrameDef { Name = "Other" },
+                new FrameDef { Name = "Frame#1", Parent = "Other", Anonymous = true },
+                new FrameDef { Name = "Label", Parent = "Win", RelativeTo = "Gone" },
+            ],
+        };
+
+        var export = FrameXmlExporter.Build(project, Options);
+
+        Assert.Contains(export.Diagnostics, d => d.Severity == ExportSeverity.Error && d.Code == "anchor-target-missing");
+        Assert.Equal(string.Empty, export.Xml);
+    }
 }
