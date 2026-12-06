@@ -60,30 +60,8 @@ public sealed partial class SimulationSession
         world.TextureExists = file => files.TextureExists(file, ClientRoot);
 
         var targetPath = DictionaryFileSource.Normalize(_target.Path);
-        foreach (var entry in _entries.Where(e => e.Path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
-                                                  && (e.Path.Contains("\\FrameXML\\", StringComparison.OrdinalIgnoreCase)
-                                                      || e.Path.Contains("\\GlueXML\\", StringComparison.OrdinalIgnoreCase)
-                                                      || e.Path.Contains("\\SharedXML\\", StringComparison.OrdinalIgnoreCase)
-                                                      || e.Addon.Equals(_target.Addon, StringComparison.OrdinalIgnoreCase))))
-        {
-            if (files.ReadText(entry.Path) is { } text)
-                world.RegisterTemplates(text);
-        }
-
-        if (files.ReadText("Interface\\FrameXML\\GlobalStrings.lua") is not null)
-            world.LoadFile("Interface\\FrameXML\\GlobalStrings.lua");
-
-        world.ApplyDataGlobals();
-        Mark("templates");
-        LoadSharedXml(world, files);
-        Mark("shared");
-
-        var environment = _target.Path.Contains("\\GlueXML\\", StringComparison.OrdinalIgnoreCase)
-            ? "Interface\\GlueXML\\GlueXML.toc"
-            : "Interface\\FrameXML\\FrameXML.toc";
-        if (files.ReadText(environment) is not null)
-            world.LoadToc(environment, path => ReplacedByTarget(path, targetPath));
-        Mark("toc");
+        LoadClientEnvironment(world, _entries, files, world.InGlue, path => ReplacedByTarget(path, targetPath), _target.Addon);
+        Mark("environment");
 
         var directory = _target.Path[..(_target.Path.LastIndexOf((char)92) + 1)];
         foreach (var sibling in _entries.Where(e => e.Path.StartsWith(directory, StringComparison.OrdinalIgnoreCase)
@@ -116,6 +94,35 @@ public sealed partial class SimulationSession
         Mark("snapshot");
         Timings = timings;
         return ok;
+    }
+
+    /// <summary>
+    /// Loads the client's base UI into a world, as the client does before any panel: the templates of FrameXML, GlueXML,
+    /// SharedXML and <paramref name="addon"/>, the global strings, the mock data's globals, the shared library, then
+    /// GlueXML.toc or FrameXML.toc (minus what <paramref name="skip"/> excludes).
+    /// </summary>
+    internal static void LoadClientEnvironment(SimWorld world, IReadOnlyList<GameUiEntry> entries, IFileSource files, bool glue,
+        Func<string, bool>? skip, string? addon)
+    {
+        foreach (var entry in entries.Where(e => e.Path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
+                                                 && (e.Path.Contains("\\FrameXML\\", StringComparison.OrdinalIgnoreCase)
+                                                     || e.Path.Contains("\\GlueXML\\", StringComparison.OrdinalIgnoreCase)
+                                                     || e.Path.Contains("\\SharedXML\\", StringComparison.OrdinalIgnoreCase)
+                                                     || (addon is not null && e.Addon.Equals(addon, StringComparison.OrdinalIgnoreCase)))))
+        {
+            if (files.ReadText(entry.Path) is { } text)
+                world.RegisterTemplates(text);
+        }
+
+        if (files.ReadText("Interface\\FrameXML\\GlobalStrings.lua") is not null)
+            world.LoadFile("Interface\\FrameXML\\GlobalStrings.lua");
+
+        world.ApplyDataGlobals();
+        LoadSharedXml(world, entries, files);
+
+        var environment = glue ? "Interface\\GlueXML\\GlueXML.toc" : "Interface\\FrameXML\\FrameXML.toc";
+        if (files.ReadText(environment) is not null)
+            world.LoadToc(environment, skip);
     }
 
     /// <summary>Panels start hidden and a script shows them; for design the top-level frames are shown.</summary>

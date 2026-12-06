@@ -370,14 +370,18 @@ public sealed partial class SimWorld
     {
         foreach (var node in Data.GetArray("startup") ?? [])
         {
-            if (node is not System.Text.Json.Nodes.JsonValue value || !value.TryGetValue<string>(out var entry))
-                continue;
-
-            if (entry.TrimStart().StartsWith('/'))
-                RunSlashCommand(entry);
-            else
-                Run(entry, "startup");
+            if (node is System.Text.Json.Nodes.JsonValue value && value.TryGetValue<string>(out var entry))
+                RunAction(entry);
         }
+    }
+
+    /// <summary>Runs one startup action: a slash command when it starts with <c>/</c>, Lua otherwise.</summary>
+    public void RunAction(string entry)
+    {
+        if (entry.TrimStart().StartsWith('/'))
+            RunSlashCommand(entry);
+        else
+            Run(entry, "startup");
     }
 
     /// <summary>Addon messages the panel sent with <c>SendAddonMessage</c>, in order.</summary>

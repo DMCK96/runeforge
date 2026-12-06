@@ -13,9 +13,9 @@ public sealed partial class SimulationSession
     /// files that no other file includes (they pull in their own Lua) in name order. Anything that depends on a later file
     /// reports an error and the rest still loads.
     /// </summary>
-    private void LoadSharedXml(SimWorld world, ClientFileSource files)
+    internal static void LoadSharedXml(SimWorld world, IReadOnlyList<GameUiEntry> entries, IFileSource files)
     {
-        var shared = _entries.Where(e => e.Path.StartsWith("Interface\\SharedXML\\", StringComparison.OrdinalIgnoreCase)).ToArray();
+        var shared = entries.Where(e => e.Path.StartsWith("Interface\\SharedXML\\", StringComparison.OrdinalIgnoreCase)).ToArray();
         var referenced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var xml in shared.Where(e => e.Path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)))
         {
