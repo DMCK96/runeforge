@@ -324,6 +324,7 @@ internal sealed class WidgetMethods
 
         Stub(t, "RegisterForClicks", "SetNormalFontObject", "SetHighlightFontObject", "SetDisabledFontObject",
             "SetPushedTextOffset", "LockHighlight", "UnlockHighlight", "SetTextColor");
+        Def(t, "GetTextWidth", (o, _) => Number((o.ButtonFontString?.Text ?? o.Text)?.Length * (o.ButtonFontString?.FontSize ?? 12) * 0.5 ?? 0));
         Def(t, "GetButtonState", (o, _) => Text(o.ButtonState));
         Def(t, "SetButtonState", (o, a) => { o.ButtonState = string.Equals(a.Str(0), "PUSHED", StringComparison.OrdinalIgnoreCase) ? "PUSHED" : "NORMAL"; _world.Touch(); return DynValue.Nil; });
         Def(t, "GetFontString", (o, _) => o.ButtonFontString is { } label ? DynValue.NewTable(label.Table) : DynValue.Nil);

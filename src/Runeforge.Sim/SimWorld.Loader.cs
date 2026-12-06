@@ -469,7 +469,8 @@ public sealed partial class SimWorld
             if (element.Child(state + "Texture") is not { } texture)
                 continue;
 
-            var region = Create(SimKind.Texture, null, item, null);
+            var textureName = (string?)texture.Attribute("name");
+            var region = Create(SimKind.Texture, textureName is null ? null : ExpandName(textureName, item), item, null);
             region.FontObject = state + "Texture";
             region.Texture = (string?)texture.Attribute("file");
             region.SetAllPoints = true;

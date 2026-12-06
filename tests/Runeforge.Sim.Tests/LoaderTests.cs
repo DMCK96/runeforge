@@ -341,4 +341,26 @@ public class LoaderTests
 
         Assert.Contains(world.Errors, e => e.Contains("boom"));
     }
+
+    [Fact]
+    public void ANamedStateTextureIsAGlobalAndTheButtonKnowsItsTextWidth()
+    {
+        var files = new DictionaryFileSource().Add("P.xml", Ui + """
+            <Button name="Tab" parent="UIParent" text="Hello">
+              <ButtonText name="$parentText"/>
+              <HighlightTexture name="$parentHighlightTexture" file="Interface\Tab-Highlight"/>
+            </Button></Ui>
+            """);
+        var world = WorldWith(files);
+
+        AssertLoaded(world, world.LoadFile("P.xml"));
+        Assert.True(world.Run("""
+            TabHighlightTexture:SetWidth(Tab:GetTextWidth() + 30)
+            W = TabHighlightTexture:GetWidth()
+            SAME = tostring(Tab:GetHighlightTexture() == TabHighlightTexture)
+            """), string.Join("; ", world.Errors));
+
+        Assert.Equal("true", world.GlobalString("SAME"));
+        Assert.True(double.Parse(world.GlobalString("W")!, System.Globalization.CultureInfo.InvariantCulture) > 30);
+    }
 }
