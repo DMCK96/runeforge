@@ -118,6 +118,28 @@ public sealed class Document
         return result;
     }
 
+    /// <summary>
+    /// Changes the current project without recording history or clearing redo, for view state that is stored in the
+    /// project but is not an edit (the active workspace, the active design state).
+    /// </summary>
+    public void Amend(Func<Project, Project> change)
+    {
+        DocumentChangedEventArgs raised;
+        lock (_gate)
+        {
+            var next = change(_project);
+            if (ReferenceEquals(next, _project) || next.Equals(_project))
+                return;
+
+            var changes = ChangeSet.Between(_project, next);
+            _project = next;
+            _version++;
+            raised = new DocumentChangedEventArgs(DocumentChangeKind.Executed, changes, next, _version);
+        }
+
+        Changed?.Invoke(this, raised);
+    }
+
     public bool Undo() => Step(undo: true);
 
     public bool Redo() => Step(undo: false);

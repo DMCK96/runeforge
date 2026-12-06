@@ -393,4 +393,31 @@ public class DocumentTests
         Assert.Equal(Document.MaxHistory, undone);
         Assert.Equal(200, doc.Project.Find("A")!.OffsetX);
     }
+
+    [Fact]
+    public void AmendChangesTheProjectWithoutTouchingHistory()
+    {
+        var doc = Doc();
+        doc.Execute("Nudge", p => Fx.Offset(p, "A", 1));
+        doc.Undo();
+        var raised = 0;
+        doc.Changed += (_, _) => raised++;
+
+        doc.Amend(p => p with { Editor = p.Editor with { Workspace = "inspect" } });
+
+        Assert.Equal("inspect", doc.Project.Editor.Workspace);
+        Assert.True(doc.CanRedo);
+        Assert.False(doc.CanUndo);
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
+    public void AmendWithNoChangeDoesNothing()
+    {
+        var doc = Doc();
+
+        doc.Amend(p => p);
+
+        Assert.Equal(0, doc.Version);
+    }
 }

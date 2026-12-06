@@ -273,4 +273,15 @@ public class GeometryAndPropertyTests
 
         Assert.Equal(original, ProjectCodec.Serialize(doc.Project));
     }
+
+    [Fact]
+    public void SetAnchorWithNoTargetRefusesACycleThroughTheParent()
+    {
+        var doc = Doc(Fx.Proj(Fx.Frame("P", relativeTo: "F"), Fx.Frame("F", parent: "P", relativeTo: "Other"), Fx.Frame("Other")));
+
+        var result = doc.Execute(new SetAnchor("F", AnchorPoint.TOPLEFT, null, AnchorPoint.TOPLEFT, 0, 0));
+
+        Assert.False(result.Ok);
+        Assert.Contains("cycle", result.Error!, StringComparison.OrdinalIgnoreCase);
+    }
 }

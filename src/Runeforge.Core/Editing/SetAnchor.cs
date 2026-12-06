@@ -20,7 +20,7 @@ public sealed record SetAnchor(
             throw new CommandRejectedException($"Frame '{Name}' uses SetAllPoints, so it has no editable anchor.");
         if (RelativeTo is not null)
             CommandGuards.Existing(project, RelativeTo);
-        if (AnchorGraph.WouldCycle(project, Name, RelativeTo))
+        if (AnchorGraph.WouldCycle(project, Name, RelativeTo ?? frame.Parent))
             throw new CommandRejectedException($"Anchoring '{Name}' to '{RelativeTo}' would create a cycle.");
         if (!double.IsFinite(OffsetX) || !double.IsFinite(OffsetY))
             throw new CommandRejectedException("Offsets must be finite numbers.");

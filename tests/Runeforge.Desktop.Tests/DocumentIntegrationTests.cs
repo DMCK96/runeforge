@@ -156,4 +156,56 @@ public sealed class DocumentIntegrationTests
         Assert.False(string.IsNullOrWhiteSpace(vm.RedoDescription));
         Assert.Null(vm.UndoDescription);
     }
+
+    [Theory]
+    [InlineData("B")]
+    [InlineData("a b")]
+    [InlineData("9lives")]
+    public void AnInspectorRenameToAnUsedOrInvalidNameIsRefused(string newName)
+    {
+        var vm = ViewModel(Frame("A"), Frame("B"));
+        vm.OnCanvasSelectionRequested("A");
+        var before = vm.Project;
+
+        vm.Editor.Name = newName;
+        var committed = vm.Editor.CommitBufferedField("name");
+
+        Assert.False(committed);
+        Assert.Equal(before, vm.Project);
+        Assert.False(vm.CanUndo);
+    }
+
+    [Fact]
+    public void AnInspectorRenameUpdatesExtraAnchorsToo()
+    {
+        var b = Frame("B") with { ExtraAnchors = [FrameAnchor.Create(AnchorPoint.RIGHT, "A", AnchorPoint.LEFT)] };
+        var vm = ViewModel(Frame("A"), b);
+        vm.OnCanvasSelectionRequested("A");
+
+        vm.Editor.Name = "Panel";
+        Assert.True(vm.Editor.CommitBufferedField("name"));
+
+        Assert.Equal("Panel", vm.Project.Find("B")!.ExtraAnchors[0].RelativeTo);
+    }
+
+    [Fact]
+    public void SwitchingTheWorkspaceKeepsTheRedoStackAndUndoDoesNotFlipTheView()
+    {
+        var vm = ViewModel(Frame("A"));
+        vm.DragFrame("A", 5, 0);
+        vm.EndDrag();
+        vm.Undo();
+        Assert.True(vm.CanRedo);
+
+        vm.SetWorkspace(WorkspaceExperience.Inspect);
+
+        Assert.True(vm.CanRedo);
+        vm.Redo();
+        Assert.Equal(5, vm.Project.Find("A")!.OffsetX);
+        Assert.Equal(WorkspaceExperience.Inspect, vm.Workspace);
+        Assert.Equal("inspect", vm.Project.Editor.Workspace);
+        Assert.True(vm.CanUndo);
+        vm.Undo();
+        Assert.Equal(WorkspaceExperience.Inspect, vm.Workspace);
+    }
 }

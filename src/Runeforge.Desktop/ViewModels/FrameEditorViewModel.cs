@@ -350,6 +350,16 @@ public sealed partial class FrameEditorViewModel : ObservableObject
             ValidationMessage = string.Empty;
             return true;
         }
+        if (!Runeforge.Core.Editing.FrameNames.IsValid(value))
+        {
+            ValidationMessage = "name must use letters, digits and underscores, and not start with a digit.";
+            return false;
+        }
+        if (FrameOptions.Any(option => option.Name == value))
+        {
+            ValidationMessage = $"a frame named \"{value}\" already exists.";
+            return false;
+        }
         ValidationMessage = string.Empty;
         Commit(Frame with { Name = value }, rename: value);
         return true;

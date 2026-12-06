@@ -965,7 +965,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (_syncingDesignUi || value is null)
             return;
         SetProject(Project with { Editor = Project.Editor with { ActiveDesignStateId = value.Id } },
-            $"Switch to design state {value.Name}");
+            null, viewOnly: true);
         IsDirty = true;
         RelaidOut(Project, SelectedName, $"Design state: {value.Name}. Lua was not executed.");
         PruneInvisibleSelection();
@@ -1078,9 +1078,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// The single place the current project changes. A non-null description records the change as an undo
     /// step; null applies a project the document already holds (a load, an undo or a redo).
     /// </summary>
-    private void SetProject(Project next, string? description, string? coalesceKey = null)
+    private void SetProject(Project next, string? description, string? coalesceKey = null, bool viewOnly = false)
     {
-        if (description is not null)
+        if (viewOnly)
+            Document.Amend(_ => next);
+        else if (description is not null)
             Document.Execute(description, _ => next, coalesceKey);
         Project = next;
     }
@@ -1101,14 +1103,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void ApplyHistory(string status)
     {
-        var project = Document.Project;
-        SetProject(project, null);
+        var restored = Document.Project;
+        var project = restored with
+        {
+            Editor = restored.Editor with
+            {
+                Workspace = Project.Editor.Workspace,
+                ActiveDesignStateId = Project.Editor.ActiveDesignStateId,
+            },
+        };
+        SetProject(project, null, viewOnly: true);
         IsDirty = true;
-        RefreshPreviewStateOptions(project);
+        ConfigureAssets();
         RefreshGroups(project);
         RefreshDesignStates(project);
-        Workspace = project.Editor.Workspace == "inspect" ? WorkspaceExperience.Inspect : WorkspaceExperience.Design;
-        foreach (var option in WorkspaceOptions) option.Refresh();
         _selectedNames.RemoveAll(name => !project.Contains(name));
         var primary = _selectedNames.Count > 0 ? _selectedNames[^1] : null;
         SelectedName = primary;
@@ -2031,7 +2039,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         Workspace = workspace;
         SetProject(Project with { Editor = Project.Editor with { Workspace = workspace == WorkspaceExperience.Design ? "design" : "inspect" } },
-            "Switch workspace");
+            null, viewOnly: true);
         IsDirty = true;
         foreach (var option in WorkspaceOptions) option.Refresh();
         RebuildTree(Project);
@@ -2672,6 +2680,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
         var targetName = rename ?? updated.Name;
+        if (targetName != name && (!FrameNames.IsValid(targetName) || Project.Contains(targetName)))
+        {
+            Status = $"\"{targetName}\" is not a valid unused name.";
+            RelaidOut(Project, name, null);
+            return;
+        }
 
         var frames = Project.Frames.Select(f => f.Name == name
                 ? updated with { Name = targetName }
@@ -2679,6 +2693,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 {
                     Parent = f.Parent == name ? targetName : f.Parent,
                     RelativeTo = f.RelativeTo == name ? targetName : f.RelativeTo,
+                    ExtraAnchors = f.ExtraAnchors.Any(a => a.RelativeTo == name)
+                        ? [.. f.ExtraAnchors.Select(a => a.RelativeTo == name ? a with { RelativeTo = targetName } : a)]
+                        : f.ExtraAnchors,
                 }).ToArray();
         if (frames.Select(f => f with { }).SequenceEqual(Project.Frames.Select(f => f with { })))
             return;
