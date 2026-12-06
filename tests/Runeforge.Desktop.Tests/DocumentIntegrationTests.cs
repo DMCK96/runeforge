@@ -208,4 +208,17 @@ public sealed class DocumentIntegrationTests
         vm.Undo();
         Assert.Equal(WorkspaceExperience.Inspect, vm.Workspace);
     }
+
+    [Fact]
+    public void DraggingAFrameThatFollowsItsParentIsRefusedWithoutAnUndoStep()
+    {
+        var vm = ViewModel(Frame("A") with { SetAllPoints = true });
+        vm.IsDirty = false;
+
+        vm.DragFrame("A", 5, 5);
+
+        Assert.False(vm.CanUndo);
+        Assert.False(vm.IsDirty);
+        Assert.Equal(0, vm.Project.Find("A")!.OffsetX);
+    }
 }

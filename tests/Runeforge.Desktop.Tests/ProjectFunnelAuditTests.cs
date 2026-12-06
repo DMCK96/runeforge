@@ -37,7 +37,7 @@ public sealed class ProjectFunnelAuditTests
                 break;
         }
 
-        var assignment = new Regex(@"^\s*Project\s*=(?!=)", RegexOptions.Multiline);
+        var assignment = new Regex(@"^\s*_?[Pp]roject\s*=(?!=)", RegexOptions.Multiline);
         var offenders = assignment.Matches(source)
             .Where(match => match.Index < open || match.Index > funnelEnd)
             .Select(match => source[..match.Index].Count(c => c == '\n') + 1)

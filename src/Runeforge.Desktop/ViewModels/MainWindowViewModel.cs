@@ -1652,6 +1652,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        if (frame.SetAllPoints)
+        {
+            Status = $"{name} follows its parent (SetAllPoints), so it cannot be dragged.";
+            return;
+        }
+
         var updated = frame with { OffsetX = frame.OffsetX + modelDx, OffsetY = frame.OffsetY + modelDy };
         ReplaceFrame(name, updated, coalesceKey: $"drag:{_gesture}:{name}");
         IsDirty = true;
