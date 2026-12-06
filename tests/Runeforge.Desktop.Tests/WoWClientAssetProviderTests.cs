@@ -266,6 +266,84 @@ public sealed class WoWClientAssetProviderTests : IDisposable
         Assert.Equal(19, direct.Count(reference => resolver.Resolve(reference).CanRender));
     }
 
+    private string MakeAscensionClient()
+    {
+        var root = Path.Combine(_temp, Guid.NewGuid().ToString("N"));
+        Touch(Path.Combine(root, "Ascension.exe"));
+        foreach (var file in new[]
+                 {
+                     "Data/common.MPQ", "Data/common-2.MPQ", "Data/expansion.MPQ", "Data/lichking.MPQ",
+                     "Data/patch.MPQ", "Data/patch-2.MPQ", "Data/patch-A.MPQ", "Data/patch-Z.MPQ", "Data/patch-CA.MPQ",
+                     "Data/enUS/locale-enUS.MPQ", "Data/enUS/patch-enUS.MPQ", "Data/enUS/patch-enUS-3.MPQ",
+                     "Data/area-52/patch-D.MPQ",
+                 })
+        {
+            Touch(Path.Combine(root, file));
+        }
+
+        return root;
+    }
+
+    [Fact]
+    public void A_custom_client_with_Ascension_exe_validates_without_reading_a_build_and_uses_every_patch()
+    {
+        var client = MakeAscensionClient();
+        var provider = new WoWClientAssetProvider(Path.Combine(_temp, "managed", "custom"), new FakeArchiveReader(), new ThrowingBuildReader());
+
+        var validation = provider.ValidateClient(client);
+
+        Assert.True(validation.IsValid, validation.Message);
+        Assert.Equal("enUS", validation.Locale);
+        Assert.Contains("Ascension.exe", validation.Message, StringComparison.Ordinal);
+        var ascending = validation.Archives.OrderBy(a => a.Priority).Select(a => a.RelativePath).ToArray();
+        Assert.Equal(
+            [
+                "Data/common.MPQ", "Data/common-2.MPQ", "Data/expansion.MPQ", "Data/lichking.MPQ",
+                "Data/enUS/locale-enUS.MPQ",
+                "Data/patch.MPQ", "Data/patch-2.MPQ", "Data/patch-A.MPQ", "Data/patch-CA.MPQ", "Data/patch-Z.MPQ",
+                "Data/enUS/patch-enUS.MPQ", "Data/enUS/patch-enUS-3.MPQ",
+                "Data/area-52/patch-D.MPQ",
+            ],
+            ascending);
+    }
+
+    [Fact]
+    public void A_folder_with_no_known_client_executable_is_still_rejected()
+    {
+        var root = Path.Combine(_temp, Guid.NewGuid().ToString("N"));
+        Touch(Path.Combine(root, "Data", "enUS", "locale-enUS.MPQ"));
+
+        var validation = new WoWClientAssetProvider(Path.Combine(_temp, "managed", "none"), new FakeArchiveReader(), new ThrowingBuildReader())
+            .ValidateClient(root);
+
+        Assert.Equal(WowClientValidationStatus.Invalid, validation.Status);
+        Assert.Contains("Wow.exe or Ascension.exe", validation.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_cached_asset_from_a_different_client_is_extracted_again()
+    {
+        var stock = MakeClient("enUS", "patch.MPQ");
+        var custom = MakeAscensionClient();
+        var archives = new FakeArchiveReader();
+        archives.Add(Path.Combine(stock, "Data", "patch.MPQ"), @"Interface\Icons\Thing.tga", Tga(1));
+        archives.Add(Path.Combine(custom, "Data", "area-52", "patch-D.MPQ"), @"Interface\Icons\Thing.tga", Tga(9));
+        var provider = new WoWClientAssetProvider(Path.Combine(_temp, "managed", "shared"), archives, new FakeBuildReader(new WowClientBuild(3, 3, 5, 12340)));
+
+        var first = provider.Materialize(@"Interface\Icons\Thing", provider.ValidateClient(stock));
+        var second = provider.Materialize(@"Interface\Icons\Thing", provider.ValidateClient(custom));
+
+        Assert.True(first.Success && second.Success);
+        Assert.False(second.CacheHit);
+        Assert.Equal(Tga(9), File.ReadAllBytes(second.CachePath!));
+    }
+
+    private sealed class ThrowingBuildReader : IWoWClientBuildReader
+    {
+        public bool TryRead(string executablePath, out WowClientBuild? build, out string diagnostic) =>
+            throw new InvalidOperationException("A custom client must not need a Wow.exe build.");
+    }
+
     private WoWClientAssetProvider Provider(IWoWArchiveReader? archives = null, WowClientBuild? build = null) =>
         new(Path.Combine(_temp, "managed", "wow-3.3.5a-12340"), archives ?? new FakeArchiveReader(),
             new FakeBuildReader(build ?? new WowClientBuild(3, 3, 5, 12340)));

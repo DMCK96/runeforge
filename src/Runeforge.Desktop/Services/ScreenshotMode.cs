@@ -20,6 +20,8 @@ public static class ScreenshotMode
 
     public static string? GameClientPath { get; set; }
 
+    public static string? PanelPath { get; set; }
+
     public static void Run(IClassicDesktopStyleApplicationLifetime desktop) => _ = RunAsync(desktop);
 
     private static async Task RunAsync(IClassicDesktopStyleApplicationLifetime desktop)
@@ -50,7 +52,21 @@ public static class ScreenshotMode
 
         if (ClientPath is { Length: > 0 })
             vm.SetWoWClientPath(ClientPath);
-        if (!vm.NewDungeonFinderProject())
+        if (PanelPath is { Length: > 0 } && GameClientPath is { Length: > 0 })
+        {
+            var scanned = await Task.Run(() => Assets.GameUiCatalog.Scan(GameClientPath));
+            vm.GameUiEntries = scanned;
+            var wanted = PanelPath.Replace('/', '\\');
+            var entry = scanned.FirstOrDefault(e => e.Path.Equals(wanted, StringComparison.OrdinalIgnoreCase));
+            if (entry is null)
+            {
+                Console.Error.WriteLine($"SCREENSHOT_FAIL no such game UI file: {PanelPath}");
+                return 1;
+            }
+
+            vm.ImportGameUi(entry);
+        }
+        else if (!vm.NewDungeonFinderProject())
         {
             Console.Error.WriteLine($"SCREENSHOT_FAIL the Dungeon Finder project needs a valid WoW 3.3.5a client (--client). {vm.Status}");
             return 1;
@@ -72,7 +88,7 @@ public static class ScreenshotMode
             await PumpAsync(4);
             canvas.FitToContent();
             await PumpAsync(6);
-            Save(root, Path.Combine(OutputDirectory, file));
+            Save(root, Path.Combine(OutputDirectory, PanelPath is { Length: > 0 } ? "panel-" + file : file));
         }
 
         if (GameClientPath is { Length: > 0 })

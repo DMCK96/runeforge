@@ -37,7 +37,7 @@ public class BrandingTests
         foreach (var path in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
         {
             var relative = Path.GetRelativePath(root, path).Replace('\\', '/');
-            if (relative.StartsWith(".git/") || relative.StartsWith(".superpowers/") || relative.Contains("/bin/")
+            if (relative.StartsWith(".git/") || relative.StartsWith(".superpowers/") || relative.StartsWith("dist/") || relative.Contains("/bin/")
                 || relative.Contains("/obj/") || relative.StartsWith("third_party/") || relative.StartsWith("assets/")
                 || !TextExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase)
                 || Array.IndexOf(Allowed, relative) >= 0

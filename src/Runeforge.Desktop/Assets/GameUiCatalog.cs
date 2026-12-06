@@ -75,6 +75,28 @@ public static class GameUiCatalog
         return [.. winners.Values.OrderBy(e => e.Path, StringComparer.OrdinalIgnoreCase)];
     }
 
+    /// <summary>
+    /// How many static texture files (<c>file="..."</c>) each entry declares. Panels that set their art from Lua count
+    /// zero, and import as outlines, so this tells you which ones are worth importing.
+    /// </summary>
+    public static IReadOnlyDictionary<string, int> CountTextures(IReadOnlyList<GameUiEntry> entries, IWoWArchiveReader? archives = null)
+    {
+        var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in entries)
+        {
+            if (Read(entry, archives) is not { } bytes)
+                continue;
+            var text = Encoding.UTF8.GetString(bytes);
+            var count = 0;
+            for (var i = text.IndexOf(" file=\"", StringComparison.OrdinalIgnoreCase); i >= 0;
+                 i = text.IndexOf(" file=\"", i + 7, StringComparison.OrdinalIgnoreCase))
+                count++;
+            counts[entry.Path] = count;
+        }
+
+        return counts;
+    }
+
     /// <summary>Reads an entry's bytes, or null when it cannot be read.</summary>
     public static byte[]? Read(GameUiEntry entry, IWoWArchiveReader? archives = null)
     {
@@ -103,24 +125,35 @@ public static class GameUiCatalog
         if (!Directory.Exists(data))
             return [];
 
-        int FolderRank(string file)
+        string Stem(string file) => System.IO.Path.GetFileNameWithoutExtension(file);
+
+        bool IsPatch(string file) => Stem(file).StartsWith("patch", StringComparison.OrdinalIgnoreCase);
+
+        string Folder(string file)
         {
             var relative = System.IO.Path.GetRelativePath(data, file).Replace('\\', '/');
             var slash = relative.IndexOf('/');
-            if (slash < 0)
-                return 0;
-            return System.Text.RegularExpressions.Regex.IsMatch(relative[..slash], "^[a-z]{2}[A-Z]{2}$") ? 1 : 2;
+            return slash < 0 ? string.Empty : relative[..slash].ToLowerInvariant();
         }
 
-        string Stem(string file) => System.IO.Path.GetFileNameWithoutExtension(file);
+        bool IsLocale(string folder) => System.Text.RegularExpressions.Regex.IsMatch(folder, "^[a-z]{2}[a-z]{2}$");
+
+        // The client's own order: base archives, locale base archives, global patches, locale patches, then anything
+        // a custom client adds in other folders (Ascension's area-52).
+        int Group(string file)
+        {
+            var folder = Folder(file);
+            if (folder.Length == 0)
+                return IsPatch(file) ? 2 : 0;
+            if (IsLocale(folder))
+                return IsPatch(file) ? 3 : 1;
+            return 4;
+        }
 
         return [.. Directory.EnumerateFiles(data, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
             .Where(file => file.EndsWith(".mpq", StringComparison.OrdinalIgnoreCase))
-            .OrderBy(FolderRank)
-            .ThenBy(file => System.IO.Path.GetRelativePath(data, file).Replace('\\', '/').Contains('/')
-                ? System.IO.Path.GetDirectoryName(System.IO.Path.GetRelativePath(data, file))!.ToLowerInvariant()
-                : string.Empty, StringComparer.Ordinal)
-            .ThenBy(file => Stem(file).StartsWith("patch", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+            .OrderBy(Group)
+            .ThenBy(Folder, StringComparer.Ordinal)
             .ThenBy(Stem, new PatchOrder())];
     }
 

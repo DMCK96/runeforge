@@ -18,7 +18,11 @@ Runeforge --import-game-ui <client> <Interface/Path/File.xml> <output.runeforge.
 Runeforge --export-lua <project.runeforge.json> <directory>
 ```
 
-The import goes through the normal FrameXML importer, so an imported panel is an ordinary project. The importer understands the retail style Ascension's own UI uses: `x`/`y` attributes on `<Anchor>`, `parentKey`, `<Layer level>` draw layers, and widgets such as `EditBox`, `ScrollFrame`, `Slider`, `CheckButton`, `DressUpModel` and `MessageFrame` (kept as the frame's `widgetType`). Templates are not applied; an element keeps the `inherits` name it declared, and `<Script>` / `<Scripts>` are reported, not run.
+The import goes through the normal FrameXML importer, so an imported panel is an ordinary project. The importer understands the retail style Ascension's own UI uses: `x`/`y` attributes on `<Anchor>`, `parentKey`, `<Layer level>` draw layers, and widgets such as `EditBox`, `ScrollFrame`, `Slider`, `CheckButton`, `DressUpModel` and `MessageFrame` (kept as the frame's `widgetType`). Templates (`virtual="true"` elements) are applied: an element that inherits one gets the template's size, anchors, attributes, layers and child frames, with its own values winning, and later names in `inherits="A, B"` taking precedence. Templates are looked up in the file itself first, then in the importing addon, then in every other UI file of the client (FrameXML, GlueXML, other addons). The template definitions are not imported as frames, and an element keeps the `inherits` name it declared. Top-level panels are declared `hidden="true"` because script shows them, so the import shows them for design. `<Script>` / `<Scripts>` are reported, not run, so art that a panel's Lua assigns at runtime (many Ascension panels set their textures this way) does not appear.
+
+## Choosing a panel
+
+Many Ascension panels (the realm list, for one) build their art from Lua, so the XML declares almost no textures and the import is an outline of boxes. The browser counts the static textures each file declares and, by default, lists only files that declare some; untick `Only files with textures` to see the rest. Panels from the base UI, such as `Interface\FrameXML\SpellBookFrame.xml`, import with their full art when a client is configured (`WoW Client > Browse`). `Runeforge --game-ui-stats <client>` prints the counts as `textures<TAB>texture elements<TAB>templates<TAB>path`.
 
 ## The Wardrobe example
 

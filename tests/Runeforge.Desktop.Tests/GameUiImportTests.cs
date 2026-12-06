@@ -46,6 +46,42 @@ public sealed class GameUiImportTests : IDisposable
     }
 
     [Fact]
+    public void TopLevelPanelsAreShownBecauseTheGameShowsThemFromScript()
+    {
+        var result = GameUiImporter.Import(_client, "Interface/AddOns/Wardrobe/Wardrobe.xml");
+
+        var project = result!.Project!;
+        Assert.True(project.Find("WardrobeFrame")!.Visible);
+    }
+
+    [Fact]
+    public void TemplatesDefinedInOtherFilesOfTheClientAreAppliedToTheImportedPanel()
+    {
+        var shared = Path.Combine(_client, "Interface", "FrameXML");
+        Directory.CreateDirectory(shared);
+        File.WriteAllText(Path.Combine(shared, "Templates.xml"), """
+            <Ui xmlns="http://www.blizzard.com/wow/ui/">
+              <Button name="SharedButtonTemplate" virtual="true"><Size x="165" y="38"/></Button>
+            </Ui>
+            """);
+        var folder = Path.Combine(_client, "Interface", "AddOns", "Panel");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "Panel.xml"), """
+            <Ui xmlns="http://www.blizzard.com/wow/ui/">
+              <Frame name="Panel" parent="UIParent" hidden="true"><Size x="400" y="300"/>
+                <Frames><Button name="$parentClose" inherits="SharedButtonTemplate"/></Frames>
+              </Frame>
+            </Ui>
+            """);
+
+        var project = GameUiImporter.Import(_client, "Interface/AddOns/Panel/Panel.xml")!.Project!;
+
+        Assert.Equal(165, project.Find("PanelClose")!.Width);
+        Assert.Equal(38, project.Find("PanelClose")!.Height);
+        Assert.Null(project.Find("SharedButtonTemplate"));
+    }
+
+    [Fact]
     public void AnUnknownPathImportsNothing()
     {
         Assert.Null(GameUiImporter.Import(_client, "Interface/AddOns/Nope/Nope.xml"));

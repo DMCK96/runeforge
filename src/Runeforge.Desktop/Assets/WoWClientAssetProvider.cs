@@ -184,13 +184,26 @@ public sealed class WoWClientAssetProvider : IWoWClientAssetProvider
         { return Invalid(WowClientValidationStatus.Invalid, clientPath, $"Invalid client path: {ex.Message}"); }
         var executable = Path.Combine(root, "Wow.exe");
         var data = Path.Combine(root, "Data");
+        var custom = false;
+        if (!File.Exists(executable) && File.Exists(Path.Combine(root, "Ascension.exe")))
+        {
+            executable = Path.Combine(root, "Ascension.exe");
+            custom = true;
+        }
+
         if (!File.Exists(executable) || !Directory.Exists(data))
-            return Invalid(WowClientValidationStatus.Invalid, root, "Expected Wow.exe and Data were not found.");
-        if (!_builds.TryRead(executable, out var build, out var buildDiagnostic) || build is null)
-            return Invalid(WowClientValidationStatus.Invalid, root, buildDiagnostic);
-        if (build != new WowClientBuild(3, 3, 5, SupportedBuild))
-            return new WowClientValidation(WowClientValidationStatus.UnsupportedBuild, root, build, null, [],
-                $"Unsupported WoW build {build}; Runeforge supports only 3.3.5a / {SupportedBuild}.");
+            return Invalid(WowClientValidationStatus.Invalid, root, "Expected Wow.exe or Ascension.exe and Data were not found.");
+
+        // A custom client (Ascension) is a 3.3.5a client with its own launcher, so its executable carries no 12340 build.
+        WowClientBuild? build = new WowClientBuild(3, 3, 5, SupportedBuild);
+        if (!custom)
+        {
+            if (!_builds.TryRead(executable, out build, out var buildDiagnostic) || build is null)
+                return Invalid(WowClientValidationStatus.Invalid, root, buildDiagnostic);
+            if (build != new WowClientBuild(3, 3, 5, SupportedBuild))
+                return new WowClientValidation(WowClientValidationStatus.UnsupportedBuild, root, build, null, [],
+                    $"Unsupported WoW build {build}; Runeforge supports only 3.3.5a / {SupportedBuild}.");
+        }
 
         var locales = Directory.EnumerateDirectories(data)
             .Select(Path.GetFileName)
@@ -206,12 +219,14 @@ public sealed class WoWClientAssetProvider : IWoWClientAssetProvider
             return new WowClientValidation(WowClientValidationStatus.AmbiguousLocale, root, build, null, [],
                 $"Multiple client locales were found: {string.Join(", ", locales)}.");
 
-        var discovered = DiscoverArchives(root, locales[0]);
+        var discovered = custom ? DiscoverCustomArchives(root) : DiscoverArchives(root, locales[0]);
         if (discovered.Count == 0)
             return new WowClientValidation(WowClientValidationStatus.Invalid, root, build, locales[0], [],
                 "No supported 3.3.5a data archives were found.");
         return new WowClientValidation(WowClientValidationStatus.Valid, root, build, locales[0], discovered,
-            $"Valid WoW {build} client ({locales[0]}, {discovered.Count} data archives)." );
+            custom
+                ? $"Valid custom 3.3.5a client ({Path.GetFileName(executable)}, {locales[0]}, {discovered.Count} data archives)."
+                : $"Valid WoW {build} client ({locales[0]}, {discovered.Count} data archives)." );
     }
 
     public AssetMaterializationResult Materialize(string reference, WowClientValidation client)
@@ -226,8 +241,14 @@ public sealed class WoWClientAssetProvider : IWoWClientAssetProvider
             var destination = SafeDestination(candidate);
             if (File.Exists(destination) && new FileInfo(destination).Length > 0)
             {
-                var cached = GetProvenance(destination) ?? CreateCacheProvenance(reference, destination, client);
-                return new AssetMaterializationResult(true, reference, destination, cached, true, "Already available in the managed cache.");
+                var existing = GetProvenance(destination);
+                var fromThisClient = existing is null
+                    || string.Equals(Path.GetFullPath(existing.ClientPath), Path.GetFullPath(client.ClientPath), StringComparison.OrdinalIgnoreCase);
+                if (fromThisClient)
+                {
+                    var cached = existing ?? CreateCacheProvenance(reference, destination, client);
+                    return new AssetMaterializationResult(true, reference, destination, cached, true, "Already available in the managed cache.");
+                }
             }
         }
 
@@ -284,6 +305,11 @@ public sealed class WoWClientAssetProvider : IWoWClientAssetProvider
             throw new IOException("Refusing to clear a managed cache root that is a symbolic link.");
         Directory.Delete(CacheRoot, recursive: true);
     }
+
+    /// <summary>Every archive of a custom client (Ascension and similar) in load order, so all of its custom patches count.</summary>
+    public static IReadOnlyList<WowArchive> DiscoverCustomArchives(string clientRoot) =>
+        GameUiCatalog.DiscoverArchives(clientRoot).Select((path, priority) => new WowArchive(path,
+            Path.GetRelativePath(clientRoot, path).Replace(Path.DirectorySeparatorChar, '/'), priority)).ToArray();
 
     public static IReadOnlyList<WowArchive> DiscoverArchives(string clientRoot, string locale)
     {
