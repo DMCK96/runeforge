@@ -1444,13 +1444,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
             : $"{result.SummaryText} {result.WarningSummary}";
     }
 
+    /// <summary>The last scan of the game client, used to resolve the templates an imported panel inherits.</summary>
+    public IReadOnlyList<GameUiEntry>? GameUiEntries { get; set; }
+
     /// <summary>
     /// Imports a UI XML file out of a game client's files. Like <see cref="ImportFromFile"/> the result is an ordinary
     /// project with no path of its own, so Save always goes through Save As.
     /// </summary>
     public void ImportGameUi(GameUiEntry entry)
     {
-        var result = GameUiImporter.Import(entry);
+        var result = GameUiImporter.Import(entry, null, GameUiEntries);
         if (result is null)
         {
             Status = $"Could not read {entry.Path} from the game files.";

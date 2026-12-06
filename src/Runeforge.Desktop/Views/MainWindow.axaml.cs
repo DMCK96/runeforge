@@ -675,6 +675,7 @@ public partial class MainWindow : Window
         }
 
         _gameClientRoot = root;
+        vm.GameUiEntries = entries;
         var chosen = await new GameFilesWindow(root, entries).ShowDialog<GameUiEntry?>(this);
         if (chosen is not null)
         {

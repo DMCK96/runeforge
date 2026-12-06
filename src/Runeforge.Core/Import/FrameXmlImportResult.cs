@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using Runeforge.Core.Geometry;
 using Runeforge.Core.Models;
 
@@ -37,6 +38,12 @@ public sealed record FrameXmlImportOptions
     /// When false the reference is left dangling and the layout engine reports it.
     /// </summary>
     public bool CreateExternalFramePlaceholders { get; init; } = true;
+
+    /// <summary>
+    /// Finds a <c>virtual="true"</c> template that the document itself does not define (a Blizzard or addon template
+    /// from another file), by name, or returns null. Templates the document defines are always used first.
+    /// </summary>
+    public Func<string, XElement?>? TemplateResolver { get; init; }
 }
 
 /// <summary>How well one source element's layout came through.</summary>

@@ -1,0 +1,90 @@
+using System.Xml.Linq;
+
+namespace Runeforge.Core.Import;
+
+/// <summary>
+/// Applies FrameXML templates (<c>virtual="true"</c> elements) to the elements that inherit them, so an instance
+/// carries the template's size, anchors, attributes, layers and child frames. The document is edited in place and the
+/// template definitions are removed, because they are definitions, not frames.
+/// </summary>
+internal static class TemplateExpander
+{
+    private const string Marker = "rf-expanded";
+    private const int MaxDepth = 16;
+
+    private static readonly HashSet<string> Containers = new(StringComparer.Ordinal) { "Layers", "Frames" };
+
+    public static void Expand(XElement root, Func<string, XElement?>? external)
+    {
+        var local = new Dictionary<string, XElement>(StringComparer.Ordinal);
+        foreach (var element in root.Descendants().Where(IsVirtual))
+        {
+            if (element.Attribute("name")?.Value is { Length: > 0 } name)
+                local[name] = element;
+        }
+
+        XElement? Resolve(string name) => local.TryGetValue(name, out var found) ? found : external?.Invoke(name);
+
+        foreach (var element in root.Descendants().Where(e => e.Attribute("inherits") is not null && !IsVirtual(e)).ToList())
+            ExpandElement(element, Resolve, [], 0);
+
+        foreach (var definition in root.Descendants().Where(IsVirtual).ToList())
+            definition.Remove();
+        foreach (var element in root.DescendantsAndSelf().Where(e => e.Attribute(Marker) is not null))
+            element.Attribute(Marker)!.Remove();
+    }
+
+    private static bool IsVirtual(XElement element) =>
+        string.Equals(element.Attribute("virtual")?.Value, "true", StringComparison.OrdinalIgnoreCase);
+
+    private static void ExpandElement(XElement element, Func<string, XElement?> resolve, HashSet<string> stack, int depth)
+    {
+        if (element.Attribute(Marker) is not null || depth > MaxDepth)
+            return;
+        element.SetAttributeValue(Marker, "1");
+
+        if (element.Attribute("inherits")?.Value is { Length: > 0 } inherits)
+        {
+            // Later names take precedence, so they fill the element first; earlier ones only fill what is still missing.
+            var names = inherits.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            foreach (var name in names.Reverse())
+            {
+                if (stack.Contains(name) || resolve(name) is not { } template)
+                    continue;
+
+                var copy = new XElement(template);
+                copy.Attribute("virtual")?.Remove();
+                ExpandElement(copy, resolve, [.. stack, name], depth + 1);
+                Merge(element, copy);
+            }
+        }
+
+        foreach (var child in element.Descendants().Where(e => e.Attribute("inherits") is not null).ToList())
+            ExpandElement(child, resolve, stack, depth + 1);
+    }
+
+    private static void Merge(XElement element, XElement template)
+    {
+        foreach (var attribute in template.Attributes())
+        {
+            var name = attribute.Name.LocalName;
+            if (name is "name" or "virtual" or "inherits" or Marker || element.Attribute(attribute.Name) is not null)
+                continue;
+            element.SetAttributeValue(attribute.Name, attribute.Value);
+        }
+
+        foreach (var child in template.Elements().Reverse())
+        {
+            var local = child.Name.LocalName;
+            var existing = element.Elements().FirstOrDefault(e => e.Name.LocalName == local);
+            if (existing is null)
+            {
+                element.AddFirst(new XElement(child));
+            }
+            else if (Containers.Contains(local))
+            {
+                existing.AddFirst(child.Elements().Select(e => new XElement(e)));
+            }
+        }
+    }
+}

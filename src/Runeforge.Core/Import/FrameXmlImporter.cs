@@ -96,6 +96,8 @@ public static class FrameXmlImporter
                 $"The root element is in namespace \"{root.Name.NamespaceName}\", which is not a World of Warcraft FrameXML namespace.");
         }
 
+        TemplateExpander.Expand(root, settings.TemplateResolver);
+
         var builder = new Builder(settings, fileName);
         builder.Run(root);
 
