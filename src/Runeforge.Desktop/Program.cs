@@ -134,6 +134,28 @@ internal static class Program
             return 0;
         }
 
+        var inheritsIndex = Array.IndexOf(args, "--inherits-game-ui");
+        if (inheritsIndex >= 0 && inheritsIndex + 2 < args.Length)
+        {
+            var found = GameUiCatalog.Scan(Path.GetFullPath(args[inheritsIndex + 1]), null, [".xml", ".lua"]);
+            var source = new ClientFileSource(found);
+            var prefix = args[inheritsIndex + 2].Replace('/', (char)92);
+            var pattern = new System.Text.RegularExpressions.Regex(@"inherits=""([^""]+)""|CreateFrame\(\s*""\w+""\s*,[^,]*,[^,]*,\s*""([^""]+)""");
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var entry in found.Where(e => e.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+            {
+                foreach (System.Text.RegularExpressions.Match match in pattern.Matches(source.ReadText(entry.Path) ?? string.Empty))
+                {
+                    foreach (var name in (match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                        counts[name] = counts.GetValueOrDefault(name) + 1;
+                }
+            }
+
+            foreach (var (name, count) in counts.OrderByDescending(p => p.Value).Take(60))
+                Console.WriteLine($"{count}	{name}");
+            return 0;
+        }
+
         var grepIndex = Array.IndexOf(args, "--grep-game-ui");
         if (grepIndex >= 0 && grepIndex + 2 < args.Length)
         {
