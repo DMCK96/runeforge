@@ -74,7 +74,7 @@ public sealed partial class SimWorld
         }
         catch (ScriptRuntimeException ex)
         {
-            Errors.Add($"{chunkName}: {ex.DecoratedMessage}");
+            Errors.Add($"{chunkName}: {NameTheCall(ex.DecoratedMessage, code)}");
         }
         catch (SyntaxErrorException ex)
         {
@@ -82,6 +82,35 @@ public sealed partial class SimWorld
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// MoonSharp reports "attempt to call a nil value" without saying what was called. The client says
+    /// "attempt to call method 'X' (a nil value)", so the position in the message is used to find X in the source.
+    /// </summary>
+    private static string NameTheCall(string message, string code)
+    {
+        const string plain = "attempt to call a nil value";
+        var at = message.IndexOf(plain, StringComparison.Ordinal);
+        if (at < 0)
+            return message;
+
+        var position = System.Text.RegularExpressions.Regex.Match(message, @"\((\d+),(\d+)-(\d+)\)");
+        if (!position.Success)
+            return message;
+
+        var lines = code.Split('\n');
+        var line = int.Parse(position.Groups[1].Value, CultureInfo.InvariantCulture) - 1;
+        var column = int.Parse(position.Groups[2].Value, CultureInfo.InvariantCulture) - 1;
+        if (line < 0 || line >= lines.Length || column < 0 || column > lines[line].Length)
+            return message;
+
+        var called = System.Text.RegularExpressions.Regex.Match(lines[line][column..], @"^[^()]*?([:.])\s*([A-Za-z_]\w*)\s*\(");
+        if (!called.Success)
+            return message;
+
+        var kind = called.Groups[1].Value == ":" ? "method" : "field";
+        return message.Replace(plain, $"attempt to call {kind} '{called.Groups[2].Value}' (a nil value)");
     }
 
     public DynValue Global(string name) => _lua.Globals.Get(name);

@@ -419,7 +419,10 @@ internal sealed class WidgetMethods
 
     private Runeforge.Core.Geometry.FrameRect? Rect(SimObject item)
     {
-        var (project, layout) = _world.Layout();
+        if (item == _world.UIParent)
+            return Runeforge.Core.Geometry.LayoutResolver.ScreenRect(_world.Screen);
+
+        var (_, layout) = _world.Layout();
         return layout.Rects.TryGetValue(_world.InternalName(item), out var rect) ? rect : null;
     }
 

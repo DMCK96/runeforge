@@ -50,9 +50,11 @@ public sealed partial class SimWorld
 
     private string? AnchorTarget(SimObject item, SimPoint point)
     {
-        if (point.RelativeTo is null || point.RelativeTo == item.Parent)
-            return point.RelativeTo is null ? null : InternalName(point.RelativeTo);
-        return point.RelativeTo == UIParent ? "UIParent" : InternalName(point.RelativeTo);
+        if (point.RelativeTo is null)
+            return null;
+        if (point.RelativeTo == UIParent)
+            return item.Parent == UIParent || item.Parent is null ? null : "UIParent";
+        return InternalName(point.RelativeTo);
     }
 
     private static AnchorPoint Parse(string point) => Enum.Parse<AnchorPoint>(point, ignoreCase: true);
