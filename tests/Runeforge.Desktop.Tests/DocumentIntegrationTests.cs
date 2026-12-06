@@ -1,6 +1,5 @@
 using Runeforge.Core;
 using Runeforge.Core.Models;
-using Runeforge.Desktop.Assets;
 using Runeforge.Desktop.Templates;
 using Runeforge.Desktop.ViewModels;
 using Xunit;
@@ -14,7 +13,7 @@ public sealed class DocumentIntegrationTests
     {
         var vm = new MainWindowViewModel(
             Path.Combine(Path.GetTempPath(), $"runeforge-document-{Guid.NewGuid():N}.json"),
-            stockTemplates: new PassThroughStockTemplates());
+            stockTemplates: new InertStockTemplates());
         vm.Load(ProjectFactory.Create("document", frames, new Screen(1024, 768)), null, "Loaded.");
         return vm;
     }
@@ -156,20 +155,5 @@ public sealed class DocumentIntegrationTests
         vm.Undo();
         Assert.False(string.IsNullOrWhiteSpace(vm.RedoDescription));
         Assert.Null(vm.UndoDescription);
-    }
-
-    private sealed class PassThroughStockTemplates : IStockTemplateResolver
-    {
-        public int Generation => 1;
-        public IReadOnlyList<StockDefinitionDiagnostic> Diagnostics => [];
-        public IReadOnlyList<AssetMaterializationResult> MaterializeRequired(WowClientValidation client) => [];
-        public void Reload() { }
-        public Project ApplyEffectiveGeometry(Project declaredProject) => declaredProject;
-        public StockFontStyle? ResolveFont(string? name) => null;
-        public StockButtonStyle? ResolveButton(string? name) => null;
-        public StockExternalFrameStyle? ResolveExternalFrame(string? name) => null;
-        public IReadOnlyList<string> Describe(FrameDef frame) => [];
-        public IReadOnlyList<string> ExpandedChildNames(string instanceName, StockButtonStyle style) => [];
-        public double MeasureText(StockFontStyle style, string text) => text.Length * 6;
     }
 }

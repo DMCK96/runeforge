@@ -13,3 +13,7 @@ Recorded 2026-12-06 on the machine that builds Runeforge. Numbers come from the 
 ## Finding fixed on the way
 
 `TheEmbeddedFixtureIsStillTheRealFile` failed at first because `core.autocrlf=true` rewrote the fixture to CRLF and changed its SHA-256. A `.gitattributes` with `-text` for fixtures and examples fixes it; the first run had 356 of 357 passing.
+
+## After the foundation
+
+Recorded 2026-12-06 at the end of the foundation work: `dotnet build Runeforge.slnx -c Release -m:2` has 0 warnings; `Runeforge.Core.Tests` 494 passed (from 357); `Runeforge.Desktop.Tests` 231 passed (from 219); the smoke test passes (`SMOKE_PASS`).

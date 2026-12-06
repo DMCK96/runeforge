@@ -4,6 +4,14 @@ Runeforge is a desktop editor for designing World of Warcraft 3.3.5a interface p
 
 Runeforge is a WoW UI frame layout editor. This repository contains a clean .NET 10 / Avalonia 12 desktop application that replaces the original Electron implementation.
 
+## Roadmap
+
+1. **Foundation** (done): the fork, the rename, a verified baseline, a document and command layer with undo and redo (`docs/EDITING.md`), and the project-format additions later work needs.
+2. **Lua exporter**: a project becomes a plain addon (`.toc`, Lua, textures).
+3. **MCP server**: read and edit tools, texture listing, export and PNGs of the canvas or a single layer.
+4. **Widgets and nine-slice**: scroll lists, tabs, edit boxes, model frames and preview states.
+5. **FrameXML exporter**: the second export format on the same model.
+
 ## Current Version
 
 v0.3.0 — native BLP2/DXT5 export, usage-based texture optimization, corrected WoW 3.3.5a
