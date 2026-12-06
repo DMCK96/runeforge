@@ -26,7 +26,7 @@ public sealed partial class SimWorld
                 Name = InternalName(item),
                 Parent = item.Parent is null || item.Parent == UIParent ? null : InternalName(item.Parent),
                 Kind = KindOf(item.Kind),
-                WidgetType = WidgetTypeOf(item.Kind),
+                WidgetType = item.Tag is { } tag ? tag : WidgetTypeOf(item.Kind),
                 Width = item.Width,
                 Height = item.Height,
                 Point = primary is null ? AnchorPoint.TOPLEFT : Parse(primary.Point),

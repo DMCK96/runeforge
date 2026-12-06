@@ -117,7 +117,10 @@ public sealed class SimObject
 
     public HashSet<string> Events { get; } = new(StringComparer.Ordinal);
 
-    public string TypeName => Kind.ToString();
+    /// <summary>The widget tag it was declared as when that differs from its kind (DressUpModel, ScrollingMessageFrame).</summary>
+    public string? Tag { get; internal set; }
+
+    public string TypeName => Tag ?? Kind.ToString();
 
     /// <summary>True when this object and every ancestor is shown.</summary>
     public bool IsVisible

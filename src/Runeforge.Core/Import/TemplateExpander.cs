@@ -7,7 +7,7 @@ namespace Runeforge.Core.Import;
 /// carries the template's size, anchors, attributes, layers and child frames. The document is edited in place and the
 /// template definitions are removed, because they are definitions, not frames.
 /// </summary>
-internal static class TemplateExpander
+public static class TemplateExpander
 {
     private const string Marker = "rf-expanded";
     private const int MaxDepth = 16;

@@ -49,6 +49,7 @@
       Runeforge.Core holds the WoW geometry engine and has no Avalonia reference.
     -->
     <ProjectReference Include="..\Runeforge.Core\Runeforge.Core.csproj" />
+    <ProjectReference Include="..\Runeforge.Sim\Runeforge.Sim.csproj" />
   </ItemGroup>
 
   <ItemGroup>
