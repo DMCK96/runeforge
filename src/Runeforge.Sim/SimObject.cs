@@ -1,0 +1,136 @@
+using MoonSharp.Interpreter;
+
+namespace Runeforge.Sim;
+
+/// <summary>The widget types the simulator models.</summary>
+public enum SimKind
+{
+    Frame,
+    Button,
+    CheckButton,
+    EditBox,
+    ScrollFrame,
+    Slider,
+    StatusBar,
+    Model,
+    Cooldown,
+    MessageFrame,
+    Texture,
+    FontString,
+}
+
+/// <summary>One anchor set by <c>SetPoint</c>.</summary>
+public sealed record SimPoint(string Point, SimObject? RelativeTo, string RelativePoint, double X, double Y);
+
+/// <summary>A frame or region of the live simulated UI. Its Lua face is <see cref="Table"/>.</summary>
+public sealed class SimObject
+{
+    internal SimObject(SimWorld world, SimKind kind, string? name, SimObject? parent, Table table, int serial)
+    {
+        World = world;
+        Kind = kind;
+        Name = name;
+        Parent = parent;
+        Table = table;
+        Serial = serial;
+    }
+
+    public SimWorld World { get; }
+
+    public SimKind Kind { get; }
+
+    public string? Name { get; internal set; }
+
+    public SimObject? Parent { get; internal set; }
+
+    public Table Table { get; }
+
+    internal int Serial { get; }
+
+    public bool IsRegion => Kind is SimKind.Texture or SimKind.FontString;
+
+    public List<SimObject> Children { get; } = [];
+
+    public List<SimObject> Regions { get; } = [];
+
+    public List<SimPoint> Points { get; } = [];
+
+    public SimObject? AllPointsTarget { get; internal set; }
+
+    public bool SetAllPoints { get; internal set; }
+
+    public double Width { get; internal set; }
+
+    public double Height { get; internal set; }
+
+    public bool Shown { get; internal set; } = true;
+
+    public double Alpha { get; internal set; } = 1;
+
+    public double Scale { get; internal set; } = 1;
+
+    public string? Strata { get; internal set; }
+
+    public int? Level { get; internal set; }
+
+    public int Id { get; internal set; }
+
+    public bool MouseEnabled { get; internal set; }
+
+    public string? Inherits { get; internal set; }
+
+    public string? Text { get; internal set; }
+
+    public string? Texture { get; internal set; }
+
+    public double[]? TexCoords { get; internal set; }
+
+    public double[]? Color { get; internal set; }
+
+    public string? BlendMode { get; internal set; }
+
+    public string DrawLayer { get; internal set; } = "ARTWORK";
+
+    public string? JustifyH { get; internal set; }
+
+    public string? JustifyV { get; internal set; }
+
+    public string? FontPath { get; internal set; }
+
+    public double FontSize { get; internal set; } = 12;
+
+    public string? FontObject { get; internal set; }
+
+    public bool Enabled { get; internal set; } = true;
+
+    public double Min { get; internal set; }
+
+    public double Max { get; internal set; } = 1;
+
+    public double Value { get; internal set; }
+
+    public string? BarTexture { get; internal set; }
+
+    public Dictionary<string, DynValue> Scripts { get; } = new(StringComparer.Ordinal);
+
+    public Dictionary<string, List<DynValue>> Hooks { get; } = new(StringComparer.Ordinal);
+
+    public HashSet<string> Events { get; } = new(StringComparer.Ordinal);
+
+    public string TypeName => Kind.ToString();
+
+    /// <summary>True when this object and every ancestor is shown.</summary>
+    public bool IsVisible
+    {
+        get
+        {
+            for (var at = this; at is not null; at = at.Parent)
+            {
+                if (!at.Shown)
+                    return false;
+            }
+
+            return true;
+        }
+    }
+}
