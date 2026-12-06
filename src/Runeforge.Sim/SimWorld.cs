@@ -299,6 +299,63 @@ public sealed partial class SimWorld
         }
     }
 
+    /// <summary>
+    /// Runs a typed slash command the way the client does: the command (case does not matter) is looked up among the
+    /// <c>SLASH_&lt;KEY&gt;&lt;n&gt;</c> globals and <c>SlashCmdList[KEY]</c> is called with the rest of the line. Returns false,
+    /// and records an error, when no command is registered under that name.
+    /// </summary>
+    public bool RunSlashCommand(string line)
+    {
+        var trimmed = line.Trim();
+        var space = trimmed.IndexOf(' ');
+        var command = space < 0 ? trimmed : trimmed[..space];
+        var rest = space < 0 ? string.Empty : trimmed[(space + 1)..].Trim();
+        foreach (var pair in _lua.Globals.Pairs)
+        {
+            if (pair.Key.Type != DataType.String || pair.Value.Type != DataType.String
+                || System.Text.RegularExpressions.Regex.Match(pair.Key.String, @"^SLASH_(.+?)\d+$") is not { Success: true } match
+                || !string.Equals(pair.Value.String, command, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (_lua.Globals.Get("SlashCmdList") is not { Type: DataType.Table } list
+                || list.Table.Get(match.Groups[1].Value) is not { Type: DataType.Function } handler)
+            {
+                continue;
+            }
+
+            try
+            {
+                _lua.Call(handler, DynValue.NewString(rest));
+            }
+            catch (ScriptRuntimeException ex)
+            {
+                Errors.Add($"slash {command}: {NameTheCall(ex.DecoratedMessage, null)}");
+            }
+
+            return true;
+        }
+
+        Errors.Add($"unknown slash command {command}");
+        return false;
+    }
+
+    /// <summary>Runs the mock data's <c>startup</c> entries in order: a line starting with <c>/</c> is a slash command, anything else is Lua.</summary>
+    public void RunStartup()
+    {
+        foreach (var node in Data.GetArray("startup") ?? [])
+        {
+            if (node is not System.Text.Json.Nodes.JsonValue value || !value.TryGetValue<string>(out var entry))
+                continue;
+
+            if (entry.TrimStart().StartsWith('/'))
+                RunSlashCommand(entry);
+            else
+                Run(entry, "startup");
+        }
+    }
+
     /// <summary>Addon messages the panel sent with <c>SendAddonMessage</c>, in order.</summary>
     public List<SentAddonMessage> SentAddonMessages { get; } = [];
 
