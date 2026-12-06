@@ -124,4 +124,38 @@ public class TemplateExpansionTests
         Assert.Equal("One", project.Find("OneGo")!.Parent);
         Assert.Equal("Two", project.Find("TwoGo")!.Parent);
     }
+
+    private static XElement Expanded(string body)
+    {
+        var root = XElement.Parse(Header + body + "</Ui>");
+        TemplateExpander.Expand(root, null);
+        return root;
+    }
+
+    [Fact]
+    public void AttributesKeyValuesAndScriptsMergeByNameWithTheInstanceWinning()
+    {
+        var root = Expanded("""
+            <Button name="Base" virtual="true">
+              <Attributes><Attribute name="atlasName" value="128-redbutton"/><Attribute name="desaturate" value="false"/></Attributes>
+              <KeyValues><KeyValue key="kind" value="base"/><KeyValue key="size" value="2"/></KeyValues>
+              <Scripts><OnLoad>base()</OnLoad><OnShow>baseShow()</OnShow></Scripts>
+            </Button>
+            <Button name="Gray" inherits="Base">
+              <Attributes><Attribute name="desaturate" value="true"/></Attributes>
+              <KeyValues><KeyValue key="kind" value="gray"/></KeyValues>
+              <Scripts><OnShow>grayShow()</OnShow></Scripts>
+            </Button>
+            """);
+
+        XNamespace ui = "http://www.blizzard.com/wow/ui/";
+        var gray = root.Elements().Single(e => (string?)e.Attribute("name") == "Gray");
+        var attributes = gray.Element(ui + "Attributes")!.Elements().ToDictionary(e => (string)e.Attribute("name")!, e => (string)e.Attribute("value")!);
+        var keyValues = gray.Element(ui + "KeyValues")!.Elements().ToDictionary(e => (string)e.Attribute("key")!, e => (string)e.Attribute("value")!);
+        var scripts = gray.Element(ui + "Scripts")!.Elements().ToDictionary(e => e.Name.LocalName, e => e.Value);
+
+        Assert.Equal(new Dictionary<string, string> { ["atlasName"] = "128-redbutton", ["desaturate"] = "true" }, attributes);
+        Assert.Equal(new Dictionary<string, string> { ["kind"] = "gray", ["size"] = "2" }, keyValues);
+        Assert.Equal(new Dictionary<string, string> { ["OnLoad"] = "base()", ["OnShow"] = "grayShow()" }, scripts);
+    }
 }

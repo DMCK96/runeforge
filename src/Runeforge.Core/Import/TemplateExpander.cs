@@ -14,6 +14,13 @@ public static class TemplateExpander
 
     private static readonly HashSet<string> Containers = new(StringComparer.Ordinal) { "Layers", "Frames" };
 
+    private static readonly Dictionary<string, Func<XElement, string>> KeyedBlocks = new(StringComparer.Ordinal)
+    {
+        ["Attributes"] = e => e.Attribute("name")?.Value ?? string.Empty,
+        ["KeyValues"] = e => e.Attribute("key")?.Value ?? string.Empty,
+        ["Scripts"] = e => e.Name.LocalName,
+    };
+
     /// <summary>The attribute <see cref="Expand(XElement, Func{string, XElement?}?, bool)"/> puts on elements copied from a template body.</summary>
     public const string InheritedAttribute = "runeforgeTemplate";
 
@@ -100,6 +107,12 @@ public static class TemplateExpander
             else if (Containers.Contains(local))
             {
                 existing.AddFirst(child.Elements().Select(e => new XElement(e)));
+            }
+            else if (KeyedBlocks.TryGetValue(local, out var keyOf))
+            {
+                // Attributes, key values and script handlers combine entry by entry; an entry the instance declares wins.
+                var declared = existing.Elements().Select(keyOf).ToHashSet(StringComparer.Ordinal);
+                existing.AddFirst(child.Elements().Where(e => !declared.Contains(keyOf(e))).Select(e => new XElement(e)));
             }
         }
     }
