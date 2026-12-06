@@ -22,6 +22,8 @@ internal sealed class WidgetMethods
         {
             var methods = new Table(world.Lua);
             AddCommon(methods, kind);
+            if (world.Profile == SimProfile.Ascension)
+                AddAscension(methods, kind);
             if (kind == SimKind.Texture)
                 AddTexture(methods);
             else if (kind == SimKind.FontString)
@@ -120,6 +122,64 @@ internal sealed class WidgetMethods
             _world.Touch();
             return DynValue.Nil;
         });
+    }
+
+    /// <summary>Methods Ascension's client adds to 3.3.5a widgets (retail-style API).</summary>
+    private void AddAscension(Table t, SimKind kind)
+    {
+        Def(t, "SetSize", (o, a) => { o.Width = a.Num(0); o.Height = a.Num(1, o.Width); _world.Touch(); return DynValue.Nil; });
+        Def(t, "GetSize", (o, _) => DynValue.NewTuple(
+            Number(o.Width > 0 ? o.Width : Rect(o)?.Width ?? 0), Number(o.Height > 0 ? o.Height : Rect(o)?.Height ?? 0)));
+        Def(t, "SetShown", (o, a) => { SetShown(o, a.Bool(0)); return DynValue.Nil; });
+        if (kind == SimKind.Texture)
+        {
+            Def(t, "SetAtlas", (o, a) => { SetAtlas(o, a.Str(0), a.Value(1)); return DynValue.Nil; });
+            Def(t, "GetAtlas", (o, _) => Text(o.Atlas));
+            Def(t, "SetColorTexture", (o, a) =>
+            {
+                o.Texture = null;
+                o.Color = [a.Num(0), a.Num(1), a.Num(2), a.Num(3, 1)];
+                _world.Touch();
+                return DynValue.Nil;
+            });
+        }
+    }
+
+    /// <summary>
+    /// Applies an atlas: its file and texture coordinates from the client's <c>AtlasInfo</c> table (name to file, width,
+    /// height, left, right, top, bottom). With no atlas table the texture is recorded as <c>atlas:name</c>.
+    /// </summary>
+    private void SetAtlas(SimObject item, string? name, DynValue useAtlasSize)
+    {
+        item.Atlas = name;
+        if (name is null)
+        {
+            item.Texture = null;
+            item.TexCoords = null;
+            _world.Touch();
+            return;
+        }
+
+        if (_world.Global("AtlasInfo") is { Type: DataType.Table } atlases
+            && atlases.Table.Get(name) is { Type: DataType.Table } entry)
+        {
+            var row = entry.Table;
+            item.Texture = row.Get(1).CastToString();
+            item.TexCoords = [row.Get(4).CastToNumber() ?? 0, row.Get(5).CastToNumber() ?? 1, row.Get(6).CastToNumber() ?? 0, row.Get(7).CastToNumber() ?? 1];
+            var asSize = useAtlasSize.Type == DataType.Boolean ? useAtlasSize.Boolean : !useAtlasSize.IsNil() && useAtlasSize.CastToNumber() is not 0 and not null;
+            if (asSize)
+            {
+                item.Width = row.Get(2).CastToNumber() ?? 0;
+                item.Height = row.Get(3).CastToNumber() ?? 0;
+            }
+        }
+        else
+        {
+            item.Texture = "atlas:" + name;
+            item.TexCoords = null;
+        }
+
+        _world.Touch();
     }
 
     private void AddFrame(Table t, SimKind kind)

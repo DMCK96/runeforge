@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Runeforge.Desktop.Assets;
+using Runeforge.Sim;
 using Runeforge.Desktop.Services;
 using Runeforge.Core.Export;
 using Runeforge.Core.Serialization;
@@ -133,6 +134,32 @@ internal static class Program
             return 0;
         }
 
+        var simIndex = Array.IndexOf(args, "--simulate-game-ui");
+        if (simIndex >= 0 && simIndex + 3 < args.Length)
+        {
+            var client = Path.GetFullPath(args[simIndex + 1]);
+            var entries = GameUiCatalog.Scan(client, null, [".xml", ".lua", ".toc"]);
+            var wanted = DictionaryFileSource.Normalize(args[simIndex + 2]);
+            var target = entries.FirstOrDefault(e => e.Path.Equals(wanted, StringComparison.OrdinalIgnoreCase));
+            if (target is null)
+            {
+                Console.Error.WriteLine("The client has no such UI file.");
+                return 2;
+            }
+
+            var session = new SimulationSession(entries, target);
+            var loaded = session.Run();
+            File.WriteAllText(Path.GetFullPath(args[simIndex + 3]), ProjectCodec.Serialize(session.Panel!));
+            Console.WriteLine($"loaded={loaded} frames={session.Panel!.Frames.Count} errors={session.Errors.Count} missingTemplates={session.World!.MissingTemplates.Count} missingApis={session.Missing.Count}");
+            foreach (var error in session.Errors.Take(30))
+                Console.WriteLine("ERROR " + error);
+            foreach (var template in session.World.MissingTemplates.Take(20))
+                Console.WriteLine("TEMPLATE " + template);
+            foreach (var (api, count) in session.Missing.OrderByDescending(p => p.Value).Take(40))
+                Console.WriteLine($"API {api} x{count}");
+            return 0;
+        }
+
         var runIndex = Array.IndexOf(args, "--run-game-ui");
         if (runIndex >= 0 && runIndex + 2 < args.Length)
         {
@@ -173,7 +200,7 @@ internal static class Program
             }
 
             var wanted = args[readGameIndex + 2].Replace('/', '\\');
-            var found = GameUiCatalog.Scan(Path.GetFullPath(args[readGameIndex + 1]))
+            var found = GameUiCatalog.Scan(Path.GetFullPath(args[readGameIndex + 1]), null, [".xml", ".lua", ".toc"])
                 .FirstOrDefault(e => e.Path.Equals(wanted, StringComparison.OrdinalIgnoreCase));
             var bytes = found is null ? null : GameUiCatalog.Read(found);
             if (bytes is null)
@@ -248,6 +275,9 @@ internal static class Program
             var clientIndex = Array.IndexOf(args, "--client");
             if (clientIndex >= 0 && clientIndex + 1 < args.Length)
                 ScreenshotMode.ClientPath = Path.GetFullPath(args[clientIndex + 1]);
+            var projectIndex = Array.IndexOf(args, "--project");
+            if (projectIndex >= 0 && projectIndex + 1 < args.Length)
+                ScreenshotMode.ProjectPath = Path.GetFullPath(args[projectIndex + 1]);
             var panelIndex = Array.IndexOf(args, "--panel");
             if (panelIndex >= 0 && panelIndex + 1 < args.Length)
                 ScreenshotMode.PanelPath = args[panelIndex + 1];

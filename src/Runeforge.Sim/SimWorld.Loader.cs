@@ -23,7 +23,7 @@ public sealed partial class SimWorld
     /// Loads an addon the way the client does: every file its toc lists runs in order, Lua in the shared environment and
     /// XML as frames. Returns false when a file is missing or a script raised an error (the errors are recorded).
     /// </summary>
-    public bool LoadToc(string tocPath)
+    public bool LoadToc(string tocPath, Func<string, bool>? skip = null)
     {
         var text = Files?.ReadText(tocPath);
         if (text is null)
@@ -38,6 +38,8 @@ public sealed partial class SimWorld
         {
             var line = raw.Trim();
             if (line.Length == 0 || line.StartsWith('#'))
+                continue;
+            if (skip is not null && skip(DictionaryFileSource.Normalize(directory + line)))
                 continue;
             ok &= LoadFile(directory + line);
         }

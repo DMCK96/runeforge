@@ -22,6 +22,8 @@ public static class ScreenshotMode
 
     public static string? PanelPath { get; set; }
 
+    public static string? ProjectPath { get; set; }
+
     public static void Run(IClassicDesktopStyleApplicationLifetime desktop) => _ = RunAsync(desktop);
 
     private static async Task RunAsync(IClassicDesktopStyleApplicationLifetime desktop)
@@ -52,7 +54,11 @@ public static class ScreenshotMode
 
         if (ClientPath is { Length: > 0 })
             vm.SetWoWClientPath(ClientPath);
-        if (PanelPath is { Length: > 0 } && GameClientPath is { Length: > 0 })
+        if (ProjectPath is { Length: > 0 })
+        {
+            vm.OpenFromFile(ProjectPath);
+        }
+        else if (PanelPath is { Length: > 0 } && GameClientPath is { Length: > 0 })
         {
             var scanned = await Task.Run(() => Assets.GameUiCatalog.Scan(GameClientPath));
             vm.GameUiEntries = scanned;
@@ -88,7 +94,7 @@ public static class ScreenshotMode
             await PumpAsync(4);
             canvas.FitToContent();
             await PumpAsync(6);
-            Save(root, Path.Combine(OutputDirectory, PanelPath is { Length: > 0 } ? "panel-" + file : file));
+            Save(root, Path.Combine(OutputDirectory, PanelPath is { Length: > 0 } || ProjectPath is { Length: > 0 } ? "panel-" + file : file));
         }
 
         if (GameClientPath is { Length: > 0 })

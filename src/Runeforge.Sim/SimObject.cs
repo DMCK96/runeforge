@@ -2,6 +2,16 @@ using MoonSharp.Interpreter;
 
 namespace Runeforge.Sim;
 
+/// <summary>Which client's API the simulator imitates.</summary>
+public enum SimProfile
+{
+    /// <summary>Stock 3.3.5a: methods added after 3.3.5 (<c>SetSize</c>, <c>SetShown</c>, <c>SetAtlas</c>) do not exist.</summary>
+    Stock335,
+
+    /// <summary>Ascension's client, which adds retail-style methods to the 3.3.5a widgets.</summary>
+    Ascension,
+}
+
 /// <summary>The widget types the simulator models.</summary>
 public enum SimKind
 {
@@ -47,6 +57,9 @@ public sealed class SimObject
 
     internal int Serial { get; }
 
+    /// <summary>The name this object has in a snapshot: its global name, made unique when the game reused one.</summary>
+    internal string UniqueName { get; set; } = string.Empty;
+
     public bool IsRegion => Kind is SimKind.Texture or SimKind.FontString;
 
     public List<SimObject> Children { get; } = [];
@@ -82,6 +95,9 @@ public sealed class SimObject
     public string? Text { get; internal set; }
 
     public string? Texture { get; internal set; }
+
+    /// <summary>The atlas name set with <c>SetAtlas</c>, when the texture came from one.</summary>
+    public string? Atlas { get; internal set; }
 
     public double[]? TexCoords { get; internal set; }
 

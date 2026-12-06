@@ -14,15 +14,17 @@ public sealed partial class SimWorld
     private readonly Script _lua = new(CoreModules.Preset_SoftSandbox);
     private readonly Dictionary<Table, SimObject> _byTable = [];
     private readonly List<SimObject> _objects = [];
+    private readonly HashSet<string> _usedNames = new(StringComparer.Ordinal);
     private readonly WidgetMethods _methods;
     private int _version;
     private int _layoutVersion = -1;
     private LayoutResult? _layout;
     private Project? _layoutProject;
 
-    public SimWorld(Screen? screen = null)
+    public SimWorld(Screen? screen = null, SimProfile profile = SimProfile.Stock335)
     {
         Screen = screen ?? Screen.Default;
+        Profile = profile;
         _lua.Options.DebugPrint = _ => { };
         _lua.Globals["print"] = DynValue.NewCallback((_, args) =>
         {
@@ -39,6 +41,7 @@ public sealed partial class SimWorld
             return DynValue.Nil;
         });
         _lua.DoString(BaseLibrary.Source, null, "base-library");
+        ApiLibrary.Install(this);
 
         _methods = new WidgetMethods(this);
         _lua.Globals["CreateFrame"] = DynValue.NewCallback((_, args) => CreateFrameFromLua(args), "CreateFrame");
@@ -49,6 +52,11 @@ public sealed partial class SimWorld
     }
 
     public Screen Screen { get; }
+
+    public SimProfile Profile { get; }
+
+    /// <summary>What the API layer reads: the player, realms and client settings the panel sees.</summary>
+    public MockData Data { get; set; } = MockGenerators.Default();
 
     public SimObject UIParent { get; }
 
@@ -194,6 +202,8 @@ public sealed partial class SimWorld
         {
             Inherits = inherits,
         };
+        item.UniqueName = name is { Length: > 0 } && _usedNames.Add(name) ? name : $"{(name is { Length: > 0 } ? name : kind.ToString())}#{item.Serial}";
+        _usedNames.Add(item.UniqueName);
         _byTable[table] = item;
         _objects.Add(item);
         if (parent is not null)

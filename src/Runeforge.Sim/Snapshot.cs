@@ -5,32 +5,38 @@ namespace Runeforge.Sim;
 public sealed partial class SimWorld
 {
     /// <summary>The project-internal name of a frame or region: its global name, or a stable generated one.</summary>
-    internal string InternalName(SimObject item) =>
-        item.Name is { Length: > 0 } name ? name : $"{item.Kind}#{item.Serial}";
+    internal string InternalName(SimObject item) => item.UniqueName;
 
     /// <summary>
     /// Converts the live frame tree into a Runeforge project, so the renderer, inspector and exporters work on what the
     /// panel's Lua built. UIParent is the screen, so it is not a frame of the project.
     /// </summary>
-    public Project Snapshot()
+    public Project Snapshot() => Snapshot(0);
+
+    /// <summary>
+    /// Like <see cref="Snapshot()"/> but only for objects created at or after <paramref name="fromSerial"/> (the value of
+    /// <c>Objects.Count</c> taken before loading a panel). Parents and anchor targets outside that set become the screen.
+    /// </summary>
+    public Project Snapshot(int fromSerial)
     {
         var frames = new List<FrameDef>();
-        foreach (var item in _objects.Where(o => o != UIParent))
+        var included = _objects.Where(o => o != UIParent && o.Serial >= fromSerial).ToHashSet();
+        foreach (var item in _objects.Where(included.Contains))
         {
             var primary = item.Points.Count > 0 ? item.Points[0] : null;
             var extra = item.Points.Skip(1).Select(p => FrameAnchor.Create(
-                Parse(p.Point), AnchorTarget(item, p), Parse(p.RelativePoint), p.X, p.Y)).ToArray();
+                Parse(p.Point), AnchorTarget(item, p, included), Parse(p.RelativePoint), p.X, p.Y)).ToArray();
 
             frames.Add(new FrameDef
             {
                 Name = InternalName(item),
-                Parent = item.Parent is null || item.Parent == UIParent ? null : InternalName(item.Parent),
+                Parent = item.Parent is null || !included.Contains(item.Parent) ? null : InternalName(item.Parent),
                 Kind = KindOf(item.Kind),
                 WidgetType = item.Tag is { } tag ? tag : WidgetTypeOf(item.Kind),
                 Width = item.Width,
                 Height = item.Height,
                 Point = primary is null ? AnchorPoint.TOPLEFT : Parse(primary.Point),
-                RelativeTo = primary is null ? null : AnchorTarget(item, primary),
+                RelativeTo = primary is null ? null : AnchorTarget(item, primary, included),
                 RelativePoint = primary is null ? AnchorPoint.TOPLEFT : Parse(primary.RelativePoint),
                 OffsetX = primary?.X ?? 0,
                 OffsetY = primary?.Y ?? 0,
@@ -48,9 +54,9 @@ public sealed partial class SimWorld
         return new Project { Name = "Simulation", Screen = Screen, Frames = frames };
     }
 
-    private string? AnchorTarget(SimObject item, SimPoint point)
+    private string? AnchorTarget(SimObject item, SimPoint point, HashSet<SimObject>? included = null)
     {
-        if (point.RelativeTo is null)
+        if (point.RelativeTo is null || (included is not null && point.RelativeTo != UIParent && !included.Contains(point.RelativeTo)))
             return null;
         if (point.RelativeTo == UIParent)
             return item.Parent == UIParent || item.Parent is null ? null : "UIParent";
