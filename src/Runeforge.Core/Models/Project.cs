@@ -57,6 +57,7 @@ public sealed record Project
                 StateIds = [.. item.StateIds],
             }).ToArray(),
             DesignStates = Editor.DesignStates.Select(item => item with { }).ToArray(),
+            Bindings = [.. Editor.Bindings],
         },
     };
 
@@ -84,6 +85,7 @@ public sealed record Project
                && Editor.ActiveDesignStateId == other.Editor.ActiveDesignStateId
                && Editor.DesignOrder.SequenceEqual(other.Editor.DesignOrder)
                && Editor.DesignStates.SequenceEqual(other.Editor.DesignStates)
+               && Editor.Bindings.SequenceEqual(other.Editor.Bindings)
                && Editor.DesignObjects.Count == other.Editor.DesignObjects.Count
                && Editor.DesignObjects.Zip(other.Editor.DesignObjects).All(pair =>
                    pair.First.FrameName == pair.Second.FrameName
@@ -118,6 +120,8 @@ public sealed record Project
         hash.Add(Editor.ActiveDesignStateId);
         foreach (var locked in Editor.LockedElements)
             hash.Add(locked);
+        foreach (var binding in Editor.Bindings)
+            hash.Add(binding);
         foreach (var ordered in Editor.DesignOrder)
             hash.Add(ordered);
         foreach (var group in Editor.Groups)

@@ -106,6 +106,12 @@ public sealed record EditorMetadata
     public string? ActiveDesignStateId { get; init; }
     public string Workspace { get; init; } = "design";
 
+    /// <summary>
+    /// Paths the panel's code looks up, such as <c>CoAEnchantingFrame.Workbench.List</c>: a frame name, then the
+    /// <c>parentKey</c> of each child on the way. Export refuses when one no longer resolves.
+    /// </summary>
+    public IReadOnlyList<string> Bindings { get; init; } = [];
+
     public bool IsLocked(string? frameName) => frameName is not null &&
         (LockedElements.Contains(frameName, StringComparer.Ordinal)
          || Groups.Any(group => group.Locked && group.Members.Contains(frameName, StringComparer.Ordinal)));

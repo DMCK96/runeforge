@@ -316,7 +316,7 @@ public static class ProjectCodec
 
             if (project.Editor.Groups.Count > 0 || project.Editor.LockedElements.Count > 0
                 || project.Editor.DesignObjects.Count > 0 || project.Editor.DesignStates.Count > 0
-                || project.Editor.DesignOrder.Count > 0
+                || project.Editor.DesignOrder.Count > 0 || project.Editor.Bindings.Count > 0
                 || project.Editor.ActiveDesignStateId is not null || project.Editor.Workspace != "design")
             {
                 writer.WriteStartObject("editor");
@@ -352,6 +352,13 @@ public static class ProjectCodec
                         writer.WriteEndArray();
                         writer.WriteEndObject();
                     }
+                    writer.WriteEndArray();
+                }
+                if (project.Editor.Bindings.Count > 0)
+                {
+                    writer.WriteStartArray("bindings");
+                    foreach (var binding in project.Editor.Bindings)
+                        writer.WriteStringValue(binding);
                     writer.WriteEndArray();
                 }
                 if (project.Editor.DesignStates.Count > 0)
@@ -821,6 +828,7 @@ public static class ProjectCodec
             DesignOrder = ReadStringArray(editor, "designOrder", "editor", names, errors),
             ActiveDesignStateId = activeState,
             Workspace = workspace,
+            Bindings = ReadStringArray(editor, "bindings", "editor", null, errors),
         };
     }
 
