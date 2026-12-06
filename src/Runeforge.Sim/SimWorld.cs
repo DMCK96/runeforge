@@ -92,6 +92,10 @@ public sealed partial class SimWorld
         {
             Errors.Add($"{chunkName}: {ex.DecoratedMessage}");
         }
+        catch (InternalErrorException ex)
+        {
+            Errors.Add($"{chunkName}: engine error (MoonSharp): {ex.Message}");
+        }
 
         return false;
     }
@@ -259,6 +263,10 @@ public sealed partial class SimWorld
             catch (ScriptRuntimeException ex)
             {
                 Errors.Add($"{item.Name ?? item.TypeName}:{script}: {NameTheCall(ex.DecoratedMessage, null)}");
+            }
+            catch (InternalErrorException ex)
+            {
+                Errors.Add($"{item.Name ?? item.TypeName}:{script}: engine error (MoonSharp): {ex.Message}");
             }
         }
     }
