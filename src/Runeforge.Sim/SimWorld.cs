@@ -163,7 +163,9 @@ public sealed partial class SimWorld
         var name = args.Count > 1 && !args[1].IsNil() ? args[1].CastToString() : null;
         var parent = args.Count > 2 && args[2].Type == DataType.Table ? ResolveTable(args[2].Table) : UIParent;
         var inherits = args.Count > 3 && !args[3].IsNil() ? args[3].CastToString() : null;
-        return DynValue.NewTable(Create(kind, name, parent ?? UIParent, inherits).Table);
+        return DynValue.NewTable((inherits is null
+            ? Create(kind, name, parent ?? UIParent, null)
+            : CreateWithTemplate(kind, name, parent ?? UIParent, inherits)).Table);
     }
 
     /// <summary>Moves the clock forward and runs every visible frame's <c>OnUpdate</c> with the elapsed time.</summary>
