@@ -14,6 +14,13 @@ public sealed record FrameXmlImportOptions
     public Screen Screen { get; init; } = Screen.Default;
 
     /// <summary>
+    /// Keep templates as templates: <c>virtual="true"</c> elements become virtual frames (their unnamed children named
+    /// <c>&lt;Template&gt;.&lt;parentKey&gt;</c>) and instances keep their <c>inherits</c> without being expanded. This is how
+    /// a layout Runeforge exported reads back; off by default, which expands templates into their instances.
+    /// </summary>
+    public bool KeepTemplates { get; init; }
+
+    /// <summary>
     /// Size given to a synthesized stand-in for a frame the document references but does not
     /// define (typically a Blizzard frame such as <c>LFDParentFrame</c>).
     /// </summary>

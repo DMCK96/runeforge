@@ -96,7 +96,8 @@ public static class FrameXmlImporter
                 $"The root element is in namespace \"{root.Name.NamespaceName}\", which is not a World of Warcraft FrameXML namespace.");
         }
 
-        TemplateExpander.Expand(root, settings.TemplateResolver);
+        if (!settings.KeepTemplates)
+            TemplateExpander.Expand(root, settings.TemplateResolver);
 
         var builder = new Builder(settings, fileName);
         builder.Run(root);
@@ -254,6 +255,7 @@ public static class FrameXmlImporter
             foreach (var child in Children(root))
                 Visit(child, new Context(null, null));
 
+            ResolveRelativeKeys();
             var affectedByPlaceholder = CreatePlaceholders();
             ReportPlaceholderReferences(affectedByPlaceholder);
         }
@@ -426,7 +428,17 @@ public static class FrameXmlImporter
             var anonymous = false;
             string? sourceName = null;
 
-            if (string.IsNullOrWhiteSpace(rawName))
+            var inTemplate = context.ParentName is { } enclosing && _templateNames.Contains(enclosing);
+            if (string.IsNullOrWhiteSpace(rawName) && inTemplate)
+            {
+                anonymous = true;
+                var index = _childCounts[context.ParentName!] = _childCounts.GetValueOrDefault(context.ParentName!) + 1;
+                var key = Attr(element, "parentKey") is { Length: > 0 } parentKeyName ? parentKeyName : (index - 1).ToString(CultureInfo.InvariantCulture);
+                name = $"{context.ParentName}.{key}";
+                if (_kinds.ContainsKey(name))
+                    name = NextAnonymousName(kind);
+            }
+            else if (string.IsNullOrWhiteSpace(rawName))
             {
                 anonymous = true;
                 name = NextAnonymousName(kind);
@@ -501,7 +513,10 @@ public static class FrameXmlImporter
                 ParentKey = Attr(element, "parentKey") is { Length: > 0 } parentKey ? parentKey : null,
                 SourceLocation = LocationOf(element),
                 Visual = visual,
+                Virtual = options.KeepTemplates && ReadBool(element, "virtual"),
             };
+            if (frame.Virtual || inTemplate)
+                _templateNames.Add(name);
 
             var support = AssessSupport(element, name, kind, inherits, hasSize, setAllPoints);
             ReportRetainedVisual(visual, name);
@@ -887,9 +902,12 @@ public static class FrameXmlImporter
 
                 var (offsetX, offsetY) = ReadOffset(anchorElement, name);
 
+                var relativeKey = Attr(anchorElement, "relativeKey");
                 anchors.Add(FrameAnchor.Create(
                     point,
-                    NormalizeReference(Attr(anchorElement, "relativeTo"), enclosingName),
+                    relativeKey is { Length: > 0 } && Attr(anchorElement, "relativeTo") is null
+                        ? RelativeKeyMarker + enclosingName + RelativeKeyMarker + relativeKey
+                        : NormalizeReference(Attr(anchorElement, "relativeTo"), enclosingName),
                     relativePoint,
                     offsetX,
                     offsetY));
@@ -1031,6 +1049,52 @@ public static class FrameXmlImporter
 
             var expanded = ExpandParentName(raw, enclosingName);
             return string.Equals(expanded, UiParentName, StringComparison.Ordinal) ? null : expanded;
+        }
+
+        private const string RelativeKeyMarker = "\u0001";
+        private readonly HashSet<string> _templateNames = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, int> _childCounts = new(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Turns <c>relativeKey="$parent.Key"</c> anchors into the sibling stored under that key, once every frame of the
+        /// document exists (the sibling may come later in the file). A key nothing carries anchors to the parent instead.
+        /// </summary>
+        private void ResolveRelativeKeys()
+        {
+            string? Resolve(string? target, string frame)
+            {
+                if (target is null || !target.StartsWith(RelativeKeyMarker, StringComparison.Ordinal))
+                    return target;
+
+                var parts = target.Split(RelativeKeyMarker);
+                var parent = parts[1].Length == 0 ? null : parts[1];
+                var path = parts[2];
+                var key = path.StartsWith("$parent.", StringComparison.Ordinal) ? path["$parent.".Length..] : path;
+                var match = _frames.FirstOrDefault(f => f.Parent == parent && f.ParentKey == key);
+                if (match is null)
+                {
+                    Report(FrameXmlSeverity.Warning, FrameXmlDiagnosticCodes.MultipleAnchors,
+                        $"\"{frame}\" anchors to relativeKey \"{path}\", which no sibling carries; it was anchored to its parent.", frame, "Anchor");
+                }
+
+                return match?.Name;
+            }
+
+            for (var i = 0; i < _frames.Count; i++)
+            {
+                var frame = _frames[i];
+                if (!(frame.RelativeTo?.StartsWith(RelativeKeyMarker, StringComparison.Ordinal) ?? false)
+                    && !frame.ExtraAnchors.Any(a => a.RelativeTo?.StartsWith(RelativeKeyMarker, StringComparison.Ordinal) ?? false))
+                {
+                    continue;
+                }
+
+                _frames[i] = frame with
+                {
+                    RelativeTo = Resolve(frame.RelativeTo, frame.Name),
+                    ExtraAnchors = [.. frame.ExtraAnchors.Select(a => a with { RelativeTo = Resolve(a.RelativeTo, frame.Name) })],
+                };
+            }
         }
 
         private string NextAnonymousName(FrameKind kind)
