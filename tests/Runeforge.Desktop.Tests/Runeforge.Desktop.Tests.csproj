@@ -14,4 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Runeforge.Desktop\Runeforge.Desktop.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="TestAssets/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

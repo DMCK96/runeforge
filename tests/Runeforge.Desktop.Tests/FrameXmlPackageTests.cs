@@ -1,0 +1,51 @@
+using Runeforge.Core.Export;
+using Runeforge.Core.Models;
+using Xunit;
+
+namespace Runeforge.Desktop.Tests;
+
+/// <summary>Writing a FrameXML layout with its owner art as BLP and the toc line to add.</summary>
+public sealed class FrameXmlPackageTests : IDisposable
+{
+    private readonly string _root = Directory.CreateTempSubdirectory("runeforge-fxml-").FullName;
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    private static Project Window(string? art) => new()
+    {
+        Name = "Win",
+        Frames =
+        [
+            new FrameDef { Name = "CoAEnchantingFrame", Width = 600, Height = 450 },
+            new FrameDef { Name = "CoAEnchantingFrame.Crest", Parent = "CoAEnchantingFrame", ParentKey = "Crest", Kind = FrameKind.TEXTURE, Width = 64, Height = 64 },
+        ],
+        Editor = art is null ? new EditorMetadata() : new EditorMetadata { DesignObjects = [new DesignObjectMetadata { FrameName = "CoAEnchantingFrame.Crest", DesignAsset = art }] },
+    };
+
+    [Fact]
+    public void WritesTheXmlTheArtAsBlpAndTheTocLine()
+    {
+        var projectFolder = Path.Combine(_root, "project");
+        Directory.CreateDirectory(Path.Combine(projectFolder, "art"));
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "TestAssets", "crest.png"), Path.Combine(projectFolder, "art", "crest.png"));
+        var output = Path.Combine(_root, "out");
+
+        var diagnostics = FrameXmlPackage.Write(Window("art/crest.png"), projectFolder, output, "CoAItemProbe", "CoAEnchantingWindow.xml");
+
+        Assert.DoesNotContain(diagnostics, d => d.Severity == ExportSeverity.Error);
+        Assert.Contains("CoAEnchantingFrame", File.ReadAllText(Path.Combine(output, "CoAEnchantingWindow.xml")));
+        Assert.Equal("BLP2", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(Path.Combine(output, "Art", "crest.blp")), 0, 4));
+        Assert.Equal("CoAEnchantingWindow.xml", File.ReadAllText(Path.Combine(output, "toc-lines.txt")).Trim());
+    }
+
+    [Fact]
+    public void MissingArtIsAnErrorAndNothingIsWritten()
+    {
+        var output = Path.Combine(_root, "out2");
+
+        var diagnostics = FrameXmlPackage.Write(Window("art/none.png"), _root, output, "CoAItemProbe", "W.xml");
+
+        Assert.Contains(diagnostics, d => d.Code == "art-missing");
+        Assert.False(File.Exists(Path.Combine(output, "W.xml")));
+    }
+}

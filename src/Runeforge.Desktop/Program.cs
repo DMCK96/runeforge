@@ -294,6 +294,54 @@ internal static class Program
             return 0;
         }
 
+        var addonIndex = Array.IndexOf(args, "--simulate-addon");
+        if (addonIndex >= 0)
+        {
+            if (addonIndex + 5 >= args.Length)
+            {
+                Console.Error.WriteLine("Usage: Runeforge --simulate-addon <client directory|-> <addon folder> <toc file> <data.json|-> <out.runeforge.json>");
+                return 2;
+            }
+
+            var clientArg = args[addonIndex + 1];
+            var dataArg = args[addonIndex + 4];
+            var data = dataArg == "-" ? MockGenerators.Enchanting() : MockData.FromJson(File.ReadAllText(Path.GetFullPath(dataArg)));
+            var environment = clientArg == "-"
+                ? null
+                : new ClientEnvironment(GameUiCatalog.Scan(Path.GetFullPath(clientArg), null, [".xml", ".lua", ".toc"]), Path.GetFullPath(clientArg));
+            var tabs = AddonTabs.FromData(data);
+            var project = AddonSimulation.Run(Path.GetFullPath(args[addonIndex + 2]), args[addonIndex + 3], data, tabs, environment, out var addonErrors);
+            File.WriteAllText(Path.GetFullPath(args[addonIndex + 5]), ProjectCodec.Serialize(project));
+            Console.WriteLine($"frames={project.Frames.Count} states={project.Editor.DesignStates.Count} errors={addonErrors.Count}");
+            foreach (var error in addonErrors.Take(60))
+                Console.WriteLine("ERROR " + error);
+            return 0;
+        }
+
+        var frameXmlIndex = Array.IndexOf(args, "--export-framexml");
+        if (frameXmlIndex >= 0)
+        {
+            if (frameXmlIndex + 4 >= args.Length)
+            {
+                Console.Error.WriteLine("Usage: Runeforge --export-framexml <project.runeforge.json> <output folder> <addon name> <file.xml>");
+                return 2;
+            }
+
+            var projectPath = Path.GetFullPath(args[frameXmlIndex + 1]);
+            var parsedProject = ProjectCodec.Parse(File.ReadAllText(projectPath));
+            if (!parsedProject.Ok)
+            {
+                Console.Error.WriteLine(parsedProject.ErrorText);
+                return 2;
+            }
+
+            var diagnostics = FrameXmlPackage.Write(parsedProject.Project!, Path.GetDirectoryName(projectPath)!, Path.GetFullPath(args[frameXmlIndex + 2]),
+                args[frameXmlIndex + 3], args[frameXmlIndex + 4]);
+            foreach (var diagnostic in diagnostics)
+                Console.WriteLine($"{diagnostic.Severity.ToString().ToUpperInvariant()} {diagnostic.Code}: {diagnostic.Message}");
+            return diagnostics.Any(d => d.Severity == Runeforge.Core.Export.ExportSeverity.Error) ? 1 : 0;
+        }
+
         var luaIndex = Array.IndexOf(args, "--export-lua");
         if (luaIndex >= 0)
         {

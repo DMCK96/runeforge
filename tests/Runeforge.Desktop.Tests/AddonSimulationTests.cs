@@ -71,4 +71,23 @@ public sealed class AddonSimulationTests : IDisposable
         Assert.Empty(project.Frames);
         Assert.Contains(errors, e => e.Contains("Nope.toc"));
     }
+
+    [Fact]
+    public void TabsComeFromTheMockDataOrOneMainTab()
+    {
+        var withTabs = MockData.FromJson("""{"tabs":[{"id":"w","name":"Workbench","startup":["/coaworkbench"]},{"id":"d","name":"Dissolve"}]}""");
+
+        var tabs = AddonTabs.FromData(withTabs);
+        var fallback = AddonTabs.FromData(new MockData());
+
+        Assert.Equal([new AddonTab("w", "Workbench", ["/coaworkbench"]), new AddonTab("d", "Dissolve", [])], tabs, new TabComparer());
+        Assert.Equal("main", Assert.Single(fallback).Id);
+    }
+
+    private sealed class TabComparer : IEqualityComparer<AddonTab>
+    {
+        public bool Equals(AddonTab? x, AddonTab? y) => x!.Id == y!.Id && x.Name == y.Name && x.Startup.SequenceEqual(y.Startup);
+
+        public int GetHashCode(AddonTab obj) => obj.Id.GetHashCode();
+    }
 }

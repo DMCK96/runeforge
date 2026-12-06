@@ -6,6 +6,27 @@ namespace Runeforge.Desktop.Assets;
 /// <summary>One tab of a panel: its design state id and name, and the startup actions that open it.</summary>
 public sealed record AddonTab(string Id, string Name, IReadOnlyList<string> Startup);
 
+/// <summary>The tabs a panel is previewed with, read from the mock data's <c>tabs</c>: <c>[{ "id", "name", "startup": [...] }]</c>.</summary>
+public static class AddonTabs
+{
+    /// <summary>The tabs in the data, or a single tab with id <c>main</c> when it lists none.</summary>
+    public static IReadOnlyList<AddonTab> FromData(MockData data)
+    {
+        var tabs = new List<AddonTab>();
+        foreach (var node in data.GetArray("tabs") ?? [])
+        {
+            if (node is not System.Text.Json.Nodes.JsonObject tab || tab["id"]?.GetValue<string>() is not { Length: > 0 } id)
+                continue;
+
+            var startup = (tab["startup"] as System.Text.Json.Nodes.JsonArray ?? [])
+                .Select(entry => entry?.GetValue<string>()).OfType<string>().ToArray();
+            tabs.Add(new AddonTab(id, tab["name"]?.GetValue<string>() ?? id, startup));
+        }
+
+        return tabs.Count > 0 ? tabs : [new AddonTab("main", "Main", [])];
+    }
+}
+
 /// <summary>A game client to load the base UI from: its UI files and its folder.</summary>
 public sealed record ClientEnvironment(IReadOnlyList<GameUiEntry> Entries, string Root);
 
