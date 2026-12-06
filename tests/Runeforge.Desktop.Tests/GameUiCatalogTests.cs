@@ -78,7 +78,7 @@ public sealed class GameUiCatalogTests : IDisposable
         var order = GameUiCatalog.DiscoverArchives(_root).Select(p => Path.GetFileName(p)!).ToArray();
         var entry = Assert.Single(GameUiCatalog.Scan(_root, archives));
 
-        Assert.Equal(["common.MPQ", "patch-2.MPQ", "locale-enUS.MPQ", "patch-D.MPQ"], order);
+        Assert.Equal(["common.MPQ", "locale-enUS.MPQ", "patch-2.MPQ", "patch-D.MPQ"], order);
         Assert.Equal("patch-D.MPQ", Path.GetFileName(entry.PhysicalPath));
     }
 
@@ -153,8 +153,8 @@ public sealed class GameUiCatalogTests : IDisposable
 
         Assert.Equal(
             [
-                "common.MPQ", "expansion.MPQ", "patch.MPQ", "patch-2.MPQ", "patch-Z.MPQ",
-                "locale-enUS.MPQ", "patch-enUS.MPQ", "patch-enUS-2.MPQ", "patch-enUS-3.MPQ", "patch-enUS-10.MPQ",
+                "common.MPQ", "expansion.MPQ", "locale-enUS.MPQ", "patch.MPQ", "patch-2.MPQ", "patch-Z.MPQ",
+                "patch-enUS.MPQ", "patch-enUS-2.MPQ", "patch-enUS-3.MPQ", "patch-enUS-10.MPQ",
             ],
             order);
     }

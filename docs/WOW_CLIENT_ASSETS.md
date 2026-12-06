@@ -154,3 +154,7 @@ smpq -x /path/to/WoW/Data/enUS/patch-enUS-2.MPQ \
 
 Command syntax varies by `smpq` version. This is troubleshooting only: Runeforge never invokes or
 packages `smpq`, and ordinary users do not need it.
+
+## Custom clients (Ascension)
+
+A folder with `Ascension.exe` instead of `Wow.exe` is accepted as a custom 3.3.5a client. Its executable carries no 12340 build, so the build check is skipped; the locale archive (`Data/<locale>/locale-<locale>.MPQ`) is still required. Every `.mpq` under `Data` counts, so all of the client's custom patches (`patch-A` .. `patch-Z`, `patch-CA`, `area-52/patch-D`, ...) are searched. They load in the client's order: base archives, locale base archives, global patches, locale patches, then archives in other folders, and a later archive overrides an earlier one. The asset cache records which client each file came from and extracts it again when the configured client changes.
