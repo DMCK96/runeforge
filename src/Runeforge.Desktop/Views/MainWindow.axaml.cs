@@ -676,7 +676,9 @@ public partial class MainWindow : Window
 
         _gameClientRoot = root;
         vm.GameUiEntries = entries;
-        var chosen = await new GameFilesWindow(root, entries).ShowDialog<GameUiEntry?>(this);
+        vm.Status = "Counting textures in the UI files ...";
+        var art = await Task.Run(() => GameUiCatalog.CountTextures(entries));
+        var chosen = await new GameFilesWindow(root, entries, art).ShowDialog<GameUiEntry?>(this);
         if (chosen is not null)
         {
             try

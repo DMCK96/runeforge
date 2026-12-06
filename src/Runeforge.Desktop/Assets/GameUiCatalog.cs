@@ -75,6 +75,28 @@ public static class GameUiCatalog
         return [.. winners.Values.OrderBy(e => e.Path, StringComparer.OrdinalIgnoreCase)];
     }
 
+    /// <summary>
+    /// How many static texture files (<c>file="..."</c>) each entry declares. Panels that set their art from Lua count
+    /// zero, and import as outlines, so this tells you which ones are worth importing.
+    /// </summary>
+    public static IReadOnlyDictionary<string, int> CountTextures(IReadOnlyList<GameUiEntry> entries, IWoWArchiveReader? archives = null)
+    {
+        var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in entries)
+        {
+            if (Read(entry, archives) is not { } bytes)
+                continue;
+            var text = Encoding.UTF8.GetString(bytes);
+            var count = 0;
+            for (var i = text.IndexOf(" file=\"", StringComparison.OrdinalIgnoreCase); i >= 0;
+                 i = text.IndexOf(" file=\"", i + 7, StringComparison.OrdinalIgnoreCase))
+                count++;
+            counts[entry.Path] = count;
+        }
+
+        return counts;
+    }
+
     /// <summary>Reads an entry's bytes, or null when it cannot be read.</summary>
     public static byte[]? Read(GameUiEntry entry, IWoWArchiveReader? archives = null)
     {

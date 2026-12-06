@@ -175,6 +175,19 @@ public sealed class GameUiCatalogTests : IDisposable
         Assert.Null(GameUiCatalog.Read(entry with { PhysicalPath = Path.Combine(_root, "Data", "odd.MPQ") }, archives));
     }
 
+    [Fact]
+    public void CountsTheStaticTextureFilesEachEntryDeclares()
+    {
+        Touch("Interface/AddOns/Art/Art.xml", "<Ui><Texture file=\"a\"/><Texture file=\"b\"/><Texture atlas=\"x\"/></Ui>");
+        Touch("Interface/AddOns/Lua/Lua.xml", "<Ui><Texture parentKey=\"Bg\"/></Ui>");
+        var entries = GameUiCatalog.Scan(_root, new FakeArchives([]));
+
+        var counts = GameUiCatalog.CountTextures(entries);
+
+        Assert.Equal(2, counts["Interface\\AddOns\\Art\\Art.xml"]);
+        Assert.Equal(0, counts["Interface\\AddOns\\Lua\\Lua.xml"]);
+    }
+
     private sealed class ThrowingArchives(IWoWArchiveReader inner) : IWoWArchiveReader
     {
         public bool TryRead(string archivePath, string entryPath, out byte[]? bytes)

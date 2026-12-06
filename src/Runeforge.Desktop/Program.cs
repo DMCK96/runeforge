@@ -116,6 +116,23 @@ internal static class Program
             return 0;
         }
 
+        var statsIndex = Array.IndexOf(args, "--game-ui-stats");
+        if (statsIndex >= 0 && statsIndex + 1 < args.Length)
+        {
+            var entries = GameUiCatalog.Scan(Path.GetFullPath(args[statsIndex + 1]));
+            foreach (var entry in entries)
+            {
+                var bytes = GameUiCatalog.Read(entry);
+                if (bytes is null)
+                    continue;
+                var text = System.Text.Encoding.UTF8.GetString(bytes);
+                int Count(string needle) => (text.Length - text.Replace(needle, string.Empty, StringComparison.OrdinalIgnoreCase).Length) / needle.Length;
+                Console.WriteLine($"{Count(" file=\"")}	{Count("<Texture")}	{Count("virtual=\"true\"")}	{entry.Path}");
+            }
+
+            return 0;
+        }
+
         var readGameIndex = Array.IndexOf(args, "--read-game-ui");
         if (readGameIndex >= 0)
         {
