@@ -440,4 +440,30 @@ public class WidgetTests
         Assert.Equal("NORMAL", world.GlobalString("A"));
         Assert.Equal("PUSHED", world.GlobalString("B"));
     }
+
+    [Fact]
+    public void AFontStringWithoutASizeReportsTheSizeOfItsTextAndAnExplicitWidthWins()
+    {
+        var world = Run("""
+            local f = CreateFrame("Frame")
+            local fs = f:CreateFontString()
+            fs:SetText("Workbench")
+            W, H = fs:GetWidth(), fs:GetHeight()
+            SW = fs:GetStringWidth()
+            fs:SetWidth(200)
+            EXPLICIT = fs:GetWidth()
+            colored = f:CreateFontString()
+            colored:SetText("|cffff0000Hi|r")
+            CW = colored:GetStringWidth()
+            plain = f:CreateFontString()
+            plain:SetText("Hi")
+            PW = plain:GetStringWidth()
+            """);
+
+        Assert.True(double.Parse(world.GlobalString("W")!, System.Globalization.CultureInfo.InvariantCulture) > 20);
+        Assert.True(double.Parse(world.GlobalString("H")!, System.Globalization.CultureInfo.InvariantCulture) > 5);
+        Assert.Equal(world.GlobalString("W"), world.GlobalString("SW"));
+        Assert.Equal("200", world.GlobalString("EXPLICIT"));
+        Assert.Equal(world.GlobalString("PW"), world.GlobalString("CW"));
+    }
 }

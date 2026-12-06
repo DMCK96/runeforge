@@ -254,6 +254,22 @@ public sealed partial class SimWorld
         return false;
     }
 
+    /// <summary>
+    /// An estimate of the size a font string's text takes: the font object's height (or the string's own), 0.55 of it per
+    /// visible character across and 1.2 of it per line down. Colour and texture codes take no room. The client measures
+    /// with the real font; the editor does not have it, so this keeps layout that depends on text sizes plausible.
+    /// </summary>
+    internal (double Width, double Height) TextSize(SimObject item)
+    {
+        if (string.IsNullOrEmpty(item.Text))
+            return (0, 0);
+
+        var fontHeight = FontHeight(item.FontObject) ?? item.FontSize;
+        var visible = System.Text.RegularExpressions.Regex.Replace(item.Text, @"\|c[0-9a-fA-F]{8}|\|r|\|T[^|]*\|t", string.Empty);
+        var lines = visible.Split('\n');
+        return (Math.Ceiling(lines.Max(l => l.Length) * fontHeight * 0.55), Math.Ceiling(fontHeight * 1.2 * lines.Length));
+    }
+
     /// <summary>The frame or region a Lua value is, or null when it is not one.</summary>
     public SimObject? ObjectOf(DynValue value) =>
         value.Type == DataType.Table ? _byTable.GetValueOrDefault(value.Table) : null;

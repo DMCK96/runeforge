@@ -89,8 +89,12 @@ public static class AddonSimulation
         foreach (var (tab, project) in snapshots)
         {
             var visible = EffectivelyVisible(project);
+            var inert = InertRoots(project);
             foreach (var frame in project.Frames)
             {
+                if (inert.Contains(frame.Name))
+                    continue;
+
                 if (!definitions.ContainsKey(frame.Name))
                 {
                     order.Add(frame.Name);
@@ -133,6 +137,19 @@ public static class AddonSimulation
                 DesignObjects = designObjects,
             },
         };
+    }
+
+    /// <summary>
+    /// Anonymous top-level frames with no size, no paint and nothing under them: event listeners and other helper frames
+    /// an addon makes. They have no layout to edit, and exporting them would add empty unnamed frames to the window file.
+    /// </summary>
+    private static HashSet<string> InertRoots(Project project)
+    {
+        var parents = project.Frames.Where(f => f.Parent is not null).Select(f => f.Parent!).ToHashSet(StringComparer.Ordinal);
+        return project.Frames
+            .Where(f => f.Parent is null && f.Anonymous && f.Width == 0 && f.Height == 0 && f.Visual is null && f.Inherits is null && !parents.Contains(f.Name))
+            .Select(f => f.Name)
+            .ToHashSet(StringComparer.Ordinal);
     }
 
     private static HashSet<string> EffectivelyVisible(Project project)

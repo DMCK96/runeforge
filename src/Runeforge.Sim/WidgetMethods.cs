@@ -84,8 +84,8 @@ internal sealed class WidgetMethods
         Def(t, "GetParent", (o, _) => o.Parent is null ? DynValue.Nil : DynValue.NewTable(o.Parent.Table));
         Def(t, "SetWidth", (o, a) => { o.Width = a.Num(0); _world.Touch(); return DynValue.Nil; });
         Def(t, "SetHeight", (o, a) => { o.Height = a.Num(0); _world.Touch(); return DynValue.Nil; });
-        Def(t, "GetWidth", (o, _) => Number(o.Width > 0 ? o.Width : Rect(o)?.Width ?? 0));
-        Def(t, "GetHeight", (o, _) => Number(o.Height > 0 ? o.Height : Rect(o)?.Height ?? 0));
+        Def(t, "GetWidth", (o, _) => Number(o.Width > 0 ? o.Width : o.Kind == SimKind.FontString && o.Points.Count == 0 ? _world.TextSize(o).Width : Rect(o)?.Width ?? 0));
+        Def(t, "GetHeight", (o, _) => Number(o.Height > 0 ? o.Height : o.Kind == SimKind.FontString && o.Points.Count == 0 ? _world.TextSize(o).Height : Rect(o)?.Height ?? 0));
         Def(t, "SetAlpha", (o, a) => { o.Alpha = a.Num(0, 1); _world.Touch(); return DynValue.Nil; });
         Def(t, "GetAlpha", (o, _) => Number(o.Alpha));
         Def(t, "SetPoint", (o, a) => SetPoint(o, a));
@@ -324,7 +324,7 @@ internal sealed class WidgetMethods
 
         Stub(t, "RegisterForClicks", "SetNormalFontObject", "SetHighlightFontObject", "SetDisabledFontObject",
             "SetPushedTextOffset", "LockHighlight", "UnlockHighlight", "SetTextColor");
-        Def(t, "GetTextWidth", (o, _) => Number((o.ButtonFontString?.Text ?? o.Text)?.Length * (o.ButtonFontString?.FontSize ?? 12) * 0.5 ?? 0));
+        Def(t, "GetTextWidth", (o, _) => Number(o.ButtonFontString is { } label ? _world.TextSize(label).Width : 0));
         Def(t, "GetButtonState", (o, _) => Text(o.ButtonState));
         Def(t, "SetButtonState", (o, a) => { o.ButtonState = string.Equals(a.Str(0), "PUSHED", StringComparison.OrdinalIgnoreCase) ? "PUSHED" : "NORMAL"; _world.Touch(); return DynValue.Nil; });
         Def(t, "GetFontString", (o, _) => o.ButtonFontString is { } label ? DynValue.NewTable(label.Table) : DynValue.Nil);
@@ -451,8 +451,8 @@ internal sealed class WidgetMethods
         Def(t, "GetTextColor", (o, _) => o.Color is { } c ? DynValue.NewTuple(c.Select(Number).ToArray()) : DynValue.NewTuple(Number(1), Number(1), Number(1), Number(1)));
         Def(t, "SetVertexColor", (o, a) => { o.Color = [a.Num(0), a.Num(1), a.Num(2), a.Num(3, 1)]; _world.Touch(); return DynValue.Nil; });
         Def(t, "GetVertexColor", (o, _) => o.Color is { } c ? DynValue.NewTuple(c.Select(Number).ToArray()) : DynValue.NewTuple(Number(1), Number(1), Number(1), Number(1)));
-        Def(t, "GetStringWidth", (o, _) => Number((o.Text?.Length ?? 0) * o.FontSize * 0.5));
-        Def(t, "GetStringHeight", (o, _) => Number(o.FontSize));
+        Def(t, "GetStringWidth", (o, _) => Number(_world.TextSize(o).Width));
+        Def(t, "GetStringHeight", (o, _) => Number(_world.TextSize(o).Height));
         Def(t, "SetDrawLayer", (o, a) => { o.DrawLayer = a.Str(0) ?? "ARTWORK"; _world.Touch(); return DynValue.Nil; });
         Stub(t, "SetShadowColor", "SetShadowOffset", "SetNonSpaceWrap", "SetWordWrap", "SetSpacing", "SetTextHeight", "SetIndentedWordWrap");
     }

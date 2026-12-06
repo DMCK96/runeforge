@@ -64,6 +64,22 @@ public sealed class AddonSimulationTests : IDisposable
     }
 
     [Fact]
+    public void EmptyAnonymousTopLevelFramesLikeEventListenersAreNotPartOfTheLayout()
+    {
+        TabbedPanel();
+        File.AppendAllText(Path.Combine(_folder, "Demo.lua"), """
+
+            local listener = CreateFrame("Frame")
+            listener:RegisterEvent("PLAYER_LOGIN")
+            """);
+
+        var project = AddonSimulation.Run(_folder, "Demo.toc", MockData.FromJson("""{"player":{"name":"P"}}"""), Tabs, null, out _);
+
+        Assert.DoesNotContain(project.Frames, f => f.Parent is null && f.Anonymous);
+        Assert.NotNull(project.Find("DemoFrame"));
+    }
+
+    [Fact]
     public void AMissingTocIsAnErrorNotACrash()
     {
         var project = AddonSimulation.Run(_folder, "Nope.toc", new MockData(), Tabs, null, out var errors);

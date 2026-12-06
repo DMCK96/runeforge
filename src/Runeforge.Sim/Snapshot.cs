@@ -137,12 +137,8 @@ public sealed partial class SimWorld
         if (item.Kind != SimKind.FontString || string.IsNullOrEmpty(item.Text) || (item.Width > 0 && item.Height > 0))
             return (item.Width, item.Height);
 
-        var fontHeight = FontHeight(item.FontObject) ?? item.FontSize;
-        var visible = System.Text.RegularExpressions.Regex.Replace(item.Text, @"\|c[0-9a-fA-F]{8}|\|r|\|T[^|]*\|t", string.Empty);
-        var lines = visible.Split('\n');
-        var width = item.Width > 0 ? item.Width : Math.Ceiling(lines.Max(l => l.Length) * fontHeight * 0.55);
-        var height = item.Height > 0 ? item.Height : Math.Ceiling(fontHeight * 1.2 * lines.Length);
-        return (width, height);
+        var (textWidth, textHeight) = TextSize(item);
+        return (item.Width > 0 ? item.Width : textWidth, item.Height > 0 ? item.Height : textHeight);
     }
 
     /// <summary>
