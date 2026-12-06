@@ -16,6 +16,12 @@ The Game Files browser lists the UI XML files of a client, loose and inside its 
 
 ![Game Files browser](docs/images/game-files.png)
 
+The simulator runs a panel's Lua, so panels that build themselves in code can be edited too. The CoA Enchanting window (Workbench, Dissolve and Ledger tabs), run from its own addon files with mock server data, one design state per tab:
+
+![CoA Enchanting window, Workbench tab](docs/images/enchanting-window.png)
+
+See [examples/coa-enchanting](examples/coa-enchanting/README.md) for how it is run, edited and exported as a FrameXML layout.
+
 Regenerate the screenshots with `dotnet run --project src/Runeforge.Desktop -c Release -- --screenshot docs/images --client "<path to a 3.3.5a client>" --game-client "<any client folder>"`. No client means no stock art, so `--client` is required.
 
 ## Roadmap

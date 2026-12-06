@@ -48,4 +48,38 @@ public sealed class FrameXmlPackageTests : IDisposable
         Assert.Contains(diagnostics, d => d.Code == "art-missing");
         Assert.False(File.Exists(Path.Combine(output, "W.xml")));
     }
+
+    private static string Repository()
+    {
+        for (var at = new DirectoryInfo(AppContext.BaseDirectory); at is not null; at = at.Parent)
+        {
+            if (File.Exists(Path.Combine(at.FullName, "Runeforge.slnx")))
+                return at.FullName;
+        }
+
+        throw new DirectoryNotFoundException("The repository root was not found above the test output.");
+    }
+
+    [Fact]
+    public void TheEnchantingSeedExportsAndReadsBackWithItsFramesAndTexts()
+    {
+        var seedFolder = Path.Combine(Repository(), "examples", "coa-enchanting");
+        var parsed = Runeforge.Core.Serialization.ProjectCodec.Parse(File.ReadAllText(Path.Combine(seedFolder, "CoAEnchantingWindow.runeforge.json")));
+        Assert.True(parsed.Ok, parsed.ErrorText);
+        var output = Path.Combine(_root, "seed");
+
+        var diagnostics = FrameXmlPackage.Write(parsed.Project!, seedFolder, output, "CoAItemProbe", "CoAEnchantingWindow.xml");
+
+        Assert.DoesNotContain(diagnostics, d => d.Severity == ExportSeverity.Error);
+        var xml = File.ReadAllText(Path.Combine(output, "CoAEnchantingWindow.xml"));
+        Assert.DoesNotContain("#", xml);
+        var imported = Runeforge.Core.Import.FrameXmlImporter.Import(xml, "CoAEnchantingWindow.xml",
+            new Runeforge.Core.Import.FrameXmlImportOptions { KeepTemplates = true });
+        Assert.DoesNotContain(imported.Diagnostics, d => d.Severity == Runeforge.Core.Import.FrameXmlSeverity.Error);
+        var window = imported.Project!.Find("CoAEnchantingFrame");
+        Assert.Equal("ButtonFrameTemplate", window!.Inherits);
+        var texts = imported.Project.Frames.Select(f => f.Visual?.Text?.Text).OfType<string>().ToArray();
+        Assert.Contains("Workbench", texts);
+        Assert.Contains("Aether Dust", texts);
+    }
 }

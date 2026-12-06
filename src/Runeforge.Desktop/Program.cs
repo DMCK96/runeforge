@@ -294,6 +294,21 @@ internal static class Program
             return 0;
         }
 
+        var mockIndex = Array.IndexOf(args, "--mock-data");
+        if (mockIndex >= 0)
+        {
+            if (mockIndex + 2 >= args.Length || args[mockIndex + 1] is not ("default" or "enchanting"))
+            {
+                Console.Error.WriteLine("Usage: Runeforge --mock-data <default|enchanting> <out.json>");
+                return 2;
+            }
+
+            var generated = args[mockIndex + 1] == "enchanting" ? MockGenerators.Enchanting() : MockGenerators.Default();
+            File.WriteAllText(Path.GetFullPath(args[mockIndex + 2]), generated.ToJson());
+            Console.WriteLine($"Wrote the {args[mockIndex + 1]} mock data.");
+            return 0;
+        }
+
         var addonIndex = Array.IndexOf(args, "--simulate-addon");
         if (addonIndex >= 0)
         {

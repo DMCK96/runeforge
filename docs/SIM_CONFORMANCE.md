@@ -20,6 +20,18 @@
 
 Measured on the Ascension client: `Interface\GlueXML\GlueXML.toc` loads in about 3 seconds, builds about 1,480 frames and regions, and reports about 50 errors, all missing APIs or engine faults, which the Missing APIs list (stage 3) is for. `RealmList.xml` alone builds 994 objects in about 2.4 seconds.
 
+## Stage 3 coverage: panels that run
+
+What it took to run Ascension's RealmList and the CoA Enchanting window without panel errors:
+
+- **Client environment.** The client's own SharedXML (with files that fail on load order retried after the rest has loaded), `GlobalStrings.lua`, `FrameXML.toc` or `GlueXML.toc`, so the Ascension widget extensions (`HookEvent`, `SetAtlas`, `SetNormalAtlas`, `ClearAndSetPoint`, `C_Hook`, `C_Logger`) come from the client, not from this simulator. A stock file an addon-style panel replaces is skipped.
+- **Return values as the client gives them.** `IsShown`, `IsVisible`, `IsEnabled`, `IsMouseEnabled` and `GetChecked` return `1` or `nil`, not booleans; `GetTexCoord` returns the eight corner values; `GetTexture` is `nil` for a file the client does not have.
+- **Template merging.** An instance's `Attributes`, `KeyValues` and script handlers merge with its template's entry by entry, the instance winning. Attributes are set before child scripts run.
+- **Frames a template made.** `SimObject.TemplateOwner` records them (declared children, and objects the template's scripts create), so exporters leave them to the client.
+- **Slash commands and addon messages.** `RunSlashCommand` matches `SLASH_KEYn` case-insensitively and calls `SlashCmdList[KEY]`; `DeliverAddonMessages` sends the mock data's `addonMessages` as `CHAT_MSG_ADDON` whispers from the player; `SendAddonMessage` calls are recorded in `SentAddonMessages`.
+- **Items, bags and spells** come from the mock data's `items`, `bags`, `equipped` and `spells`; an entry it does not list is uncached (`GetItemInfo` returns nil).
+- **Text sizes** are estimates: a font string with no size, anchored at one point, is as wide as its text (0.55 of the font height per visible character, 1.2 of it per line); colour and texture codes take no room.
+
 ## Known engine faults
 
 MoonSharp raises an internal error (`Can't assign number to type String`) on a numeric `for` loop in some of the client's option-frame Lua. It is recorded and the rest of the panel loads. This is the evidence for moving to a native Lua 5.1 engine if panels that matter hit it.
@@ -32,6 +44,6 @@ MoonSharp raises an internal error (`Can't assign number to type String`) on a n
 ## Not yet verified
 
 - **Comparison with `wow-ui-sim`.** The reference simulator is not part of the build (it is a Rust program for retail, Forever and Mists). The plan is to run the same fixture addons there and diff the frame trees for the behaviour both define; until that is done, expectations come from the 3.3.5a API as documented and from the client's own Lua. Differences will be listed here, each marked fixed or intentional.
-- **Text measurement.** `GetStringWidth` is an approximation (half the font size per character) until real client font metrics are used.
+- **Text measurement.** `GetStringWidth` and the sizes derived from it are estimates (see stage 3) until real client font metrics are used.
 - **Method coverage.** Methods that exist in 3.3.5a but are not modelled are either no-op stubs (`SetMovable`, `SetBackdrop`, ...) or absent; the Missing APIs list (stage 3) will report what panels need.
 - **Engine.** MoonSharp is Lua 5.2-like; behaviours panels depend on are tested, and the engine is confined to `SimWorld` and `BaseLibrary`. The spec's `ILuaHost` abstraction is deferred until a second engine is actually needed.

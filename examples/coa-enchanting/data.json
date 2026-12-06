@@ -1,0 +1,379 @@
+{
+  "player": {
+    "name": "Fenwick",
+    "class": "HUNTER",
+    "race": "Orc",
+    "level": 80,
+    "faction": "Horde",
+    "guild": "Mocked Guild",
+    "guildRank": "Member",
+    "money": 6946721,
+    "realm": "Conquest of Azeroth",
+    "zone": "Dalaran",
+    "health": 25000,
+    "power": 18000
+  },
+  "realms": {
+    "categories": [
+      "Conquest of Azeroth",
+      "Other",
+      "All"
+    ],
+    "list": [
+      {
+        "name": "Conquest of Azeroth",
+        "characters": 5,
+        "invalid": false,
+        "offline": false,
+        "isCurrent": true,
+        "pvp": true,
+        "rp": false,
+        "load": 1,
+        "locked": false,
+        "major": 3,
+        "minor": 3,
+        "revision": 5,
+        "build": 12340,
+        "types": 0,
+        "category": 1,
+        "expansion": 0,
+        "gameMode": 0,
+        "image": "Default",
+        "unlocked": true,
+        "page": 1,
+        "index": 1,
+        "descriptionSpell": 0
+      },
+      {
+        "name": "Bronzebeard",
+        "characters": 8,
+        "invalid": false,
+        "offline": false,
+        "isCurrent": false,
+        "pvp": true,
+        "rp": false,
+        "load": 2,
+        "locked": false,
+        "major": 3,
+        "minor": 3,
+        "revision": 5,
+        "build": 12340,
+        "types": 0,
+        "category": 1,
+        "expansion": 1,
+        "gameMode": 1,
+        "image": "Default",
+        "unlocked": true,
+        "page": 1,
+        "index": 2,
+        "descriptionSpell": 0
+      },
+      {
+        "name": "Area 52",
+        "characters": 0,
+        "invalid": false,
+        "offline": false,
+        "isCurrent": false,
+        "pvp": true,
+        "rp": false,
+        "load": 1,
+        "locked": false,
+        "major": 3,
+        "minor": 3,
+        "revision": 5,
+        "build": 12340,
+        "types": 0,
+        "category": 1,
+        "expansion": 2,
+        "gameMode": 2,
+        "image": "Default",
+        "unlocked": true,
+        "page": 2,
+        "index": 1,
+        "descriptionSpell": 0
+      },
+      {
+        "name": "Elune",
+        "characters": 8,
+        "invalid": false,
+        "offline": false,
+        "isCurrent": false,
+        "pvp": false,
+        "rp": false,
+        "load": 2,
+        "locked": false,
+        "major": 3,
+        "minor": 3,
+        "revision": 5,
+        "build": 12340,
+        "types": 0,
+        "category": 2,
+        "expansion": 0,
+        "gameMode": 0,
+        "image": "Default",
+        "unlocked": true,
+        "page": 2,
+        "index": 2,
+        "descriptionSpell": 0
+      },
+      {
+        "name": "Sirus",
+        "characters": 2,
+        "invalid": false,
+        "offline": false,
+        "isCurrent": false,
+        "pvp": false,
+        "rp": false,
+        "load": 2,
+        "locked": false,
+        "major": 3,
+        "minor": 3,
+        "revision": 5,
+        "build": 12340,
+        "types": 0,
+        "category": 2,
+        "expansion": 1,
+        "gameMode": 1,
+        "image": "Default",
+        "unlocked": true,
+        "page": 3,
+        "index": 1,
+        "descriptionSpell": 0
+      },
+      {
+        "name": "Warcraft Reborn",
+        "characters": 6,
+        "invalid": false,
+        "offline": true,
+        "isCurrent": false,
+        "pvp": false,
+        "rp": false,
+        "load": 0,
+        "locked": false,
+        "major": 3,
+        "minor": 3,
+        "revision": 5,
+        "build": 12340,
+        "types": 0,
+        "category": 2,
+        "expansion": 2,
+        "gameMode": 2,
+        "image": "Default",
+        "unlocked": true,
+        "page": 3,
+        "index": 2,
+        "descriptionSpell": 0
+      }
+    ]
+  },
+  "globals": {
+    "EXPANSION0": "Classic",
+    "EXPANSION1": "The Burning Crusade",
+    "EXPANSION2": "Wrath of the Lich King",
+    "EXPANSION3": "Cataclysm",
+    "GAMEMODE0": "Conquest of Azeroth",
+    "GAMEMODE1": "Classic",
+    "GAMEMODE2": "Hardcore"
+  },
+  "client": {
+    "locale": "enUS",
+    "build": 12340,
+    "version": "3.3.5",
+    "realmName": "Conquest of Azeroth",
+    "cvars": {
+      "realmList": "logon.example.net",
+      "uiScale": "1"
+    }
+  },
+  "items": [
+    {
+      "entry": 90001,
+      "name": "Runed Greatsword",
+      "quality": 4,
+      "itemLevel": 57,
+      "requiredLevel": 46,
+      "icon": "Interface\\Icons\\INV_Sword_39",
+      "equipLoc": "INVTYPE_2HWEAPON"
+    },
+    {
+      "entry": 90002,
+      "name": "Embroidered Mantle",
+      "quality": 3,
+      "itemLevel": 64,
+      "requiredLevel": 56,
+      "icon": "Interface\\Icons\\INV_Shoulder_02",
+      "equipLoc": "INVTYPE_SHOULDER"
+    },
+    {
+      "entry": 90003,
+      "name": "Gnarled Staff",
+      "quality": 3,
+      "itemLevel": 69,
+      "requiredLevel": 51,
+      "icon": "Interface\\Icons\\INV_Staff_08",
+      "equipLoc": "INVTYPE_2HWEAPON"
+    },
+    {
+      "entry": 90004,
+      "name": "Scaled Leggings",
+      "quality": 2,
+      "itemLevel": 60,
+      "requiredLevel": 59,
+      "icon": "Interface\\Icons\\INV_Pants_03",
+      "equipLoc": "INVTYPE_LEGS"
+    },
+    {
+      "entry": 90005,
+      "name": "Signet of the Tide",
+      "quality": 4,
+      "itemLevel": 53,
+      "requiredLevel": 54,
+      "icon": "Interface\\Icons\\INV_Jewelry_Ring_15",
+      "equipLoc": "INVTYPE_FINGER"
+    },
+    {
+      "entry": 90006,
+      "name": "Wolfhide Boots",
+      "quality": 2,
+      "itemLevel": 50,
+      "requiredLevel": 48,
+      "icon": "Interface\\Icons\\INV_Boots_05",
+      "equipLoc": "INVTYPE_FEET"
+    },
+    {
+      "entry": 14520000,
+      "name": "Aether Dust",
+      "quality": 1,
+      "itemLevel": 1,
+      "requiredLevel": 0,
+      "icon": "Interface\\Icons\\INV_Enchant_DustArcane",
+      "equipLoc": ""
+    },
+    {
+      "entry": 14520002,
+      "name": "Enchanting Vellum",
+      "quality": 1,
+      "itemLevel": 1,
+      "requiredLevel": 0,
+      "icon": "Interface\\Icons\\INV_Inscription_Parchment",
+      "equipLoc": ""
+    }
+  ],
+  "bags": {
+    "0": [
+      90001,
+      90002,
+      0,
+      90003,
+      90004,
+      14520000,
+      14520002,
+      0
+    ]
+  },
+  "equipped": {
+    "11": 90005,
+    "8": 90006
+  },
+  "spells": [
+    {
+      "id": 14530101,
+      "name": "Searing Edge",
+      "icon": "Interface\\Icons\\Spell_Fire_Flametounge"
+    },
+    {
+      "id": 14530102,
+      "name": "Tidal Ward",
+      "icon": "Interface\\Icons\\Spell_Frost_FrostWard"
+    },
+    {
+      "id": 14530103,
+      "name": "Hunter\u0027s Focus",
+      "icon": "Interface\\Icons\\Ability_Hunter_Focusfire"
+    }
+  ],
+  "startup": [
+    "/coaworkbench"
+  ],
+  "tabs": [
+    {
+      "id": "workbench",
+      "name": "Workbench",
+      "startup": [
+        "CoAEnchanting.Show(\u0022workbench\u0022)"
+      ]
+    },
+    {
+      "id": "dissolve",
+      "name": "Dissolve",
+      "startup": [
+        "CoAEnchanting.Show(\u0022dissolve\u0022)"
+      ]
+    },
+    {
+      "id": "ledger",
+      "name": "Ledger",
+      "startup": [
+        "CoAEnchanting.Show(\u0022ledger\u0022)"
+      ]
+    }
+  ],
+  "addonMessages": [
+    {
+      "prefix": "COAAFX",
+      "message": "BEGIN"
+    },
+    {
+      "prefix": "COAAFX",
+      "message": "ITEM bag:0:1 90001 4 1:14530101:5:1:1,2:14530102:5:1:0 Runed Greatsword"
+    },
+    {
+      "prefix": "COAAFX",
+      "message": "ITEM bag:0:2 90002 3 1:14530103:3:1:1 Embroidered Mantle"
+    },
+    {
+      "prefix": "COAAFX",
+      "message": "HOLD 42 3"
+    },
+    {
+      "prefix": "COAAFX",
+      "message": "END"
+    },
+    {
+      "prefix": "COAAFX",
+      "message": "NAME 14530101 14530101 60 1 Searing Edge"
+    },
+    {
+      "prefix": "COAAFX",
+      "message": "NAME 14530102 14530102 55 2 Tidal Ward"
+    },
+    {
+      "prefix": "COAAFX",
+      "message": "NAME 14530103 14530103 50 3 Hunter\u0027s Focus"
+    },
+    {
+      "prefix": "COADIS",
+      "message": "MARK bag:0:1 pays"
+    },
+    {
+      "prefix": "COADIS",
+      "message": "MARK bag:0:2 pays"
+    },
+    {
+      "prefix": "COADIS",
+      "message": "MARK bag:0:4 pays"
+    },
+    {
+      "prefix": "COADIS",
+      "message": "LEDGER_RESET"
+    },
+    {
+      "prefix": "COADIS",
+      "message": "LEDGER 1:3:90003:Gnarled Staff;2:2:90004:Scaled Leggings"
+    },
+    {
+      "prefix": "COADIS",
+      "message": "TOTALS 4:12 7:9 32:15"
+    }
+  ]
+}

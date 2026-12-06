@@ -1,0 +1,7960 @@
+{
+  "format": "runeforge-project",
+  "version": 1,
+  "name": "CoAItemProbe",
+  "screen": {
+    "width": 1024,
+    "height": 768
+  },
+  "frames": [
+    {
+      "name": "CoAEnchantingFrame",
+      "parent": null,
+      "width": 840,
+      "height": 600,
+      "point": "CENTER",
+      "relativeTo": null,
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "stratum": "DIALOG",
+      "inherits": "ButtonFrameTemplate"
+    },
+    {
+      "name": "CoAEnchantingFrameTitleBg",
+      "parent": "CoAEnchantingFrame",
+      "width": 256,
+      "height": 18,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 2,
+      "offsetY": -3,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "TOPRIGHT",
+          "relativeTo": null,
+          "relativePoint": "TOPRIGHT",
+          "offsetX": -25,
+          "offsetY": -3
+        }
+      ],
+      "fromTemplate": true,
+      "inherits": "_UI-Frame-TitleTileBg",
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameHorizontal",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.59375,
+            "bottom": 0.726562
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFramePortrait",
+      "parent": "CoAEnchantingFrame",
+      "width": 61,
+      "height": 61,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": -6,
+      "offsetY": 8,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Icons\\Trade_Engraving"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTitleText",
+      "parent": "CoAEnchantingFrame",
+      "width": 66,
+      "height": 15,
+      "point": "TOP",
+      "relativeTo": null,
+      "relativePoint": "TOP",
+      "offsetX": 0,
+      "offsetY": -5,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "LEFT",
+          "relativeTo": null,
+          "relativePoint": "LEFT",
+          "offsetX": 60,
+          "offsetY": 0
+        },
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": -60,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "inherits": "GameFontNormal",
+      "visual": {
+        "text": {
+          "text": "Enchanting",
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormal"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTopTileStreaks",
+      "parent": "CoAEnchantingFrame",
+      "width": 256,
+      "height": 43,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -21,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "TOPRIGHT",
+          "relativeTo": null,
+          "relativePoint": "TOPRIGHT",
+          "offsetX": -2,
+          "offsetY": -21
+        }
+      ],
+      "fromTemplate": true,
+      "inherits": "_UI-Frame-TopTileStreaks",
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameHorizontal",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.0078125,
+            "bottom": 0.34375
+          }
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameBg",
+      "parent": "CoAEnchantingFrame",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 2,
+      "offsetY": -21,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": null,
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -2,
+          "offsetY": 2
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UI-Background-Rock"
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameBtnCornerLeft",
+      "parent": "CoAEnchantingFrame",
+      "width": 0,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": null,
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": -2,
+      "offsetY": -1,
+      "visible": false,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrame",
+          "texCoords": {
+            "left": 0.0078125,
+            "right": 0.101562,
+            "top": 0.632812,
+            "bottom": 0.882812
+          }
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameBtnCornerRight",
+      "parent": "CoAEnchantingFrame",
+      "width": 0,
+      "height": 0,
+      "point": "BOTTOMRIGHT",
+      "relativeTo": null,
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 0,
+      "offsetY": -1,
+      "visible": false,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrame",
+          "texCoords": {
+            "left": 0.117188,
+            "right": 0.210938,
+            "top": 0.632812,
+            "bottom": 0.882812
+          }
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameButtonBottomBorder",
+      "parent": "CoAEnchantingFrame",
+      "width": 0,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "CoAEnchantingFrameBtnCornerLeft",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 0,
+      "offsetY": 3,
+      "visible": false,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingFrameBtnCornerRight",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameHorizontal",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.828125,
+            "bottom": 0.851562
+          }
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameNineSlice",
+      "parent": "CoAEnchantingFrame",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "setAllPoints": true,
+      "fromTemplate": true,
+      "inherits": "NineSlicePanelTemplate2"
+    },
+    {
+      "name": "Texture#22762",
+      "parent": "CoAEnchantingFrameNineSlice",
+      "width": 132,
+      "height": 132,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingFrameNineSlice",
+      "relativePoint": "TOPLEFT",
+      "offsetX": -13,
+      "offsetY": 16,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameMetal",
+          "texCoords": {
+            "left": 0.263672,
+            "right": 0.521484,
+            "top": 0.263672,
+            "bottom": 0.521484
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Texture#22763",
+      "parent": "CoAEnchantingFrameNineSlice",
+      "width": 132,
+      "height": 132,
+      "point": "TOPRIGHT",
+      "relativeTo": "CoAEnchantingFrameNineSlice",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 4,
+      "offsetY": 16,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameMetal",
+          "texCoords": {
+            "left": 0.00195312,
+            "right": 0.259766,
+            "top": 0.263672,
+            "bottom": 0.521484
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Texture#22764",
+      "parent": "CoAEnchantingFrameNineSlice",
+      "width": 132,
+      "height": 132,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "CoAEnchantingFrameNineSlice",
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": -13,
+      "offsetY": -3,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameMetal",
+          "texCoords": {
+            "left": 0.00195312,
+            "right": 0.259766,
+            "top": 0.00195312,
+            "bottom": 0.259766
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Texture#22765",
+      "parent": "CoAEnchantingFrameNineSlice",
+      "width": 132,
+      "height": 132,
+      "point": "BOTTOMRIGHT",
+      "relativeTo": "CoAEnchantingFrameNineSlice",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 4,
+      "offsetY": -3,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameMetal",
+          "texCoords": {
+            "left": 0.263672,
+            "right": 0.521484,
+            "top": 0.00195312,
+            "bottom": 0.259766
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Texture#22766",
+      "parent": "CoAEnchantingFrameNineSlice",
+      "width": 128,
+      "height": 132,
+      "point": "TOPLEFT",
+      "relativeTo": "Texture#22762",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "TOPRIGHT",
+          "relativeTo": "Texture#22763",
+          "relativePoint": "TOPLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameMetalHorizontal",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.263672,
+            "bottom": 0.521484
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Texture#22767",
+      "parent": "CoAEnchantingFrameNineSlice",
+      "width": 128,
+      "height": 132,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Texture#22764",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Texture#22765",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameMetalHorizontal",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.00195312,
+            "bottom": 0.259766
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Texture#22768",
+      "parent": "CoAEnchantingFrameNineSlice",
+      "width": 132,
+      "height": 128,
+      "point": "TOPLEFT",
+      "relativeTo": "Texture#22762",
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMLEFT",
+          "relativeTo": "Texture#22764",
+          "relativePoint": "TOPLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameMetalVertical",
+          "texCoords": {
+            "left": 0.00195312,
+            "right": 0.259766,
+            "top": 0,
+            "bottom": 1
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Texture#22769",
+      "parent": "CoAEnchantingFrameNineSlice",
+      "width": 132,
+      "height": 128,
+      "point": "TOPRIGHT",
+      "relativeTo": "Texture#22763",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Texture#22765",
+          "relativePoint": "TOPRIGHT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameMetalVertical",
+          "texCoords": {
+            "left": 0.263672,
+            "right": 0.521484,
+            "top": 0,
+            "bottom": 1
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameCloseButton",
+      "parent": "CoAEnchantingFrame",
+      "width": 32,
+      "height": 32,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 5.6,
+      "offsetY": 5,
+      "visible": true,
+      "kind": "BUTTON",
+      "fromTemplate": true,
+      "inherits": "UIPanelCloseButton"
+    },
+    {
+      "name": "Texture#22771",
+      "parent": "CoAEnchantingFrameCloseButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-Panel-MinimizeButton-Up"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Texture#22772",
+      "parent": "CoAEnchantingFrameCloseButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-Panel-MinimizeButton-Down"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Texture#22773",
+      "parent": "CoAEnchantingFrameCloseButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameInset",
+      "parent": "CoAEnchantingFrame",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 4,
+      "offsetY": -60,
+      "visible": true,
+      "level": 1,
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": null,
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -6,
+          "offsetY": 26
+        },
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingFrame",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -6,
+          "offsetY": 6
+        }
+      ],
+      "fromTemplate": true,
+      "inherits": "InsetFrameTemplate2"
+    },
+    {
+      "name": "Texture#22775",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UI-Background-Marble"
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Texture#22776",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 6,
+      "height": 6,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingFrameInset",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrame",
+          "texCoords": {
+            "left": 0.757812,
+            "right": 0.804688,
+            "top": 0.554688,
+            "bottom": 0.601562
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "Texture#22777",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 6,
+      "height": 6,
+      "point": "TOPRIGHT",
+      "relativeTo": "CoAEnchantingFrameInset",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrame",
+          "texCoords": {
+            "left": 0.820312,
+            "right": 0.867188,
+            "top": 0.554688,
+            "bottom": 0.601562
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "Texture#22778",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 6,
+      "height": 6,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "CoAEnchantingFrameInset",
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": 0,
+      "offsetY": -1,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrame",
+          "texCoords": {
+            "left": 0.632812,
+            "right": 0.679688,
+            "top": 0.554688,
+            "bottom": 0.601562
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "Texture#22779",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 6,
+      "height": 6,
+      "point": "BOTTOMRIGHT",
+      "relativeTo": "CoAEnchantingFrameInset",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 0,
+      "offsetY": -1,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrame",
+          "texCoords": {
+            "left": 0.695312,
+            "right": 0.742188,
+            "top": 0.554688,
+            "bottom": 0.601562
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "Texture#22780",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 256,
+      "height": 3,
+      "point": "TOPLEFT",
+      "relativeTo": "Texture#22776",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "TOPRIGHT",
+          "relativeTo": "Texture#22777",
+          "relativePoint": "TOPLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameHorizontal",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.90625,
+            "bottom": 0.929688
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "Texture#22781",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 256,
+      "height": 3,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Texture#22778",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Texture#22779",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameHorizontal",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.867188,
+            "bottom": 0.890625
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "Texture#22782",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 3,
+      "height": 256,
+      "point": "TOPLEFT",
+      "relativeTo": "Texture#22776",
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMLEFT",
+          "relativeTo": "Texture#22778",
+          "relativePoint": "TOPLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameVertical",
+          "texCoords": {
+            "left": 0.484375,
+            "right": 0.53125,
+            "top": 0,
+            "bottom": 1
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "Texture#22783",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 3,
+      "height": 256,
+      "point": "TOPRIGHT",
+      "relativeTo": "Texture#22777",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Texture#22779",
+          "relativePoint": "TOPRIGHT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\FrameGeneral\\UIFrameVertical",
+          "texCoords": {
+            "left": 0.5625,
+            "right": 0.609375,
+            "top": 0,
+            "bottom": 1
+          },
+          "blendMode": "BLEND"
+        },
+        "drawLayer": "BORDER"
+      }
+    },
+    {
+      "name": "Texture#22784",
+      "parent": "CoAEnchantingFrame",
+      "width": 32,
+      "height": 32,
+      "point": "TOP",
+      "relativeTo": "CoAEnchantingFrame",
+      "relativePoint": "TOP",
+      "offsetX": -150,
+      "offsetY": -26,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Icons\\INV_Enchant_DustArcane"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22785",
+      "parent": "CoAEnchantingFrame",
+      "width": 61,
+      "height": 12,
+      "point": "LEFT",
+      "relativeTo": "Texture#22784",
+      "relativePoint": "RIGHT",
+      "offsetX": 6,
+      "offsetY": 8,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormalSmall",
+      "visual": {
+        "text": {
+          "text": "Aether Dust",
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormalSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22786",
+      "parent": "CoAEnchantingFrame",
+      "width": 14,
+      "height": 15,
+      "point": "LEFT",
+      "relativeTo": "Texture#22784",
+      "relativePoint": "RIGHT",
+      "offsetX": 6,
+      "offsetY": -8,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "42",
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Texture#22787",
+      "parent": "CoAEnchantingFrame",
+      "width": 32,
+      "height": 32,
+      "point": "TOP",
+      "relativeTo": "CoAEnchantingFrame",
+      "relativePoint": "TOP",
+      "offsetX": 90,
+      "offsetY": -26,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Icons\\INV_Inscription_Parchment"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22788",
+      "parent": "CoAEnchantingFrame",
+      "width": 94,
+      "height": 12,
+      "point": "LEFT",
+      "relativeTo": "Texture#22787",
+      "relativePoint": "RIGHT",
+      "offsetX": 6,
+      "offsetY": 8,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormalSmall",
+      "visual": {
+        "text": {
+          "text": "Enchanting Vellum",
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormalSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22789",
+      "parent": "CoAEnchantingFrame",
+      "width": 7,
+      "height": 15,
+      "point": "LEFT",
+      "relativeTo": "Texture#22787",
+      "relativePoint": "RIGHT",
+      "offsetX": 6,
+      "offsetY": -8,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "3",
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab1",
+      "parent": "CoAEnchantingFrame",
+      "width": 100,
+      "height": 32,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingFrame",
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": 15,
+      "offsetY": 2,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "BottomTabButtonTemplate",
+      "visual": {
+        "id": 1
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab1LeftDisabled",
+      "parent": "CoAEnchantingFrameTab1",
+      "width": 20,
+      "height": 32,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab",
+          "texCoords": {
+            "left": 0,
+            "right": 0.15625,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab1MiddleDisabled",
+      "parent": "CoAEnchantingFrameTab1",
+      "width": 60,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab1LeftDisabled",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab",
+          "texCoords": {
+            "left": 0.15625,
+            "right": 0.84375,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab1RightDisabled",
+      "parent": "CoAEnchantingFrameTab1",
+      "width": 20,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab1MiddleDisabled",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab",
+          "texCoords": {
+            "left": 0.84375,
+            "right": 1,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab1Left",
+      "parent": "CoAEnchantingFrameTab1",
+      "width": 20,
+      "height": 32,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab",
+          "texCoords": {
+            "left": 0,
+            "right": 0.15625,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab1Middle",
+      "parent": "CoAEnchantingFrameTab1",
+      "width": 60,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab1Left",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab",
+          "texCoords": {
+            "left": 0.15625,
+            "right": 0.84375,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab1Right",
+      "parent": "CoAEnchantingFrameTab1",
+      "width": 20,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab1Middle",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab",
+          "texCoords": {
+            "left": 0.84375,
+            "right": 1,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab1HighlightTexture",
+      "parent": "CoAEnchantingFrameTab1",
+      "width": 90,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 10,
+      "offsetY": 2,
+      "visible": false,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": -10,
+          "offsetY": 2
+        }
+      ],
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab1Text",
+      "parent": "CoAEnchantingFrameTab1",
+      "width": 60,
+      "height": 15,
+      "point": "CENTER",
+      "relativeTo": null,
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "visual": {
+        "text": {
+          "text": "Workbench",
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Frame#22799",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "setAllPoints": true,
+      "anonymous": true
+    },
+    {
+      "name": "CoAEnchantingFrameTab2",
+      "parent": "CoAEnchantingFrame",
+      "width": 93,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab1",
+      "relativePoint": "RIGHT",
+      "offsetX": -10,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "BottomTabButtonTemplate",
+      "visual": {
+        "id": 2
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab2LeftDisabled",
+      "parent": "CoAEnchantingFrameTab2",
+      "width": 20,
+      "height": 32,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab",
+          "texCoords": {
+            "left": 0,
+            "right": 0.15625,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab2MiddleDisabled",
+      "parent": "CoAEnchantingFrameTab2",
+      "width": 53,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab2LeftDisabled",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab",
+          "texCoords": {
+            "left": 0.15625,
+            "right": 0.84375,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab2RightDisabled",
+      "parent": "CoAEnchantingFrameTab2",
+      "width": 20,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab2MiddleDisabled",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab",
+          "texCoords": {
+            "left": 0.84375,
+            "right": 1,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab2Left",
+      "parent": "CoAEnchantingFrameTab2",
+      "width": 20,
+      "height": 32,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab",
+          "texCoords": {
+            "left": 0,
+            "right": 0.15625,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab2Middle",
+      "parent": "CoAEnchantingFrameTab2",
+      "width": 53,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab2Left",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab",
+          "texCoords": {
+            "left": 0.15625,
+            "right": 0.84375,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab2Right",
+      "parent": "CoAEnchantingFrameTab2",
+      "width": 20,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab2Middle",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab",
+          "texCoords": {
+            "left": 0.84375,
+            "right": 1,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab2HighlightTexture",
+      "parent": "CoAEnchantingFrameTab2",
+      "width": 83,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 10,
+      "offsetY": 2,
+      "visible": false,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": -10,
+          "offsetY": 2
+        }
+      ],
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab2Text",
+      "parent": "CoAEnchantingFrameTab2",
+      "width": 53,
+      "height": 15,
+      "point": "CENTER",
+      "relativeTo": null,
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "visual": {
+        "text": {
+          "text": "Dissolve",
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Frame#22809",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "setAllPoints": true,
+      "anonymous": true
+    },
+    {
+      "name": "CoAEnchantingFrameTab3",
+      "parent": "CoAEnchantingFrame",
+      "width": 80,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab2",
+      "relativePoint": "RIGHT",
+      "offsetX": -10,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "BottomTabButtonTemplate",
+      "visual": {
+        "id": 3
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab3LeftDisabled",
+      "parent": "CoAEnchantingFrameTab3",
+      "width": 20,
+      "height": 32,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab",
+          "texCoords": {
+            "left": 0,
+            "right": 0.15625,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab3MiddleDisabled",
+      "parent": "CoAEnchantingFrameTab3",
+      "width": 40,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab3LeftDisabled",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab",
+          "texCoords": {
+            "left": 0.15625,
+            "right": 0.84375,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab3RightDisabled",
+      "parent": "CoAEnchantingFrameTab3",
+      "width": 20,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab3MiddleDisabled",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab",
+          "texCoords": {
+            "left": 0.84375,
+            "right": 1,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab3Left",
+      "parent": "CoAEnchantingFrameTab3",
+      "width": 20,
+      "height": 32,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab",
+          "texCoords": {
+            "left": 0,
+            "right": 0.15625,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab3Middle",
+      "parent": "CoAEnchantingFrameTab3",
+      "width": 40,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab3Left",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab",
+          "texCoords": {
+            "left": 0.15625,
+            "right": 0.84375,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab3Right",
+      "parent": "CoAEnchantingFrameTab3",
+      "width": 20,
+      "height": 32,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingFrameTab3Middle",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab",
+          "texCoords": {
+            "left": 0.84375,
+            "right": 1,
+            "top": 0,
+            "bottom": 1
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab3HighlightTexture",
+      "parent": "CoAEnchantingFrameTab3",
+      "width": 70,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 10,
+      "offsetY": 2,
+      "visible": false,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": -10,
+          "offsetY": 2
+        }
+      ],
+      "visual": {
+        "texture": {
+          "file": "Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingFrameTab3Text",
+      "parent": "CoAEnchantingFrameTab3",
+      "width": 40,
+      "height": 15,
+      "point": "CENTER",
+      "relativeTo": null,
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "visual": {
+        "text": {
+          "text": "Ledger",
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Frame#22819",
+      "parent": "CoAEnchantingFrameInset",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "setAllPoints": true,
+      "anonymous": true
+    },
+    {
+      "name": "CoAEnchantingPart1",
+      "parent": "Frame#22799",
+      "width": 252,
+      "height": 22,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22799",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 16,
+      "offsetY": -14,
+      "visible": true,
+      "kind": "OTHER",
+      "inherits": "SearchBoxTemplate",
+      "widgetType": "EditBox"
+    },
+    {
+      "name": "CoAEnchantingPart1Left",
+      "parent": "CoAEnchantingPart1",
+      "width": 8,
+      "height": 20,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": -5,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Common\\CommonSearch",
+          "texCoords": {
+            "left": 0.886719,
+            "right": 0.949219,
+            "top": 0.0078125,
+            "bottom": 0.320312
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart1Right",
+      "parent": "CoAEnchantingPart1",
+      "width": 8,
+      "height": 20,
+      "point": "RIGHT",
+      "relativeTo": null,
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Common\\CommonSearch",
+          "texCoords": {
+            "left": 0.00390625,
+            "right": 0.0664062,
+            "top": 0.335938,
+            "bottom": 0.648438
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart1Middle",
+      "parent": "CoAEnchantingPart1",
+      "width": 10,
+      "height": 20,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingPart1Left",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": "CoAEnchantingPart1Right",
+          "relativePoint": "LEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Common\\CommonSearch",
+          "texCoords": {
+            "left": 0.00390625,
+            "right": 0.878906,
+            "top": 0.0078125,
+            "bottom": 0.320312
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "FontString#22824",
+      "parent": "CoAEnchantingPart1",
+      "width": 33,
+      "height": 12,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart1",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 16,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart1",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -20,
+          "offsetY": 0
+        }
+      ],
+      "anonymous": true,
+      "fromTemplate": true,
+      "inherits": "GameFontDisableSmall",
+      "visual": {
+        "text": {
+          "text": "Search",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontDisableSmall"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart1SearchIcon",
+      "parent": "CoAEnchantingPart1",
+      "width": 10,
+      "height": 10,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 1,
+      "offsetY": -1,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Common\\CommonSearch",
+          "texCoords": {
+            "left": 0.0742188,
+            "right": 0.167969,
+            "top": 0.335938,
+            "bottom": 0.523438
+          },
+          "color": {
+            "r": 0.6,
+            "g": 0.6,
+            "b": 0.6,
+            "a": 1
+          }
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart1ClearButton",
+      "parent": "CoAEnchantingPart1",
+      "width": 17,
+      "height": 17,
+      "point": "RIGHT",
+      "relativeTo": null,
+      "relativePoint": "RIGHT",
+      "offsetX": -3,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "BUTTON",
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22827",
+      "parent": "CoAEnchantingPart1ClearButton",
+      "width": 10,
+      "height": 10,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 3,
+      "offsetY": -3,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Common\\CommonSearch",
+          "texCoords": {
+            "left": 0.0742188,
+            "right": 0.152344,
+            "top": 0.539062,
+            "bottom": 0.695312
+          },
+          "alpha": 0.5
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart2",
+      "parent": "Frame#22799",
+      "width": 252,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22799",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 16,
+      "offsetY": -44,
+      "visible": true,
+      "kind": "OTHER",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMLEFT",
+          "relativeTo": "Frame#22799",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 16,
+          "offsetY": 14
+        }
+      ],
+      "inherits": "UIPanelScrollFrameTemplate",
+      "widgetType": "ScrollFrame"
+    },
+    {
+      "name": "CoAEnchantingPart2ScrollBar",
+      "parent": "CoAEnchantingPart2",
+      "width": 16,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 6,
+      "offsetY": -16,
+      "visible": false,
+      "kind": "OTHER",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMLEFT",
+          "relativeTo": null,
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": 6,
+          "offsetY": 16
+        }
+      ],
+      "fromTemplate": true,
+      "inherits": "UIPanelScrollBarTemplate",
+      "widgetType": "Slider"
+    },
+    {
+      "name": "CoAEnchantingPart2ScrollBarScrollUpButton",
+      "parent": "CoAEnchantingPart2ScrollBar",
+      "width": 18,
+      "height": 16,
+      "point": "BOTTOM",
+      "relativeTo": null,
+      "relativePoint": "TOP",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "BUTTON",
+      "fromTemplate": true,
+      "inherits": "UIPanelScrollUpButtonTemplate"
+    },
+    {
+      "name": "Texture#22831",
+      "parent": "CoAEnchantingPart2ScrollBarScrollUpButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Up"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Texture#22832",
+      "parent": "CoAEnchantingPart2ScrollBarScrollUpButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Down"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Texture#22833",
+      "parent": "CoAEnchantingPart2ScrollBarScrollUpButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Highlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "Texture#22834",
+      "parent": "CoAEnchantingPart2ScrollBarScrollUpButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Disabled"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart2ScrollBarScrollDownButton",
+      "parent": "CoAEnchantingPart2ScrollBar",
+      "width": 18,
+      "height": 16,
+      "point": "TOP",
+      "relativeTo": null,
+      "relativePoint": "BOTTOM",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "BUTTON",
+      "fromTemplate": true,
+      "inherits": "UIPanelScrollDownButtonTemplate"
+    },
+    {
+      "name": "Texture#22836",
+      "parent": "CoAEnchantingPart2ScrollBarScrollDownButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Texture#22837",
+      "parent": "CoAEnchantingPart2ScrollBarScrollDownButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Down"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Texture#22838",
+      "parent": "CoAEnchantingPart2ScrollBarScrollDownButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Highlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "Texture#22839",
+      "parent": "CoAEnchantingPart2ScrollBarScrollDownButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Disabled"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Frame#22840",
+      "parent": "CoAEnchantingPart2",
+      "width": 252,
+      "height": 456,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "FontString#22841",
+      "parent": "Frame#22799",
+      "width": 236,
+      "height": 15,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22799",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 24,
+      "offsetY": -60,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontDisable",
+      "visual": {
+        "text": {
+          "text": "No enchanted items in your bags or worn.",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontDisable"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Frame#22842",
+      "parent": "Frame#22799",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22799",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 296,
+      "offsetY": -14,
+      "visible": true,
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Frame#22799",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -14,
+          "offsetY": 14
+        }
+      ],
+      "anonymous": true
+    },
+    {
+      "name": "FontString#22843",
+      "parent": "Frame#22842",
+      "width": 480,
+      "height": 20,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22842",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 18,
+      "offsetY": -16,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormalLarge",
+      "visual": {
+        "text": {
+          "text": "Select an item on the left.",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormalLarge"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22844",
+      "parent": "Frame#22842",
+      "width": 480,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "FontString#22843",
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": 0,
+      "offsetY": -6,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Frame#22845",
+      "parent": "Frame#22842",
+      "width": 500,
+      "height": 444,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22842",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 18,
+      "offsetY": -70,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Frame#22846",
+      "parent": "Frame#22845",
+      "width": 500,
+      "height": 68,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22845",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -0,
+      "visible": false,
+      "anonymous": true
+    },
+    {
+      "name": "Frame#22847",
+      "parent": "Frame#22846",
+      "width": 46,
+      "height": 46,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 10,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#22848",
+      "parent": "Frame#22846",
+      "width": 38,
+      "height": 38,
+      "point": "CENTER",
+      "relativeTo": "Frame#22847",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22849",
+      "parent": "Frame#22846",
+      "width": 290,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22847",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 10,
+      "offsetY": -2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormal",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormal"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22850",
+      "parent": "Frame#22846",
+      "width": 290,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22847",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart3",
+      "parent": "Frame#22846",
+      "width": 122,
+      "height": 26,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22846",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": -10,
+      "offsetY": -8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "SharedGoldRedButtonSmallTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart3Left",
+      "parent": "CoAEnchantingPart3",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart3Right",
+      "parent": "CoAEnchantingPart3",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart3Center",
+      "parent": "CoAEnchantingPart3",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart3Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart3Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22855",
+      "parent": "CoAEnchantingPart3",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22856",
+      "parent": "CoAEnchantingPart3",
+      "width": 138,
+      "height": 28,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\128GoldRedButton",
+          "texCoords": {
+            "left": 0.00195312,
+            "right": 0.863281,
+            "top": 0.381836,
+            "bottom": 0.506836
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart3Text",
+      "parent": "CoAEnchantingPart3",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart4",
+      "parent": "Frame#22846",
+      "width": 122,
+      "height": 26,
+      "point": "BOTTOMRIGHT",
+      "relativeTo": "Frame#22846",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": -10,
+      "offsetY": 8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "StandardButtonGrayTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart4Left",
+      "parent": "CoAEnchantingPart4",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart4Right",
+      "parent": "CoAEnchantingPart4",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart4Center",
+      "parent": "CoAEnchantingPart4",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart4Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart4Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22862",
+      "parent": "CoAEnchantingPart4",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22863",
+      "parent": "CoAEnchantingPart4",
+      "width": 200,
+      "height": 30,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-DialogBox-Button",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.25,
+            "bottom": 0.291015625
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart4Text",
+      "parent": "CoAEnchantingPart4",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Frame#22865",
+      "parent": "Frame#22845",
+      "width": 500,
+      "height": 68,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22845",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -74,
+      "visible": false,
+      "anonymous": true
+    },
+    {
+      "name": "Frame#22866",
+      "parent": "Frame#22865",
+      "width": 46,
+      "height": 46,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 10,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#22867",
+      "parent": "Frame#22865",
+      "width": 38,
+      "height": 38,
+      "point": "CENTER",
+      "relativeTo": "Frame#22866",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22868",
+      "parent": "Frame#22865",
+      "width": 290,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22866",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 10,
+      "offsetY": -2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormal",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormal"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22869",
+      "parent": "Frame#22865",
+      "width": 290,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22866",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart5",
+      "parent": "Frame#22865",
+      "width": 122,
+      "height": 26,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22865",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": -10,
+      "offsetY": -8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "SharedGoldRedButtonSmallTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart5Left",
+      "parent": "CoAEnchantingPart5",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart5Right",
+      "parent": "CoAEnchantingPart5",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart5Center",
+      "parent": "CoAEnchantingPart5",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart5Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart5Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22874",
+      "parent": "CoAEnchantingPart5",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22875",
+      "parent": "CoAEnchantingPart5",
+      "width": 138,
+      "height": 28,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\128GoldRedButton",
+          "texCoords": {
+            "left": 0.00195312,
+            "right": 0.863281,
+            "top": 0.381836,
+            "bottom": 0.506836
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart5Text",
+      "parent": "CoAEnchantingPart5",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart6",
+      "parent": "Frame#22865",
+      "width": 122,
+      "height": 26,
+      "point": "BOTTOMRIGHT",
+      "relativeTo": "Frame#22865",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": -10,
+      "offsetY": 8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "StandardButtonGrayTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart6Left",
+      "parent": "CoAEnchantingPart6",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart6Right",
+      "parent": "CoAEnchantingPart6",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart6Center",
+      "parent": "CoAEnchantingPart6",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart6Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart6Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22881",
+      "parent": "CoAEnchantingPart6",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22882",
+      "parent": "CoAEnchantingPart6",
+      "width": 200,
+      "height": 30,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-DialogBox-Button",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.25,
+            "bottom": 0.291015625
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart6Text",
+      "parent": "CoAEnchantingPart6",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Frame#22884",
+      "parent": "Frame#22845",
+      "width": 500,
+      "height": 68,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22845",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -148,
+      "visible": false,
+      "anonymous": true
+    },
+    {
+      "name": "Frame#22885",
+      "parent": "Frame#22884",
+      "width": 46,
+      "height": 46,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 10,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#22886",
+      "parent": "Frame#22884",
+      "width": 38,
+      "height": 38,
+      "point": "CENTER",
+      "relativeTo": "Frame#22885",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22887",
+      "parent": "Frame#22884",
+      "width": 290,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22885",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 10,
+      "offsetY": -2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormal",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormal"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22888",
+      "parent": "Frame#22884",
+      "width": 290,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22885",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart7",
+      "parent": "Frame#22884",
+      "width": 122,
+      "height": 26,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22884",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": -10,
+      "offsetY": -8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "SharedGoldRedButtonSmallTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart7Left",
+      "parent": "CoAEnchantingPart7",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart7Right",
+      "parent": "CoAEnchantingPart7",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart7Center",
+      "parent": "CoAEnchantingPart7",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart7Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart7Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22893",
+      "parent": "CoAEnchantingPart7",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22894",
+      "parent": "CoAEnchantingPart7",
+      "width": 138,
+      "height": 28,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\128GoldRedButton",
+          "texCoords": {
+            "left": 0.00195312,
+            "right": 0.863281,
+            "top": 0.381836,
+            "bottom": 0.506836
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart7Text",
+      "parent": "CoAEnchantingPart7",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart8",
+      "parent": "Frame#22884",
+      "width": 122,
+      "height": 26,
+      "point": "BOTTOMRIGHT",
+      "relativeTo": "Frame#22884",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": -10,
+      "offsetY": 8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "StandardButtonGrayTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart8Left",
+      "parent": "CoAEnchantingPart8",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart8Right",
+      "parent": "CoAEnchantingPart8",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart8Center",
+      "parent": "CoAEnchantingPart8",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart8Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart8Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22900",
+      "parent": "CoAEnchantingPart8",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22901",
+      "parent": "CoAEnchantingPart8",
+      "width": 200,
+      "height": 30,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-DialogBox-Button",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.25,
+            "bottom": 0.291015625
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart8Text",
+      "parent": "CoAEnchantingPart8",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Frame#22903",
+      "parent": "Frame#22845",
+      "width": 500,
+      "height": 68,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22845",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -222,
+      "visible": false,
+      "anonymous": true
+    },
+    {
+      "name": "Frame#22904",
+      "parent": "Frame#22903",
+      "width": 46,
+      "height": 46,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 10,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#22905",
+      "parent": "Frame#22903",
+      "width": 38,
+      "height": 38,
+      "point": "CENTER",
+      "relativeTo": "Frame#22904",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22906",
+      "parent": "Frame#22903",
+      "width": 290,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22904",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 10,
+      "offsetY": -2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormal",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormal"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22907",
+      "parent": "Frame#22903",
+      "width": 290,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22904",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart9",
+      "parent": "Frame#22903",
+      "width": 122,
+      "height": 26,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22903",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": -10,
+      "offsetY": -8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "SharedGoldRedButtonSmallTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart9Left",
+      "parent": "CoAEnchantingPart9",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart9Right",
+      "parent": "CoAEnchantingPart9",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart9Center",
+      "parent": "CoAEnchantingPart9",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart9Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart9Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22912",
+      "parent": "CoAEnchantingPart9",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22913",
+      "parent": "CoAEnchantingPart9",
+      "width": 138,
+      "height": 28,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\128GoldRedButton",
+          "texCoords": {
+            "left": 0.00195312,
+            "right": 0.863281,
+            "top": 0.381836,
+            "bottom": 0.506836
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart9Text",
+      "parent": "CoAEnchantingPart9",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart10",
+      "parent": "Frame#22903",
+      "width": 122,
+      "height": 26,
+      "point": "BOTTOMRIGHT",
+      "relativeTo": "Frame#22903",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": -10,
+      "offsetY": 8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "StandardButtonGrayTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart10Left",
+      "parent": "CoAEnchantingPart10",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart10Right",
+      "parent": "CoAEnchantingPart10",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart10Center",
+      "parent": "CoAEnchantingPart10",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart10Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart10Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22919",
+      "parent": "CoAEnchantingPart10",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22920",
+      "parent": "CoAEnchantingPart10",
+      "width": 200,
+      "height": 30,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-DialogBox-Button",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.25,
+            "bottom": 0.291015625
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart10Text",
+      "parent": "CoAEnchantingPart10",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Frame#22922",
+      "parent": "Frame#22845",
+      "width": 500,
+      "height": 68,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22845",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -296,
+      "visible": false,
+      "anonymous": true
+    },
+    {
+      "name": "Frame#22923",
+      "parent": "Frame#22922",
+      "width": 46,
+      "height": 46,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 10,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#22924",
+      "parent": "Frame#22922",
+      "width": 38,
+      "height": 38,
+      "point": "CENTER",
+      "relativeTo": "Frame#22923",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22925",
+      "parent": "Frame#22922",
+      "width": 290,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22923",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 10,
+      "offsetY": -2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormal",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormal"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22926",
+      "parent": "Frame#22922",
+      "width": 290,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22923",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart11",
+      "parent": "Frame#22922",
+      "width": 122,
+      "height": 26,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22922",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": -10,
+      "offsetY": -8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "SharedGoldRedButtonSmallTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart11Left",
+      "parent": "CoAEnchantingPart11",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart11Right",
+      "parent": "CoAEnchantingPart11",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart11Center",
+      "parent": "CoAEnchantingPart11",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart11Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart11Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22931",
+      "parent": "CoAEnchantingPart11",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22932",
+      "parent": "CoAEnchantingPart11",
+      "width": 138,
+      "height": 28,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\128GoldRedButton",
+          "texCoords": {
+            "left": 0.00195312,
+            "right": 0.863281,
+            "top": 0.381836,
+            "bottom": 0.506836
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart11Text",
+      "parent": "CoAEnchantingPart11",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart12",
+      "parent": "Frame#22922",
+      "width": 122,
+      "height": 26,
+      "point": "BOTTOMRIGHT",
+      "relativeTo": "Frame#22922",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": -10,
+      "offsetY": 8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "StandardButtonGrayTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart12Left",
+      "parent": "CoAEnchantingPart12",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart12Right",
+      "parent": "CoAEnchantingPart12",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart12Center",
+      "parent": "CoAEnchantingPart12",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart12Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart12Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22938",
+      "parent": "CoAEnchantingPart12",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22939",
+      "parent": "CoAEnchantingPart12",
+      "width": 200,
+      "height": 30,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-DialogBox-Button",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.25,
+            "bottom": 0.291015625
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart12Text",
+      "parent": "CoAEnchantingPart12",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Frame#22941",
+      "parent": "Frame#22845",
+      "width": 500,
+      "height": 68,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22845",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -370,
+      "visible": false,
+      "anonymous": true
+    },
+    {
+      "name": "Frame#22942",
+      "parent": "Frame#22941",
+      "width": 46,
+      "height": 46,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 10,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#22943",
+      "parent": "Frame#22941",
+      "width": 38,
+      "height": 38,
+      "point": "CENTER",
+      "relativeTo": "Frame#22942",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22944",
+      "parent": "Frame#22941",
+      "width": 290,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22942",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 10,
+      "offsetY": -2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormal",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormal"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22945",
+      "parent": "Frame#22941",
+      "width": 290,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22942",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 2,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart13",
+      "parent": "Frame#22941",
+      "width": 122,
+      "height": 26,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22941",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": -10,
+      "offsetY": -8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "SharedGoldRedButtonSmallTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart13Left",
+      "parent": "CoAEnchantingPart13",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart13Right",
+      "parent": "CoAEnchantingPart13",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart13Center",
+      "parent": "CoAEnchantingPart13",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart13Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart13Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22950",
+      "parent": "CoAEnchantingPart13",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22951",
+      "parent": "CoAEnchantingPart13",
+      "width": 138,
+      "height": 28,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\128GoldRedButton",
+          "texCoords": {
+            "left": 0.00195312,
+            "right": 0.863281,
+            "top": 0.381836,
+            "bottom": 0.506836
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart13Text",
+      "parent": "CoAEnchantingPart13",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart14",
+      "parent": "Frame#22941",
+      "width": 122,
+      "height": 26,
+      "point": "BOTTOMRIGHT",
+      "relativeTo": "Frame#22941",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": -10,
+      "offsetY": 8,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "StandardButtonGrayTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart14Left",
+      "parent": "CoAEnchantingPart14",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart14Right",
+      "parent": "CoAEnchantingPart14",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart14Center",
+      "parent": "CoAEnchantingPart14",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart14Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart14Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#22957",
+      "parent": "CoAEnchantingPart14",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22958",
+      "parent": "CoAEnchantingPart14",
+      "width": 200,
+      "height": 30,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-DialogBox-Button",
+          "texCoords": {
+            "left": 0,
+            "right": 1,
+            "top": 0.25,
+            "bottom": 0.291015625
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart14Text",
+      "parent": "CoAEnchantingPart14",
+      "width": 0,
+      "height": 0,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22960",
+      "parent": "Frame#22842",
+      "width": 480,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22842",
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": 18,
+      "offsetY": 14,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Button#22961",
+      "parent": "Frame#22840",
+      "width": 252,
+      "height": 52,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22840",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -0,
+      "visible": true,
+      "kind": "BUTTON",
+      "anonymous": true
+    },
+    {
+      "name": "Texture#22962",
+      "parent": "Button#22961",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Button#22961",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 3,
+      "offsetY": -3,
+      "visible": false,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Button#22961",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -3,
+          "offsetY": 3
+        }
+      ],
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\WHITE8X8",
+          "color": {
+            "r": 1,
+            "g": 0.82,
+            "b": 0,
+            "a": 0.3
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Texture#22963",
+      "parent": "Button#22961",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "Frame#22964",
+      "parent": "Button#22961",
+      "width": 42,
+      "height": 42,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 8,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#22965",
+      "parent": "Button#22961",
+      "width": 34,
+      "height": 34,
+      "point": "CENTER",
+      "relativeTo": "Frame#22964",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Icons\\INV_Sword_39"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22966",
+      "parent": "Button#22961",
+      "width": 176,
+      "height": 15,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22964",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 10,
+      "offsetY": -4,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormal",
+      "visual": {
+        "text": {
+          "text": "Runed Greatsword",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormal"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22967",
+      "parent": "Button#22961",
+      "width": 176,
+      "height": 12,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22964",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 4,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": "2 enchants",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Button#22968",
+      "parent": "Frame#22840",
+      "width": 252,
+      "height": 52,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22840",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -58,
+      "visible": true,
+      "kind": "BUTTON",
+      "anonymous": true
+    },
+    {
+      "name": "Texture#22969",
+      "parent": "Button#22968",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Button#22968",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 3,
+      "offsetY": -3,
+      "visible": false,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Button#22968",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -3,
+          "offsetY": 3
+        }
+      ],
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\WHITE8X8",
+          "color": {
+            "r": 1,
+            "g": 0.82,
+            "b": 0,
+            "a": 0.3
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Texture#22970",
+      "parent": "Button#22968",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "Frame#22971",
+      "parent": "Button#22968",
+      "width": 42,
+      "height": 42,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 8,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#22972",
+      "parent": "Button#22968",
+      "width": 34,
+      "height": 34,
+      "point": "CENTER",
+      "relativeTo": "Frame#22971",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Icons\\INV_Shoulder_02"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22973",
+      "parent": "Button#22968",
+      "width": 176,
+      "height": 15,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22971",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 10,
+      "offsetY": -4,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormal",
+      "visual": {
+        "text": {
+          "text": "Embroidered Mantle",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormal"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22974",
+      "parent": "Button#22968",
+      "width": 176,
+      "height": 12,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22971",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 4,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": "1 enchant",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart15",
+      "parent": "Frame#22809",
+      "width": 470,
+      "height": 22,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22809",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 16,
+      "offsetY": -14,
+      "visible": true,
+      "kind": "OTHER",
+      "inherits": "SearchBoxTemplate",
+      "widgetType": "EditBox"
+    },
+    {
+      "name": "CoAEnchantingPart15Left",
+      "parent": "CoAEnchantingPart15",
+      "width": 8,
+      "height": 20,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": -5,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Common\\CommonSearch",
+          "texCoords": {
+            "left": 0.886719,
+            "right": 0.949219,
+            "top": 0.0078125,
+            "bottom": 0.320312
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart15Right",
+      "parent": "CoAEnchantingPart15",
+      "width": 8,
+      "height": 20,
+      "point": "RIGHT",
+      "relativeTo": null,
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Common\\CommonSearch",
+          "texCoords": {
+            "left": 0.00390625,
+            "right": 0.0664062,
+            "top": 0.335938,
+            "bottom": 0.648438
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart15Middle",
+      "parent": "CoAEnchantingPart15",
+      "width": 10,
+      "height": 20,
+      "point": "LEFT",
+      "relativeTo": "CoAEnchantingPart15Left",
+      "relativePoint": "RIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": "CoAEnchantingPart15Right",
+          "relativePoint": "LEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Common\\CommonSearch",
+          "texCoords": {
+            "left": 0.00390625,
+            "right": 0.878906,
+            "top": 0.0078125,
+            "bottom": 0.320312
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "FontString#22965",
+      "parent": "CoAEnchantingPart15",
+      "width": 33,
+      "height": 12,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart15",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 16,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart15",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -20,
+          "offsetY": 0
+        }
+      ],
+      "anonymous": true,
+      "fromTemplate": true,
+      "inherits": "GameFontDisableSmall",
+      "visual": {
+        "text": {
+          "text": "Search",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontDisableSmall"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart15SearchIcon",
+      "parent": "CoAEnchantingPart15",
+      "width": 10,
+      "height": 10,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 1,
+      "offsetY": -1,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Common\\CommonSearch",
+          "texCoords": {
+            "left": 0.0742188,
+            "right": 0.167969,
+            "top": 0.335938,
+            "bottom": 0.523438
+          },
+          "color": {
+            "r": 0.6,
+            "g": 0.6,
+            "b": 0.6,
+            "a": 1
+          }
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart15ClearButton",
+      "parent": "CoAEnchantingPart15",
+      "width": 17,
+      "height": 17,
+      "point": "RIGHT",
+      "relativeTo": null,
+      "relativePoint": "RIGHT",
+      "offsetX": -3,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "BUTTON",
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#22968",
+      "parent": "CoAEnchantingPart15ClearButton",
+      "width": 10,
+      "height": 10,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 3,
+      "offsetY": -3,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Common\\CommonSearch",
+          "texCoords": {
+            "left": 0.0742188,
+            "right": 0.152344,
+            "top": 0.539062,
+            "bottom": 0.695312
+          },
+          "alpha": 0.5
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart16",
+      "parent": "Frame#22809",
+      "width": 470,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22809",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 16,
+      "offsetY": -44,
+      "visible": true,
+      "kind": "OTHER",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMLEFT",
+          "relativeTo": "Frame#22809",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 16,
+          "offsetY": 14
+        }
+      ],
+      "inherits": "UIPanelScrollFrameTemplate",
+      "widgetType": "ScrollFrame"
+    },
+    {
+      "name": "CoAEnchantingPart16ScrollBar",
+      "parent": "CoAEnchantingPart16",
+      "width": 16,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 6,
+      "offsetY": -16,
+      "visible": false,
+      "kind": "OTHER",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMLEFT",
+          "relativeTo": null,
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": 6,
+          "offsetY": 16
+        }
+      ],
+      "fromTemplate": true,
+      "inherits": "UIPanelScrollBarTemplate",
+      "widgetType": "Slider"
+    },
+    {
+      "name": "CoAEnchantingPart16ScrollBarScrollUpButton",
+      "parent": "CoAEnchantingPart16ScrollBar",
+      "width": 18,
+      "height": 16,
+      "point": "BOTTOM",
+      "relativeTo": null,
+      "relativePoint": "TOP",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "BUTTON",
+      "fromTemplate": true,
+      "inherits": "UIPanelScrollUpButtonTemplate"
+    },
+    {
+      "name": "Texture#22973",
+      "parent": "CoAEnchantingPart16ScrollBarScrollUpButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Down"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Texture#22974",
+      "parent": "CoAEnchantingPart16ScrollBarScrollUpButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Highlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "Texture#22975",
+      "parent": "CoAEnchantingPart16ScrollBarScrollUpButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Disabled"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart16ScrollBarScrollDownButton",
+      "parent": "CoAEnchantingPart16ScrollBar",
+      "width": 18,
+      "height": 16,
+      "point": "TOP",
+      "relativeTo": null,
+      "relativePoint": "BOTTOM",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "BUTTON",
+      "fromTemplate": true,
+      "inherits": "UIPanelScrollDownButtonTemplate"
+    },
+    {
+      "name": "Texture#22977",
+      "parent": "CoAEnchantingPart16ScrollBarScrollDownButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Texture#22978",
+      "parent": "Frame#22976",
+      "width": 64,
+      "height": 64,
+      "point": "CENTER",
+      "relativeTo": "Frame#22977",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Icons\\Spell_Holy_Aspiration"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Texture#22979",
+      "parent": "CoAEnchantingPart16ScrollBarScrollDownButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Highlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "Texture#22980",
+      "parent": "CoAEnchantingPart16ScrollBarScrollDownButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Disabled"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Frame#22981",
+      "parent": "CoAEnchantingPart16",
+      "width": 470,
+      "height": 456,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "FontString#22982",
+      "parent": "Frame#22981",
+      "width": 180,
+      "height": 15,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22981",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "Strength",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Frame#22983",
+      "parent": "Frame#22809",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22809",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 510,
+      "offsetY": -14,
+      "visible": true,
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Frame#22809",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -14,
+          "offsetY": 14
+        }
+      ],
+      "anonymous": true
+    },
+    {
+      "name": "Frame#22984",
+      "parent": "Frame#22983",
+      "width": 76,
+      "height": 76,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22983",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 18,
+      "offsetY": -18,
+      "visible": false,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#22985",
+      "parent": "Frame#22983",
+      "width": 64,
+      "height": 64,
+      "point": "CENTER",
+      "relativeTo": "Frame#22984",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#22986",
+      "parent": "Frame#22983",
+      "width": 180,
+      "height": 20,
+      "point": "LEFT",
+      "relativeTo": "Frame#22984",
+      "relativePoint": "RIGHT",
+      "offsetX": 14,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormalLarge",
+      "visual": {
+        "text": {
+          "text": "Select an item on the left.",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormalLarge"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22987",
+      "parent": "Frame#22981",
+      "width": 80,
+      "height": 15,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22981",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -40,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "\u002B15",
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Frame#22988",
+      "parent": "Frame#22983",
+      "width": 270,
+      "height": 240,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22983",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 18,
+      "offsetY": -138,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "FontString#22989",
+      "parent": "Frame#22988",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22990",
+      "parent": "Frame#22988",
+      "width": 80,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22991",
+      "parent": "Frame#22988",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -20,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22992",
+      "parent": "Frame#22988",
+      "width": 80,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -20,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22993",
+      "parent": "Frame#22988",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -40,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22994",
+      "parent": "Frame#22988",
+      "width": 80,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -40,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22995",
+      "parent": "Frame#22988",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -60,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22996",
+      "parent": "Frame#22988",
+      "width": 80,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -60,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22997",
+      "parent": "Frame#22988",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -80,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22998",
+      "parent": "Frame#22988",
+      "width": 80,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -80,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22999",
+      "parent": "Frame#22988",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -100,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23000",
+      "parent": "Frame#22988",
+      "width": 80,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -100,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23001",
+      "parent": "Frame#22988",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -120,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23002",
+      "parent": "Frame#22988",
+      "width": 80,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -120,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23003",
+      "parent": "Frame#22988",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -140,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23004",
+      "parent": "Frame#22988",
+      "width": 80,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -140,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23005",
+      "parent": "Frame#22988",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -160,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23006",
+      "parent": "Frame#22988",
+      "width": 80,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -160,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23007",
+      "parent": "Frame#22988",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -180,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23008",
+      "parent": "Frame#22988",
+      "width": 80,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -180,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23009",
+      "parent": "Frame#22988",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -200,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23010",
+      "parent": "Frame#22988",
+      "width": 80,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22988",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -200,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23011",
+      "parent": "Button#23006",
+      "width": 394,
+      "height": 20,
+      "point": "LEFT",
+      "relativeTo": "Frame#23009",
+      "relativePoint": "RIGHT",
+      "offsetX": 10,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormalLarge",
+      "visual": {
+        "text": {
+          "text": "Gnarled Staff",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormalLarge"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23012",
+      "parent": "Button#23006",
+      "width": 394,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#23009",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 4,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": "",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23013",
+      "parent": "Frame#22983",
+      "width": 270,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22983",
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": 18,
+      "offsetY": 120,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23014",
+      "parent": "Frame#22983",
+      "width": 270,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22983",
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": 18,
+      "offsetY": 96,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23015",
+      "parent": "Frame#22983",
+      "width": 270,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22983",
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": 18,
+      "offsetY": 70,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23016",
+      "parent": "Frame#22983",
+      "width": 270,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22983",
+      "relativePoint": "BOTTOMLEFT",
+      "offsetX": 18,
+      "offsetY": 44,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart17",
+      "parent": "Frame#22983",
+      "width": 220,
+      "height": 34,
+      "point": "BOTTOM",
+      "relativeTo": "Frame#22983",
+      "relativePoint": "BOTTOM",
+      "offsetX": 0,
+      "offsetY": 6,
+      "visible": true,
+      "kind": "BUTTON",
+      "inherits": "SharedGoldRedButtonLargeTemplate"
+    },
+    {
+      "name": "CoAEnchantingPart17Left",
+      "parent": "CoAEnchantingPart17",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart17Right",
+      "parent": "CoAEnchantingPart17",
+      "width": 0,
+      "height": 0,
+      "point": "TOPRIGHT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart17Center",
+      "parent": "CoAEnchantingPart17",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "CoAEnchantingPart17Left",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "CoAEnchantingPart17Right",
+          "relativePoint": "BOTTOMLEFT",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ],
+      "fromTemplate": true,
+      "visual": {
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Frame#23021",
+      "parent": "CoAEnchantingPart17",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true,
+      "fromTemplate": true
+    },
+    {
+      "name": "Texture#23022",
+      "parent": "CoAEnchantingPart17",
+      "width": 200,
+      "height": 30,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "fromTemplate": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\128GoldRedButton",
+          "texCoords": {
+            "left": 0.00195312,
+            "right": 0.863281,
+            "top": 0.381836,
+            "bottom": 0.506836
+          }
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart17Text",
+      "parent": "CoAEnchantingPart17",
+      "width": 53,
+      "height": 15,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 0,
+      "offsetY": 1,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "extraAnchors": [
+        {
+          "point": "RIGHT",
+          "relativeTo": null,
+          "relativePoint": "RIGHT",
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      ],
+      "visual": {
+        "text": {
+          "text": "Dissolve",
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Button#23024",
+      "parent": "Frame#22981",
+      "width": 470,
+      "height": 52,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22981",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -0,
+      "visible": true,
+      "kind": "BUTTON",
+      "anonymous": true
+    },
+    {
+      "name": "Texture#23025",
+      "parent": "Button#23024",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Button#23024",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 3,
+      "offsetY": -3,
+      "visible": false,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Button#23024",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -3,
+          "offsetY": 3
+        }
+      ],
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\WHITE8X8",
+          "color": {
+            "r": 1,
+            "g": 0.82,
+            "b": 0,
+            "a": 0.3
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Texture#23026",
+      "parent": "Button#23024",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "Frame#23027",
+      "parent": "Button#23024",
+      "width": 42,
+      "height": 42,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 8,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#23028",
+      "parent": "Button#23024",
+      "width": 34,
+      "height": 34,
+      "point": "CENTER",
+      "relativeTo": "Frame#23027",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Icons\\INV_Shoulder_02"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#23029",
+      "parent": "Button#23024",
+      "width": 394,
+      "height": 20,
+      "point": "LEFT",
+      "relativeTo": "Frame#23027",
+      "relativePoint": "RIGHT",
+      "offsetX": 10,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormalLarge",
+      "visual": {
+        "text": {
+          "text": "Embroidered Mantle",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormalLarge"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23030",
+      "parent": "Button#23024",
+      "width": 394,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#23027",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 4,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": "",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Button#23031",
+      "parent": "Frame#22981",
+      "width": 470,
+      "height": 52,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22981",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -58,
+      "visible": true,
+      "kind": "BUTTON",
+      "anonymous": true
+    },
+    {
+      "name": "Texture#23032",
+      "parent": "Button#23031",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Button#23031",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 3,
+      "offsetY": -3,
+      "visible": false,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Button#23031",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -3,
+          "offsetY": 3
+        }
+      ],
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\WHITE8X8",
+          "color": {
+            "r": 1,
+            "g": 0.82,
+            "b": 0,
+            "a": 0.3
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Texture#23033",
+      "parent": "Button#23031",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "Frame#23034",
+      "parent": "Button#23031",
+      "width": 42,
+      "height": 42,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 8,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#23035",
+      "parent": "Button#23031",
+      "width": 34,
+      "height": 34,
+      "point": "CENTER",
+      "relativeTo": "Frame#23034",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Icons\\INV_Staff_08"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#23036",
+      "parent": "Button#23031",
+      "width": 394,
+      "height": 20,
+      "point": "LEFT",
+      "relativeTo": "Frame#23034",
+      "relativePoint": "RIGHT",
+      "offsetX": 10,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormalLarge",
+      "visual": {
+        "text": {
+          "text": "Gnarled Staff",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormalLarge"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23037",
+      "parent": "Button#23031",
+      "width": 394,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#23034",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 4,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": "",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Button#23038",
+      "parent": "Frame#22981",
+      "width": 470,
+      "height": 52,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22981",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -116,
+      "visible": true,
+      "kind": "BUTTON",
+      "anonymous": true
+    },
+    {
+      "name": "Texture#23039",
+      "parent": "Button#23038",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Button#23038",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 3,
+      "offsetY": -3,
+      "visible": false,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Button#23038",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -3,
+          "offsetY": 3
+        }
+      ],
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\WHITE8X8",
+          "color": {
+            "r": 1,
+            "g": 0.82,
+            "b": 0,
+            "a": 0.3
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Texture#23040",
+      "parent": "Button#23038",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "Frame#23041",
+      "parent": "Button#23038",
+      "width": 42,
+      "height": 42,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 8,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#23042",
+      "parent": "Button#23038",
+      "width": 34,
+      "height": 34,
+      "point": "CENTER",
+      "relativeTo": "Frame#23041",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Icons\\INV_Sword_39"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#23043",
+      "parent": "Button#23038",
+      "width": 394,
+      "height": 20,
+      "point": "LEFT",
+      "relativeTo": "Frame#23041",
+      "relativePoint": "RIGHT",
+      "offsetX": 10,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormalLarge",
+      "visual": {
+        "text": {
+          "text": "Runed Greatsword",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormalLarge"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23044",
+      "parent": "Button#23038",
+      "width": 394,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#23041",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 4,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": "",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22961",
+      "parent": "Frame#22819",
+      "width": 100,
+      "height": 15,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22819",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 20,
+      "offsetY": -18,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormal",
+      "visual": {
+        "text": {
+          "text": "Dissolved items",
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormal"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart15ScrollBar",
+      "parent": "CoAEnchantingPart15",
+      "width": 16,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 6,
+      "offsetY": -16,
+      "visible": false,
+      "kind": "OTHER",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMLEFT",
+          "relativeTo": null,
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": 6,
+          "offsetY": 16
+        }
+      ],
+      "fromTemplate": true,
+      "inherits": "UIPanelScrollBarTemplate",
+      "widgetType": "Slider"
+    },
+    {
+      "name": "CoAEnchantingPart15ScrollBarScrollUpButton",
+      "parent": "CoAEnchantingPart15ScrollBar",
+      "width": 18,
+      "height": 16,
+      "point": "BOTTOM",
+      "relativeTo": null,
+      "relativePoint": "TOP",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "BUTTON",
+      "fromTemplate": true,
+      "inherits": "UIPanelScrollUpButtonTemplate"
+    },
+    {
+      "name": "Texture#22966",
+      "parent": "CoAEnchantingPart15ScrollBarScrollUpButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Down"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Texture#22967",
+      "parent": "CoAEnchantingPart15ScrollBarScrollUpButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Highlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "CoAEnchantingPart15ScrollBarScrollDownButton",
+      "parent": "CoAEnchantingPart15ScrollBar",
+      "width": 18,
+      "height": 16,
+      "point": "TOP",
+      "relativeTo": null,
+      "relativePoint": "BOTTOM",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "BUTTON",
+      "fromTemplate": true,
+      "inherits": "UIPanelScrollDownButtonTemplate"
+    },
+    {
+      "name": "Texture#22971",
+      "parent": "CoAEnchantingPart15ScrollBarScrollDownButton",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Down"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Frame#22974",
+      "parent": "CoAEnchantingPart15",
+      "width": 470,
+      "height": 456,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "FontString#22975",
+      "parent": "Frame#22819",
+      "width": 146,
+      "height": 15,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22819",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 24,
+      "offsetY": -60,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontDisable",
+      "visual": {
+        "text": {
+          "text": "Nothing dissolved yet.",
+          "justifyH": "CENTER",
+          "justifyV": "MIDDLE",
+          "font": "GameFontDisable"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Frame#22976",
+      "parent": "Frame#22819",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22819",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 510,
+      "offsetY": -14,
+      "visible": true,
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Frame#22819",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -14,
+          "offsetY": 14
+        }
+      ],
+      "anonymous": true
+    },
+    {
+      "name": "Frame#22977",
+      "parent": "Frame#22976",
+      "width": 76,
+      "height": 76,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22976",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 18,
+      "offsetY": -18,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "FontString#22979",
+      "parent": "Frame#22976",
+      "width": 180,
+      "height": 20,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22977",
+      "relativePoint": "TOPRIGHT",
+      "offsetX": 14,
+      "offsetY": -8,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormalLarge",
+      "visual": {
+        "text": {
+          "text": "Gained from dissolving",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormalLarge"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22980",
+      "parent": "Frame#22976",
+      "width": 180,
+      "height": 15,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#22977",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 14,
+      "offsetY": 6,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "Items dissolved: 2",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22983",
+      "parent": "Frame#22981",
+      "width": 80,
+      "height": 15,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22981",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "\u002B12",
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22984",
+      "parent": "Frame#22981",
+      "width": 180,
+      "height": 15,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22981",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -20,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "Stamina",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22985",
+      "parent": "Frame#22981",
+      "width": 80,
+      "height": 15,
+      "point": "TOPRIGHT",
+      "relativeTo": "Frame#22981",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 270,
+      "offsetY": -20,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": "\u002B9",
+          "justifyH": "RIGHT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#22988",
+      "parent": "Frame#22981",
+      "width": 180,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22981",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -60,
+      "visible": false,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlight",
+      "visual": {
+        "text": {
+          "text": null,
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlight"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "Button#23006",
+      "parent": "Frame#22974",
+      "width": 470,
+      "height": 52,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22974",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -0,
+      "visible": true,
+      "kind": "BUTTON",
+      "anonymous": true
+    },
+    {
+      "name": "Texture#23007",
+      "parent": "Button#23006",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Button#23006",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 3,
+      "offsetY": -3,
+      "visible": false,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Button#23006",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -3,
+          "offsetY": 3
+        }
+      ],
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\WHITE8X8",
+          "color": {
+            "r": 1,
+            "g": 0.82,
+            "b": 0,
+            "a": 0.3
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Texture#23008",
+      "parent": "Button#23006",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "Frame#23009",
+      "parent": "Button#23006",
+      "width": 42,
+      "height": 42,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 8,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#23010",
+      "parent": "Button#23006",
+      "width": 34,
+      "height": 34,
+      "point": "CENTER",
+      "relativeTo": "Frame#23009",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Icons\\INV_Staff_08"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "Button#23013",
+      "parent": "Frame#22974",
+      "width": 470,
+      "height": 52,
+      "point": "TOPLEFT",
+      "relativeTo": "Frame#22974",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": -58,
+      "visible": true,
+      "kind": "BUTTON",
+      "anonymous": true
+    },
+    {
+      "name": "Texture#23014",
+      "parent": "Button#23013",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": "Button#23013",
+      "relativePoint": "TOPLEFT",
+      "offsetX": 3,
+      "offsetY": -3,
+      "visible": false,
+      "kind": "TEXTURE",
+      "extraAnchors": [
+        {
+          "point": "BOTTOMRIGHT",
+          "relativeTo": "Button#23013",
+          "relativePoint": "BOTTOMRIGHT",
+          "offsetX": -3,
+          "offsetY": 3
+        }
+      ],
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Buttons\\WHITE8X8",
+          "color": {
+            "r": 1,
+            "g": 0.82,
+            "b": 0,
+            "a": 0.3
+          }
+        },
+        "drawLayer": "BACKGROUND"
+      }
+    },
+    {
+      "name": "Texture#23015",
+      "parent": "Button#23013",
+      "width": 0,
+      "height": 0,
+      "point": "TOPLEFT",
+      "relativeTo": null,
+      "relativePoint": "TOPLEFT",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": false,
+      "kind": "TEXTURE",
+      "setAllPoints": true,
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+        },
+        "drawLayer": "HIGHLIGHT"
+      }
+    },
+    {
+      "name": "Frame#23016",
+      "parent": "Button#23013",
+      "width": 42,
+      "height": 42,
+      "point": "LEFT",
+      "relativeTo": null,
+      "relativePoint": "LEFT",
+      "offsetX": 8,
+      "offsetY": 0,
+      "visible": true,
+      "anonymous": true
+    },
+    {
+      "name": "Texture#23017",
+      "parent": "Button#23013",
+      "width": 34,
+      "height": 34,
+      "point": "CENTER",
+      "relativeTo": "Frame#23016",
+      "relativePoint": "CENTER",
+      "offsetX": 0,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "TEXTURE",
+      "anonymous": true,
+      "visual": {
+        "texture": {
+          "file": "Interface\\Icons\\INV_Pants_03"
+        },
+        "drawLayer": "ARTWORK"
+      }
+    },
+    {
+      "name": "FontString#23018",
+      "parent": "Button#23013",
+      "width": 394,
+      "height": 20,
+      "point": "LEFT",
+      "relativeTo": "Frame#23016",
+      "relativePoint": "RIGHT",
+      "offsetX": 10,
+      "offsetY": 0,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontNormalLarge",
+      "visual": {
+        "text": {
+          "text": "Scaled Leggings",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontNormalLarge"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    },
+    {
+      "name": "FontString#23019",
+      "parent": "Button#23013",
+      "width": 394,
+      "height": 0,
+      "point": "BOTTOMLEFT",
+      "relativeTo": "Frame#23016",
+      "relativePoint": "BOTTOMRIGHT",
+      "offsetX": 10,
+      "offsetY": 4,
+      "visible": true,
+      "kind": "FONTSTRING",
+      "anonymous": true,
+      "inherits": "GameFontHighlightSmall",
+      "visual": {
+        "text": {
+          "text": "",
+          "justifyH": "LEFT",
+          "justifyV": "MIDDLE",
+          "font": "GameFontHighlightSmall"
+        },
+        "drawLayer": "OVERLAY"
+      }
+    }
+  ],
+  "editor": {
+    "activeDesignState": "workbench",
+    "designStates": [
+      {
+        "id": "workbench",
+        "name": "Workbench"
+      },
+      {
+        "id": "dissolve",
+        "name": "Dissolve"
+      },
+      {
+        "id": "ledger",
+        "name": "Ledger"
+      }
+    ],
+    "designObjects": [
+      {
+        "frame": "Frame#22799",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "Frame#22809",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Frame#22819",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart1",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart1Left",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart1Right",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart1Middle",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "FontString#22824",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart1SearchIcon",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart2",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "Frame#22840",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "Frame#22842",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "FontString#22843",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "FontString#22844",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "Frame#22845",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "FontString#22960",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "Button#22961",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "Frame#22964",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "Texture#22965",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "FontString#22966",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "FontString#22967",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "Button#22968",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "Frame#22971",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "Texture#22972",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "FontString#22973",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "FontString#22974",
+        "states": [
+          "workbench"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart15",
+        "states": [
+          "dissolve",
+          "ledger"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart15Left",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart15Right",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart15Middle",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "FontString#22965",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart15SearchIcon",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart16",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Texture#22978",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Frame#22981",
+        "states": [
+          "dissolve",
+          "ledger"
+        ]
+      },
+      {
+        "frame": "FontString#22982",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Frame#22983",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "FontString#22986",
+        "states": [
+          "dissolve",
+          "ledger"
+        ]
+      },
+      {
+        "frame": "FontString#22987",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Frame#22988",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "FontString#23011",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "FontString#23012",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "FontString#23016",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart17",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart17Left",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart17Right",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart17Center",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Frame#23021",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "CoAEnchantingPart17Text",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Button#23024",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Frame#23027",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Texture#23028",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "FontString#23029",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "FontString#23030",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Button#23031",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Frame#23034",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Texture#23035",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "FontString#23036",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "FontString#23037",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Button#23038",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Frame#23041",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "Texture#23042",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "FontString#23043",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "FontString#23044",
+        "states": [
+          "dissolve"
+        ]
+      },
+      {
+        "frame": "FontString#22961",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Frame#22974",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Frame#22976",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Frame#22977",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "FontString#22979",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "FontString#22980",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "FontString#22983",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "FontString#22984",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "FontString#22985",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Button#23006",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Frame#23009",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Texture#23010",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Button#23013",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Frame#23016",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "Texture#23017",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "FontString#23018",
+        "states": [
+          "ledger"
+        ]
+      },
+      {
+        "frame": "FontString#23019",
+        "states": [
+          "ledger"
+        ]
+      }
+    ]
+  }
+}
