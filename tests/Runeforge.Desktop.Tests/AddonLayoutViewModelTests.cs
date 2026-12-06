@@ -69,4 +69,34 @@ public sealed class AddonLayoutViewModelTests
         Assert.Contains("Win.Missing", vm.BindingProblems);
         Assert.DoesNotContain("Win.NineSlice", vm.BindingProblems);
     }
+
+    [Fact]
+    public void AParentKeyCanBeSetOnTheSelectedFrameAndMakesABindingResolve()
+    {
+        var vm = ViewModel();
+        vm.LoadAddonSimulation(Simulated(), "Simulated.");
+        vm.SelectedName = "Row2";
+
+        Assert.True(vm.SetParentKey("List"));
+        vm.BindingsText = "Win.List";
+
+        Assert.Equal("List", vm.Project.Find("Row2")!.ParentKey);
+        Assert.Equal(string.Empty, vm.BindingProblems);
+        vm.Undo();
+        vm.Undo();
+        Assert.Null(vm.Project.Find("Row2")!.ParentKey);
+    }
+
+    [Fact]
+    public void ARefusedParentKeyKeepsTheProjectAndSaysWhy()
+    {
+        var vm = ViewModel();
+        vm.LoadAddonSimulation(Simulated(), "Simulated.");
+        vm.SelectedName = "Row1Icon";
+
+        Assert.False(vm.SetParentKey("two words"));
+
+        Assert.Equal("Icon", vm.Project.Find("Row1Icon")!.ParentKey);
+        Assert.Contains("two words", vm.Status);
+    }
 }

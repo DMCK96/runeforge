@@ -371,6 +371,9 @@
                                 <TextBox x:Name="TemplateNameBox" PlaceholderText="Template name, e.g. CoAEnchantingItemRowTemplate" />
                                 <TextBox x:Name="TemplateCopiesBox" PlaceholderText="Runtime copies to remove (comma separated)" />
                                 <Button Content="Make template" Click="OnMakeTemplateClick" />
+                                <TextBlock Text="parentKey of the selected frame (how the panel's code reaches it)" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                <TextBox x:Name="ParentKeyBox" PlaceholderText="e.g. List  (empty clears it)" />
+                                <Button Content="Set parentKey" Click="OnSetParentKeyClick" />
                                 <TextBlock Text="Bindings the panel's code looks up (one per line)" Margin="0,6,0,0" TextWrapping="Wrap" />
                                 <TextBox AcceptsReturn="True" MinHeight="80" Classes="mono"
                                          Text="{Binding BindingsText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />

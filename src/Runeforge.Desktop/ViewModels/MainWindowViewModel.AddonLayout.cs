@@ -37,6 +37,34 @@ public sealed partial class MainWindowViewModel
         return true;
     }
 
+    /// <summary>Sets the selected frame's parentKey (empty clears it); false, with the reason in the status, when refused or nothing is selected.</summary>
+    public bool SetParentKey(string key)
+    {
+        if (SelectedName is not { } name)
+        {
+            Status = "Select a frame to set its parentKey.";
+            return false;
+        }
+
+        Project next;
+        try
+        {
+            next = new SetParentKey(name, key.Trim()).Apply(Project);
+        }
+        catch (CommandRejectedException ex)
+        {
+            Status = ex.Message;
+            return false;
+        }
+
+        var status = string.IsNullOrWhiteSpace(key) ? $"Cleared the parentKey of {name}." : $"{name} is now reached as parent.{key.Trim()}.";
+        SetProject(next, status);
+        IsDirty = true;
+        RelaidOut(next, name, status);
+        OnPropertyChanged(nameof(BindingProblems));
+        return true;
+    }
+
     /// <summary>The bindings, one path per line; setting it records the edit and revalidates.</summary>
     public string BindingsText
     {

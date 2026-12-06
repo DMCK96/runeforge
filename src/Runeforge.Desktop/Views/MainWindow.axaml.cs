@@ -770,6 +770,12 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnSetParentKeyClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm && vm.SetParentKey(ParentKeyBox.Text ?? string.Empty))
+            ParentKeyBox.Text = string.Empty;
+    }
+
     private void OnMakeTemplateClick(object? sender, RoutedEventArgs e)
     {
         if (ViewModel is not { } vm)
