@@ -63,12 +63,12 @@ function Test-IcoIcon {
 function Test-ExecutableIconResource {
     param([Parameter(Mandatory)][string]$Path)
 
-    if (-not ('FrameForge.NativeResourceProbe' -as [type])) {
+    if (-not ('Runeforge.NativeResourceProbe' -as [type])) {
         Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 
-namespace FrameForge {
+namespace Runeforge {
     public static class NativeResourceProbe {
         private const uint LOAD_LIBRARY_AS_DATAFILE = 0x00000002;
         private const uint DONT_RESOLVE_DLL_REFERENCES = 0x00000001;
@@ -97,7 +97,7 @@ namespace FrameForge {
 }
 '@
     }
-    if (-not [FrameForge.NativeResourceProbe]::HasGroupIcon($Path)) {
+    if (-not [Runeforge.NativeResourceProbe]::HasGroupIcon($Path)) {
         throw "Published executable has no embedded RT_GROUP_ICON resource: $Path"
     }
 }
@@ -136,7 +136,7 @@ function Find-Iscc {
 $Root = Split-Path -Parent $PSScriptRoot
 $Rid = 'win-x64'
 $Dist = Join-Path $Root 'dist'
-$Project = Join-Path $Root 'src\FrameForge.Desktop\FrameForge.Desktop.csproj'
+$Project = Join-Path $Root 'src\Runeforge.Desktop\Runeforge.Desktop.csproj'
 $IconPng = Join-Path $Root 'assets\branding\frameforge-icon.png'
 $IconIco = Join-Path $Root 'assets\branding\frameforge-icon.ico'
 
@@ -163,14 +163,14 @@ if ($Version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+([.+-][A-Za-z0-9.-]+)?$') {
     Write-Error "Invalid project version: $Version"
     exit 1
 }
-$PackageDir = Join-Path $Dist "FrameForge-$Version-$Rid"
-$Archive = Join-Path $Dist "FrameForge-$Version-$Rid.zip"
+$PackageDir = Join-Path $Dist "Runeforge-$Version-$Rid"
+$Archive = Join-Path $Dist "Runeforge-$Version-$Rid.zip"
 
-Write-Host "Publishing FrameForge $Version for $Rid..."
+Write-Host "Publishing Runeforge $Version for $Rid..."
 if (Test-Path -LiteralPath $PackageDir) { Remove-Item -LiteralPath $PackageDir -Recurse -Force }
 if (Test-Path -LiteralPath $Archive) { Remove-Item -LiteralPath $Archive -Force }
 if ($Installer) {
-    $SetupExe = Join-Path $Dist "FrameForge-Setup-$Version.exe"
+    $SetupExe = Join-Path $Dist "Runeforge-Setup-$Version.exe"
     if (Test-Path -LiteralPath $SetupExe) { Remove-Item -LiteralPath $SetupExe -Force }
 }
 New-Item -ItemType Directory -Path $PackageDir -Force | Out-Null
@@ -178,13 +178,13 @@ New-Item -ItemType Directory -Path $PackageDir -Force | Out-Null
 & dotnet publish $Project -c Release -r $Rid --self-contained true -o $PackageDir
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-$AppExe = Join-Path $PackageDir 'FrameForge.exe'
+$AppExe = Join-Path $PackageDir 'Runeforge.exe'
 if (-not (Test-Path -LiteralPath $AppExe -PathType Leaf)) {
-    $LegacyAppExe = Join-Path $PackageDir 'FrameForge.Desktop.exe'
+    $LegacyAppExe = Join-Path $PackageDir 'Runeforge.Desktop.exe'
     if (-not (Test-Path -LiteralPath $LegacyAppExe -PathType Leaf)) {
-        throw "FrameForge.exe missing from publish output: $AppExe"
+        throw "Runeforge.exe missing from publish output: $AppExe"
     }
-    Rename-Item -Path $LegacyAppExe -NewName 'FrameForge.exe' -Force
+    Rename-Item -Path $LegacyAppExe -NewName 'Runeforge.exe' -Force
 }
 Test-ExecutableIconResource $AppExe
 
@@ -207,8 +207,8 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $Zip = [System.IO.Compression.ZipFile]::OpenRead($Archive)
 try {
     $EntryNames = @($Zip.Entries | ForEach-Object FullName)
-    if (-not ($EntryNames | Where-Object { $_ -match '(^|/)FrameForge\.exe$' })) {
-        throw "FrameForge.exe is missing from completed ZIP: $Archive"
+    if (-not ($EntryNames | Where-Object { $_ -match '(^|/)Runeforge\.exe$' })) {
+        throw "Runeforge.exe is missing from completed ZIP: $Archive"
     }
     if (-not ($EntryNames | Where-Object { $_ -match '(^|/)frameforge-icon\.png$' })) {
         throw "frameforge-icon.png is missing from completed ZIP: $Archive"
@@ -221,7 +221,7 @@ finally {
 if ($Installer) {
     $Iscc = Find-Iscc
     if (-not $Iscc) { Write-Error 'Inno Setup (ISCC.exe) was not found. Install Inno Setup 6 or ensure it is in PATH.'; exit 1 }
-    $IssFile = Join-Path $Root 'installer\windows\FrameForge.iss'
+    $IssFile = Join-Path $Root 'installer\windows\Runeforge.iss'
     $Args = @('/Q', "/DMyAppVersion=$Version", "/DMyAppSourceDir=$PackageDir", "/DMyAppOutputDir=$Dist", $IssFile)
     & $Iscc $Args
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -232,4 +232,4 @@ if ($Installer) {
 }
 
 Write-Host 'Release package(s) created in:' $Dist
-Get-ChildItem -Path $Dist -Filter "FrameForge*-$Version*" | Format-Table Name, Length
+Get-ChildItem -Path $Dist -Filter "Runeforge*-$Version*" | Format-Table Name, Length

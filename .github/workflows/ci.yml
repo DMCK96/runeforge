@@ -20,10 +20,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore FrameForge.slnx
+        run: dotnet restore Runeforge.slnx
 
       - name: Build
-        run: dotnet build FrameForge.slnx -c Release --no-restore
+        run: dotnet build Runeforge.slnx -c Release --no-restore
 
       - name: Test
-        run: dotnet test FrameForge.slnx -c Release --no-build
+        run: dotnet test Runeforge.slnx -c Release --no-build

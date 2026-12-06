@@ -1,6 +1,6 @@
 # Visual Rendering Plan
 
-FrameForge is a layout designer, not a WoW client emulator. The renderer should reproduce the
+Runeforge is a layout designer, not a WoW client emulator. The renderer should reproduce the
 authored visual result far enough to design and inspect an interface while keeping every unknown
 honest: unresolved artwork, templates, fonts, and Lua state remain explicit gaps rather than
 plausible-looking guesses.
@@ -67,7 +67,7 @@ directly from XML would break saved-project independence and duplicate import po
   dimensions, and fallback reason. Absolute resolved paths remain local UI state and are never
   serialized.
 
-FrameForge must not redistribute Blizzard client assets. Asset discovery is opt-in and points at
+Runeforge must not redistribute Blizzard client assets. Asset discovery is opt-in and points at
 files the user already has access to.
 
 ## 5. Phase 4B evidence-driven BLP subset
@@ -102,7 +102,7 @@ The extracted client files remain user-owned, opt-in inputs and are not redistri
 - The provider opens the user's MPQs read-only and materializes only unresolved `Interface` paths
   requested by the current project. It does not extract the Interface tree or depend on `smpq`.
 - Resolver precedence is source-relative project artwork, explicit manual asset roots in configured
-  order, then the FrameForge-managed stock cache. Custom/project artwork therefore cannot be
+  order, then the Runeforge-managed stock cache. Custom/project artwork therefore cannot be
   shadowed by cached stock art.
 - Cached files and provenance are machine-local. Portable projects contain neither the selected
   client path nor cache paths. See `WOW_CLIENT_ASSETS.md` for the full search order and safeguards.

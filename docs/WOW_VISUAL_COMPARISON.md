@@ -1,6 +1,6 @@
 # WoW visual landmark comparison
 
-FrameForge includes a screenshot-independent normalization step for comparing an editor capture
+Runeforge includes a screenshot-independent normalization step for comparing an editor capture
 with a WoW 3.3.5a capture. It removes only uniform scale and translation using stock Blizzard
 landmarks, then reports every residual in WoW UI units. Independent X/Y scaling is intentionally
 not allowed, because it would conceal aspect-ratio errors.
@@ -21,7 +21,7 @@ not allowed, because it would conceal aspect-ratio errors.
    Label them accordingly in the landmark name so transparent padding is not mistaken for motion.
 5. Save the observations as the JSON array below and run:
 
-   `FrameForge --compare-wow-landmarks landmarks.json report.json`
+   `Runeforge --compare-wow-landmarks landmarks.json report.json`
 
 ```json
 [
@@ -37,7 +37,7 @@ not allowed, because it would conceal aspect-ratio errors.
 ```
 
 `previewErrorX/Y` and `clientErrorX/Y` measure each observation against its declared UI position.
-`previewMinusClientX/Y` is the normalized FrameForge-to-client discrepancy. Repeat the same file at
+`previewMinusClientX/Y` is the normalized Runeforge-to-client discrepancy. Repeat the same file at
 two or more editor zooms; the preview residuals should remain unchanged apart from sub-pixel
 rasterization. A border bound that agrees while its visible alpha edge differs identifies texture
 padding/cropping, while a label-only residual identifies font shaping or rasterization.

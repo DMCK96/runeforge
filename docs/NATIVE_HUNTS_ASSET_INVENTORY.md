@@ -69,7 +69,7 @@ directly referenced by `Texture` elements are:
 
 `hunt_icon_standard.tga` and `hunt_icon_elite.tga` are also 64×64 files in the checkout. They are
 not declared by any `Texture file` attribute; the Lua assigns them to the no-file identity icon at
-runtime. FrameForge records that gap and does not execute the Lua.
+runtime. Runeforge records that gap and does not execute the Lua.
 
 ## Extracted stock assets and BLP evidence
 
@@ -97,7 +97,7 @@ format evidence.
 | `UI-StatusBar.blp` | 1532 bytes / `233168bdc2faf17ba297c7a0a310560c55f1ce7fca5b91aac558e56217db945d` | magic `BLP2`; type 1; encoding 2 (S3TC); alpha depth 0; alpha encoding 0 (opaque DXT1); mip flag 1; 64×8 | offset 1172, size 256 | 7: offsets 1172, 1428, 1492, 1500, 1508, 1516, 1524; sizes 256, 64, 8, 8, 8, 8, 8 |
 
 In each file the first mip begins after the 148-byte BLP2 header and its 1024-byte palette field.
-Because encoding 2 stores S3TC blocks, that palette field is not used for decoding. FrameForge
+Because encoding 2 stores S3TC blocks, that palette field is not used for decoding. Runeforge
 decodes only the highest-resolution/base mip needed by Preview.
 
 Phase 4B deliberately implemented only the then-demonstrated subset: BLP2 encoding 2 with opaque or
@@ -157,7 +157,7 @@ content, and external templates/fonts are not emulated.
 With no manual stock asset root, the local-client provider validated the known acceptance client as
 3.3.5a build 12340 with locale `enUS`. Its machine-specific path is not used by production code or
 stored in a project. Explicit resolution materialized exactly three
-unique files into a fresh FrameForge-owned cache:
+unique files into a fresh Runeforge-owned cache:
 
 | Requested asset | Effective source archive | Result |
 |---|---|---|

@@ -1,7 +1,7 @@
 # Design-Time Preview States
 
 FrameXML often declares the shape of an interface while Lua supplies the presentation that a
-player actually sees. FrameForge does not execute addon Lua. Instead, its preview-state layer can
+player actually sees. Runeforge does not execute addon Lua. Instead, its preview-state layer can
 apply an explicit, reviewable set of **design-time-only** effective values over an imported
 project. The imported model, source XML, and serialized `.fforge.json` remain unchanged.
 
@@ -65,7 +65,7 @@ return-to-Huntmaster instruction, and the ready icon rather than a progress bar.
 
 Visibility rules, fixed state labels, icon selection, progress semantics, anchors, color behavior,
 and tab selection come from the inspected implementation. Names, locations, progress values, and
-record counts below are FrameForge design samples; they are not live WoW data:
+record counts below are Runeforge design samples; they are not live WoW data:
 
 - Standard: Ashfang in Durotar, issued by Huntmaster Gorrak in Orgrimmar, 60%.
 - Elite: The Oathbreaker in The Barrens, issued by Huntmaster Gorrak in Orgrimmar, 65%.
@@ -77,7 +77,7 @@ state color. Runtime-selected icons still travel through the ordinary asset reso
 
 ## Current limits and extension path
 
-- FrameForge does not execute Lua, react to gameplay events, or emulate a WoW client.
+- Runeforge does not execute Lua, react to gameplay events, or emulate a WoW client.
 - The catalog exposes the five requested design states. The Lua also has located and final-
   confrontation presentations, but they are not added merely to enlarge the selector.
 - Text-color overrides apply to the whole FontString. Mixed inline WoW color markup is not parsed.

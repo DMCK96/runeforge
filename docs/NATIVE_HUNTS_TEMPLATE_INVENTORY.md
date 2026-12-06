@@ -2,7 +2,7 @@
 
 This inventory records the focused Phase 5B investigation against a user-owned World of Warcraft
 3.3.5a build 12340 enUS client. It contains metadata and compatibility conclusions only. Blizzard
-XML, Lua, fonts, and artwork are never committed or distributed by FrameForge.
+XML, Lua, fonts, and artwork are never committed or distributed by Runeforge.
 
 ## Direct project dependencies
 
@@ -61,7 +61,7 @@ effective winning archive observed in the acceptance client; all paths are archi
 | `Interface/PaperDollInfoFrame/UI-Character-Tab-Highlight.blp` | `Data/enUS/locale-enUS.MPQ` | `cb5b5f06…fefbe8` | highlight metadata, indexed but not the default state |
 
 These effective definitions and the font/art are locale-archive resources in this enUS client.
-FrameForge discovers the configured locale and does not hardcode `enUS` in production.
+Runeforge discovers the configured locale and does not hardcode `enUS` in production.
 
 ## Character tab evidence and supported subset
 
@@ -73,7 +73,7 @@ a WoW Y offset of +2 and uses `GameFontNormalSmall`. Highlight and disabled text
 
 Native Hunts calls `PanelTemplates_TabResize(tab, 0)`. In Lua, zero is truthy, so the demonstrated
 effective width is measured local-font text width plus the two 20px sides, with no extra padding.
-FrameForge applies that formula on an effective project clone. An explicit project width/height
+Runeforge applies that formula on an effective project clone. An explicit project width/height
 wins. The normal/unselected state is deterministic for Phase 5B; click, hover, disabled, and
 selected state transitions are deferred.
 
@@ -88,7 +88,7 @@ roots declare a black shadow at `(1,-1)`. Normal styles are gold `(1, 0.82, 0)` 
 are white. Nominal sizes are 10, 12, or 16 as listed above. Style-level justification overrides are
 combined with the project `FontString` declaration; project justification wins when present.
 
-FrameForge registers the locally materialized font with Avalonia and uses Skia for deterministic
+Runeforge registers the locally materialized font with Avalonia and uses Skia for deterministic
 text measurement. It applies color/alpha, horizontal and vertical justification, shadow, and the
 supported `NORMAL`/`THICK` outline flags. Text is clipped to the resolved widget. If the local font
 cannot be loaded, authoritative nominal metadata remains available and an explicit diagnostic says
@@ -102,7 +102,7 @@ The existing import stand-in therefore remains 355x500 for the addon's effective
 The resolver records both values and their origin rather than silently replacing the imported
 model.
 
-FrameForge does not reproduce the complete Dungeon Finder subtree. Its queue contents, live role/
+Runeforge does not reproduce the complete Dungeon Finder subtree. Its queue contents, live role/
 queue state, stock navigation, and Lua-managed visibility are irrelevant clutter for Native Hunts
 design and remain omitted. Native Hunts' own retained frame/background declarations provide the
 visible parent context.
