@@ -67,6 +67,10 @@ internal static class BaseLibrary
           return (s:gsub("^" .. set .. "+", ""):gsub(set .. "+$", ""))
         end
 
+        string.split = strsplit
+        string.join = strjoin
+        string.trim = strtrim
+
         function Mixin(object, ...)
           for i = 1, select("#", ...) do
             local mixin = select(i, ...)
@@ -103,6 +107,29 @@ internal static class BaseLibrary
             return nil
           end,
         })
+
+        C_Logger = {}
+        local function logText(...)
+          local ok, text = pcall(string.format, ...)
+          return ok and text or tostring((...))
+        end
+        function C_Logger.Error(...) __logError(logText(...)) end
+        function C_Logger.Warn() end
+        function C_Logger.Info() end
+        function C_Logger.Debug() end
+        function C_Logger.Trace() end
+
+        function tinvert(t)
+          local inverted = {}
+          for k, v in pairs(t) do inverted[v] = k end
+          return inverted
+        end
+        function tIndexOf(t, value) for i, v in ipairs(t) do if v == value then return i end end end
+        function tDeleteItem(t, value)
+          local removed = 0
+          for i = #t, 1, -1 do if t[i] == value then table.remove(t, i) removed = removed + 1 end end
+          return removed
+        end
 
         function issecurevariable() return false end
         function tContains(t, value) for _, v in ipairs(t) do if v == value then return true end end return false end

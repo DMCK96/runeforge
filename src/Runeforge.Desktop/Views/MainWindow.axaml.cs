@@ -678,8 +678,17 @@ public partial class MainWindow : Window
         vm.GameUiEntries = entries;
         vm.Status = "Counting textures in the UI files ...";
         var art = await Task.Run(() => GameUiCatalog.CountTextures(entries));
-        var chosen = await new GameFilesWindow(root, entries, art).ShowDialog<GameUiEntry?>(this);
-        if (chosen is not null)
+        var pick = await new GameFilesWindow(root, entries, art).ShowDialog<GameUiPick?>(this);
+        var chosen = pick?.Entry;
+        if (chosen is not null && pick!.Simulate)
+        {
+            vm.Status = "Preparing the simulator (scanning the client's Lua and toc files) ...";
+            var all = await Task.Run(() => GameUiCatalog.Scan(root, null, [".xml", ".lua", ".toc"]));
+            var textures = await Task.Run(() => SimulationSession.ScanTextures(root));
+            var session = new SimulationSession(all, chosen) { Textures = textures };
+            new SimulationWindow(session, () => vm.Project, (project, status) => vm.LoadSimulated(project, status)).Show(this);
+        }
+        else if (chosen is not null)
         {
             try
             {

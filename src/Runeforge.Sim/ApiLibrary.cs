@@ -39,6 +39,8 @@ internal static class ApiLibrary
         Def("GetRealmName", _ => Str(D().GetString("client.realmName") ?? Pl("realm")));
         Def("GetNormalizedRealmName", _ => Str((D().GetString("client.realmName") ?? Pl("realm")).Replace(" ", string.Empty)));
         Def("GetZoneText", _ => Str(Pl("zone")));
+        Def("issecure", _ => DynValue.True);
+        Def("InGlue", _ => DynValue.NewBoolean(world.InGlue));
         Def("GetLocale", _ => Str(D().GetString("client.locale", "enUS")));
         Def("GetBuildInfo", _ => DynValue.NewTuple(
             Str(D().GetString("client.version", "3.3.5")), Str(((int)D().GetNumber("client.build", 12340)).ToString()), Str("Jan 1 2010"), Num(30300)));
@@ -56,7 +58,8 @@ internal static class ApiLibrary
         Def("GetNumRealms", a => Num(RealmsIn(D(), a.Count > 0 && !a[0].IsNil() ? (int)a[0].CastToNumber()!.Value : 0).Count));
         Def("GetRealmInfo", a =>
         {
-            var realms = RealmsIn(D(), (int)(a[0].CastToNumber() ?? 0));
+            var category = (int)(a[0].CastToNumber() ?? 0);
+            var realms = RealmsIn(D(), category);
             var index = (int)(a[1].CastToNumber() ?? 0) - 1;
             if (index < 0 || index >= realms.Count || realms[index] is not JsonObject realm)
                 return DynValue.Nil;
@@ -64,6 +67,13 @@ internal static class ApiLibrary
             string S(string k) => realm[k]?.GetValue<string>() ?? string.Empty;
             double N(string k) => realm[k] is JsonValue v && v.TryGetValue<double>(out var n) ? n : 0;
             bool B(string k) => realm[k] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+            if (category >= (D().GetArray("realms.categories")?.Count ?? 0))
+            {
+                var description = string.Join('!', S("name"), N("expansion"), N("gameMode"), S("image"), B("unlocked") ? "1" : "0",
+                    N("page"), N("index"), N("descriptionSpell"));
+                return DynValue.NewTuple(Str(description), Num(N("characters")));
+            }
+
             return DynValue.NewTuple(Str(S("name")), Num(N("characters")), DynValue.NewBoolean(B("invalid")),
                 DynValue.NewBoolean(B("offline")), DynValue.NewBoolean(B("isCurrent")), DynValue.NewBoolean(B("pvp")),
                 DynValue.NewBoolean(B("rp")), Num(N("load")), DynValue.NewBoolean(B("locked")), Num(N("major")),

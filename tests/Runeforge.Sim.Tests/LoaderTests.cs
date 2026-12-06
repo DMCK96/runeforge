@@ -277,4 +277,68 @@ public class LoaderTests
         Assert.Equal("DressUpModel", world.GlobalString("A"));
         Assert.Equal("CheckButton", world.GlobalString("B"));
     }
+
+    [Fact]
+    public void AttributesAreSetBeforeTheChildrenLoadSoAChildCanReadItsParents()
+    {
+        var files = new DictionaryFileSource().Add(@"Interface\AddOns\Demo\Panel.xml", Ui + """
+            <Button name="Holder" parent="UIParent">
+              <Attributes><Attribute name="atlasName" value="art" type="string"/><Attribute name="n" value="3" type="number"/></Attributes>
+              <Frames><Frame parentKey="Child"><Scripts><OnLoad>SEEN = self:GetParent():GetAttribute('atlasName') .. self:GetParent():GetAttribute('n')</OnLoad></Scripts></Frame></Frames>
+            </Button></Ui>
+            """);
+        var world = WorldWith(files);
+
+        AssertLoaded(world, world.LoadFile(@"Interface\AddOns\Demo\Panel.xml"));
+
+        Assert.Equal("art3", world.GlobalString("SEEN"));
+    }
+
+    [Fact]
+    public void AButtonTextRegionIsAFontStringThatSetTextKeepsInStep()
+    {
+        var files = new DictionaryFileSource().Add(@"Interface\AddOns\Demo\Panel.xml", Ui + """
+            <Button name="Tab" parent="UIParent" text="Hello"><ButtonText name="$parentText"/></Button></Ui>
+            """);
+        var world = WorldWith(files);
+
+        AssertLoaded(world, world.LoadFile(@"Interface\AddOns\Demo\Panel.xml"));
+        Assert.True(world.Run("TabLabel = TabText:GetText() Tab:SetText('Bye') AFTER = TabText:GetText() SAME = tostring(Tab:GetFontString() == TabText)"), string.Join("; ", world.Errors));
+
+        Assert.Equal("Hello", world.GlobalString("TabLabel"));
+        Assert.Equal("Bye", world.GlobalString("AFTER"));
+        Assert.Equal("true", world.GlobalString("SAME"));
+    }
+
+    [Fact]
+    public void AScriptThatFailsWhileDeferredIsRetriedAfterTheRestHasLoaded()
+    {
+        var files = new DictionaryFileSource()
+            .Add(@"A.lua", "Early = Late.value")
+            .Add(@"B.lua", "Late = { value = 1 }");
+        var world = WorldWith(files);
+
+        world.DeferFailingScripts = true;
+        world.LoadFile("A.lua");
+        world.LoadFile("B.lua");
+        world.RetryDeferredScripts();
+        world.DeferFailingScripts = false;
+
+        Assert.Empty(world.Errors);
+        Assert.Equal("1", world.GlobalString("Early"));
+    }
+
+    [Fact]
+    public void ADeferredScriptThatStillFailsIsReported()
+    {
+        var files = new DictionaryFileSource().Add("A.lua", "error('boom')");
+        var world = WorldWith(files);
+
+        world.DeferFailingScripts = true;
+        world.LoadFile("A.lua");
+        Assert.Empty(world.Errors);
+        world.RetryDeferredScripts();
+
+        Assert.Contains(world.Errors, e => e.Contains("boom"));
+    }
 }

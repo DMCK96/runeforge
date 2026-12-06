@@ -105,7 +105,34 @@ public class MockDataTests
         Assert.Equal("1", world.GlobalString("C2"));
         Assert.Equal("3", world.GlobalString("ALL"));
         Assert.Equal("A2truetrue", world.GlobalString("R"));
-        Assert.Equal("C", world.GlobalString("NAME3"));
+        Assert.StartsWith("C!", world.GlobalString("NAME3"));
         Assert.Equal("nil", world.GlobalString("NONE"));
+    }
+
+    [Fact]
+    public void TheLastRealmCategoryDescribesEachRealmAsABangSeparatedString()
+    {
+        var world = new SimWorld();
+        world.Data = MockData.FromJson("""
+            {"realms":{"categories":["One","All"],"list":[
+              {"name":"A","characters":2,"category":1,"expansion":2,"gameMode":1,"image":"Art","unlocked":true,"page":3,"index":4,"descriptionSpell":9}]}}
+            """);
+
+        Assert.True(world.Run("INFO, CHARS = GetRealmInfo(2, 1)"), string.Join("; ", world.Errors));
+
+        Assert.Equal("A!2!1!Art!1!3!4!9", world.GlobalString("INFO"));
+        Assert.Equal("2", world.GlobalString("CHARS"));
+    }
+
+    [Fact]
+    public void GlobalsInTheMockDataBecomeLuaGlobals()
+    {
+        var world = new SimWorld();
+        world.Data = MockData.FromJson("""{"globals":{"EXPANSION1":"Burning","LEVEL_CAP":80,"FLAG":true}}""");
+
+        world.ApplyDataGlobals();
+
+        Assert.True(world.Run("S = EXPANSION1 .. LEVEL_CAP .. tostring(FLAG)"), string.Join("; ", world.Errors));
+        Assert.Equal("Burning80true", world.GlobalString("S"));
     }
 }

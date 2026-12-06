@@ -134,6 +134,20 @@ internal static class Program
             return 0;
         }
 
+        var grepIndex = Array.IndexOf(args, "--grep-game-ui");
+        if (grepIndex >= 0 && grepIndex + 2 < args.Length)
+        {
+            var found = GameUiCatalog.Scan(Path.GetFullPath(args[grepIndex + 1]), null, [".xml", ".lua", ".toc"]);
+            var source = new ClientFileSource(found);
+            foreach (var entry in found)
+            {
+                if (source.ReadText(entry.Path) is { } text && text.Contains(args[grepIndex + 2], StringComparison.Ordinal))
+                    Console.WriteLine($"{entry.Path}	{Path.GetFileName(entry.PhysicalPath)}");
+            }
+
+            return 0;
+        }
+
         var simIndex = Array.IndexOf(args, "--simulate-game-ui");
         if (simIndex >= 0 && simIndex + 3 < args.Length)
         {
@@ -147,10 +161,16 @@ internal static class Program
                 return 2;
             }
 
-            var session = new SimulationSession(entries, target);
+            var session = new SimulationSession(entries, target) { Textures = SimulationSession.ScanTextures(client) };
             var loaded = session.Run();
             File.WriteAllText(Path.GetFullPath(args[simIndex + 3]), ProjectCodec.Serialize(session.Panel!));
             Console.WriteLine($"loaded={loaded} frames={session.Panel!.Frames.Count} errors={session.Errors.Count} missingTemplates={session.World!.MissingTemplates.Count} missingApis={session.Missing.Count}");
+            if (Environment.GetEnvironmentVariable("RUNEFORGE_SIM_ENV") == "1")
+            {
+                foreach (var error in session.EnvironmentProblems)
+                    Console.WriteLine("ENV " + error);
+            }
+
             foreach (var error in session.Errors.Take(30))
                 Console.WriteLine("ERROR " + error);
             foreach (var template in session.World.MissingTemplates.Take(20))
@@ -275,6 +295,7 @@ internal static class Program
             var clientIndex = Array.IndexOf(args, "--client");
             if (clientIndex >= 0 && clientIndex + 1 < args.Length)
                 ScreenshotMode.ClientPath = Path.GetFullPath(args[clientIndex + 1]);
+            ScreenshotMode.Simulate = args.Contains("--simulate", StringComparer.Ordinal);
             var projectIndex = Array.IndexOf(args, "--project");
             if (projectIndex >= 0 && projectIndex + 1 < args.Length)
                 ScreenshotMode.ProjectPath = Path.GetFullPath(args[projectIndex + 1]);

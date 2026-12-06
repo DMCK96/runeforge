@@ -59,10 +59,75 @@ public sealed partial class SimWorld
 
         if (path.EndsWith(".toc", StringComparison.OrdinalIgnoreCase))
             return LoadToc(path);
-        return path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
-            ? LoadXml(text, path)
-            : Run(text.TrimStart('﻿'), path);
+        if (path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
+            return LoadXml(text, path);
+
+        if (_loadedScripts.Contains(path))
+            return true;
+
+        if (!DeferFailingScripts)
+        {
+            var loaded = Run(text.TrimStart('﻿'), path);
+            if (loaded)
+                _loadedScripts.Add(path);
+            return loaded;
+        }
+
+        var errorsBefore = Errors.Count;
+        var missingBefore = new Dictionary<string, int>(Missing);
+        if (Run(text.TrimStart('﻿'), path))
+        {
+            _loadedScripts.Add(path);
+            return true;
+        }
+
+        _deferredErrors[path] = [.. Errors.Skip(errorsBefore)];
+        Errors.RemoveRange(errorsBefore, Errors.Count - errorsBefore);
+        Missing.Clear();
+        foreach (var (name, count) in missingBefore)
+            Missing[name] = count;
+        return true;
     }
+
+    /// <summary>
+    /// While set, a Lua file that fails to load is not reported but kept for <see cref="RetryDeferredScripts"/>: the client's
+    /// shared UI files depend on each other in an order no file states, so a file that ran too early is run again once the
+    /// rest has loaded.
+    /// </summary>
+    public bool DeferFailingScripts { get; set; }
+
+    /// <summary>Runs the deferred files again until none succeeds any more, then reports the ones that still fail.</summary>
+    public void RetryDeferredScripts()
+    {
+        var wasDeferring = DeferFailingScripts;
+        DeferFailingScripts = true;
+        try
+        {
+            for (var pass = 0; pass < 8 && _deferredErrors.Count > 0; pass++)
+            {
+                var before = _deferredErrors.Count;
+                foreach (var path in _deferredErrors.Keys.ToArray())
+                {
+                    _deferredErrors.Remove(path);
+                    LoadFile(path);
+                }
+
+                if (_deferredErrors.Count >= before)
+                    break;
+            }
+        }
+        finally
+        {
+            DeferFailingScripts = wasDeferring;
+        }
+
+        foreach (var errors in _deferredErrors.Values)
+            Errors.AddRange(errors);
+        _deferredErrors.Clear();
+    }
+
+    private readonly HashSet<string> _loadedScripts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, List<string>> _deferredErrors = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Registers the <c>virtual="true"</c> templates of an XML file without instantiating anything.</summary>
     public void RegisterTemplates(string xml)
@@ -222,6 +287,8 @@ public sealed partial class SimWorld
         ReadSize(element, item);
         ReadAnchors(element, item);
         ApplyAttributes(element, item);
+        foreach (var (attributeName, value) in ReadAttributes(element))
+            item.Attributes[attributeName] = value;
 
         foreach (var layers in element.Children("Layers"))
         {
@@ -252,6 +319,7 @@ public sealed partial class SimWorld
         }
 
         ReadStateTextures(element, item);
+        ReadButtonText(element, item);
         ReadStatusBar(element, item);
 
         if ((string?)element.Attribute("mixin") is { Length: > 0 } mixins)
@@ -260,8 +328,27 @@ public sealed partial class SimWorld
         foreach (var scripts in element.Children("Scripts"))
             ReadScripts(scripts, item, chunk);
 
+        foreach (var (attributeName, value) in ReadAttributes(element))
+            CallScript(item, "OnAttributeChanged", DynValue.NewString(attributeName), value);
+
         CallScript(item, "OnLoad");
         return item;
+    }
+
+    private static IEnumerable<(string Name, DynValue Value)> ReadAttributes(XElement element)
+    {
+        foreach (var attribute in element.Children("Attributes").SelectMany(a => a.Children("Attribute")))
+        {
+            if ((string?)attribute.Attribute("name") is not { Length: > 0 } attributeName)
+                continue;
+
+            var raw = (string?)attribute.Attribute("value") ?? string.Empty;
+            var type = (string?)attribute.Attribute("type");
+            yield return (attributeName, type == "number" && double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+                ? DynValue.NewNumber(number)
+                : type == "boolean" ? DynValue.NewBoolean(raw.Equals("true", StringComparison.OrdinalIgnoreCase))
+                : DynValue.NewString(raw));
+        }
     }
 
     private void InstantiateRegion(XElement element, SimObject owner, string layer)
@@ -320,6 +407,21 @@ public sealed partial class SimWorld
             item.MouseEnabled = true;
         if (item.Kind == SimKind.EditBox && (string?)element.Attribute("text") is null)
             item.Text = string.Empty;
+    }
+
+    private void ReadButtonText(XElement element, SimObject item)
+    {
+        if (item.Kind is not (SimKind.Button or SimKind.CheckButton) || element.Child("ButtonText") is not { } label)
+            return;
+
+        var name = (string?)label.Attribute("name");
+        var region = Create(SimKind.FontString, name is null ? null : ExpandName(name, item), item, null);
+        region.DrawLayer = "ARTWORK";
+        region.Text = item.Text;
+        if ((string?)label.Attribute("parentKey") is { Length: > 0 } key)
+            item.Table[key] = DynValue.NewTable(region.Table);
+        ReadAnchors(label, region);
+        item.ButtonFontString = region;
     }
 
     private void ReadStateTextures(XElement element, SimObject item)
@@ -395,7 +497,10 @@ public sealed partial class SimWorld
                 var parameters = ParametersOf(name);
                 try
                 {
-                    function = _lua.LoadString($"return function({parameters})\n{handler.Value}\nend", null, $"{chunk}:{item.Name ?? item.TypeName}:{name}");
+                    var chunkName = $"{chunk}:{item.Name ?? item.TypeName}:{name}";
+                    var wrapped = $"return function({parameters})\n{handler.Value}\nend";
+                    _chunkSources[chunkName] = wrapped;
+                    function = _lua.LoadString(wrapped, null, chunkName);
                     function = _lua.Call(function);
                 }
                 catch (SyntaxErrorException ex)

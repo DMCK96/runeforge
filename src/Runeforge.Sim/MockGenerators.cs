@@ -27,6 +27,16 @@ public static class MockGenerators
             ["categories"] = new JsonArray("Conquest of Azeroth", "Other", "All"),
             ["list"] = Realms(random, 6),
         };
+        data.Root["globals"] = new JsonObject
+        {
+            ["EXPANSION0"] = "Classic",
+            ["EXPANSION1"] = "The Burning Crusade",
+            ["EXPANSION2"] = "Wrath of the Lich King",
+            ["EXPANSION3"] = "Cataclysm",
+            ["GAMEMODE0"] = "Conquest of Azeroth",
+            ["GAMEMODE1"] = "Classic",
+            ["GAMEMODE2"] = "Hardcore",
+        };
         data.Root["client"] = new JsonObject
         {
             ["locale"] = "enUS",
@@ -84,6 +94,13 @@ public static class MockGenerators
                 ["build"] = 12340,
                 ["types"] = 0,
                 ["category"] = i < 3 ? 1 : 2,
+                ["expansion"] = i % 3,
+                ["gameMode"] = i % 3,
+                ["image"] = "Default",
+                ["unlocked"] = true,
+                ["page"] = Math.Min(i / 2 + 1, 3),
+                ["index"] = i % 2 + 1,
+                ["descriptionSpell"] = 0,
             });
         }
 

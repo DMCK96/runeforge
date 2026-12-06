@@ -131,6 +131,38 @@ internal sealed class WidgetMethods
         Def(t, "GetSize", (o, _) => DynValue.NewTuple(
             Number(o.Width > 0 ? o.Width : Rect(o)?.Width ?? 0), Number(o.Height > 0 ? o.Height : Rect(o)?.Height ?? 0)));
         Def(t, "SetShown", (o, a) => { SetShown(o, a.Bool(0)); return DynValue.Nil; });
+        Def(t, "HookEvent", (o, a) => { o.HookedEvents.Add(a.Str(0) ?? string.Empty); return DynValue.Nil; });
+        Def(t, "UnhookEvent", (o, a) => { o.HookedEvents.Remove(a.Str(0) ?? string.Empty); return DynValue.Nil; });
+        Def(t, "ClearAndSetPoint", (o, a) =>
+        {
+            o.Points.Clear();
+            o.SetAllPoints = false;
+            return SetPoint(o, a);
+        });
+        Def(t, "GetEffectiveScale", (o, _) =>
+        {
+            var scale = 1.0;
+            for (var at = o; at is not null; at = at.Parent)
+                scale *= at.Scale;
+            return Number(scale);
+        });
+        Def(t, "IsObjectType", (o, a) => Bool(string.Equals(o.TypeName, a.Str(0), StringComparison.OrdinalIgnoreCase)
+            || (a.Str(0) == "Frame" && !o.IsRegion) || (a.Str(0) == "Region")));
+        Stub(t, "SetIgnoreParentAlpha", "SetIgnoreParentScale", "SetClipsChildren", "SetFlattensRenderLayers",
+            "SetPropagateKeyboardInput", "SetMouseClickEnabled", "SetMouseMotionEnabled", "SetResizeBounds", "SetSnapToPixelGrid",
+            "SetTexelSnappingBias", "SetRotation", "SetMask", "SetMaxLines", "SetCanFocus", "SetIgnoreParentLayout");
+        if (kind is SimKind.Button or SimKind.CheckButton)
+        {
+            foreach (var state in new[] { "Normal", "Pushed", "Highlight", "Disabled" })
+            {
+                var captured = state;
+                Def(t, $"Set{captured}Atlas", (o, a) => { SetAtlas(StateTexture(o, captured), a.Str(0), a.Value(1)); return DynValue.Nil; });
+            }
+
+            Def(t, "SetEnabled", (o, a) => { o.Enabled = a.Bool(0); return DynValue.Nil; });
+            Stub(t, "SetCheckedAtlas", "SetDisabledCheckedAtlas", "SetCheckedTexture", "SetDisabledCheckedTexture");
+        }
+
         if (kind == SimKind.Texture)
         {
             Def(t, "SetAtlas", (o, a) => { SetAtlas(o, a.Str(0), a.Value(1)); return DynValue.Nil; });
@@ -222,13 +254,22 @@ internal sealed class WidgetMethods
             return DynValue.Nil;
         });
         Def(t, "RegisterEvent", (o, a) => { o.Events.Add(a.Str(0) ?? string.Empty); return DynValue.Nil; });
+        Def(t, "RegisterAllEvents", (o, _) => { o.AllEvents = true; return DynValue.Nil; });
+        Def(t, "UnregisterAllEvents", (o, _) => { o.AllEvents = false; o.Events.Clear(); return DynValue.Nil; });
         Def(t, "UnregisterEvent", (o, a) => { o.Events.Remove(a.Str(0) ?? string.Empty); return DynValue.Nil; });
-        Def(t, "UnregisterAllEvents", (o, _) => { o.Events.Clear(); return DynValue.Nil; });
         Def(t, "IsEventRegistered", (o, a) => Bool(o.Events.Contains(a.Str(0) ?? string.Empty)));
         Stub(t, "SetMovable", "SetResizable", "SetClampedToScreen", "SetToplevel", "EnableKeyboard", "SetBackdrop",
             "SetBackdropColor", "SetBackdropBorderColor", "SetHitRectInsets", "Raise", "Lower", "RegisterForDrag",
             "StartMoving", "StopMovingOrSizing", "SetUserPlaced", "SetMinResize", "SetMaxResize", "SetClampRectInsets",
-            "SetDepth", "SetFrameStrata_", "EnableMouseWheel", "SetDontSavePosition", "SetAttribute");
+            "SetDepth", "SetFrameStrata_", "EnableMouseWheel", "SetDontSavePosition");
+        Def(t, "SetAttribute", (o, a) =>
+        {
+            var name = a.Str(0) ?? string.Empty;
+            o.Attributes[name] = a.Value(1);
+            _world.CallScript(o, "OnAttributeChanged", Text(name), a.Value(1));
+            return DynValue.Nil;
+        });
+        Def(t, "GetAttribute", (o, a) => o.Attributes.TryGetValue(a.Str(0) ?? string.Empty, out var v) ? v : DynValue.Nil);
 
         switch (kind)
         {
@@ -251,13 +292,15 @@ internal sealed class WidgetMethods
 
     private void AddButton(Table t, SimKind kind)
     {
-        Def(t, "SetText", (o, a) => { o.Text = a.Str(0); _world.Touch(); return DynValue.Nil; });
+        Def(t, "SetText", (o, a) => { o.Text = a.Str(0); if (o.ButtonFontString is { } label) label.Text = o.Text; _world.Touch(); return DynValue.Nil; });
         Def(t, "GetText", (o, _) => Text(o.Text));
         Def(t, "Enable", (o, _) => { o.Enabled = true; return DynValue.Nil; });
         Def(t, "Disable", (o, _) => { o.Enabled = false; return DynValue.Nil; });
         Def(t, "IsEnabled", (o, _) => Bool(o.Enabled));
         Def(t, "Click", (o, _) => { _world.CallScript(o, "OnClick", Text("LeftButton"), Bool(false)); return DynValue.Nil; });
-        foreach (var state in new[] { "Normal", "Pushed", "Highlight", "Disabled" })
+        foreach (var state in kind == SimKind.CheckButton
+                     ? new[] { "Normal", "Pushed", "Highlight", "Disabled", "Checked", "DisabledChecked" }
+                     : new[] { "Normal", "Pushed", "Highlight", "Disabled" })
         {
             var captured = state;
             Def(t, $"Set{captured}Texture", (o, a) =>
@@ -272,7 +315,7 @@ internal sealed class WidgetMethods
 
         Stub(t, "RegisterForClicks", "SetNormalFontObject", "SetHighlightFontObject", "SetDisabledFontObject",
             "SetPushedTextOffset", "LockHighlight", "UnlockHighlight", "SetTextColor");
-        Def(t, "GetFontString", (o, _) => DynValue.Nil);
+        Def(t, "GetFontString", (o, _) => o.ButtonFontString is { } label ? DynValue.NewTable(label.Table) : DynValue.Nil);
         if (kind == SimKind.CheckButton)
         {
             Def(t, "SetChecked", (o, a) => { o.Value = a.Bool(0) ? 1 : 0; return DynValue.Nil; });
@@ -323,7 +366,10 @@ internal sealed class WidgetMethods
         Def(t, "SetVerticalScroll", (o, a) => { o.Value = a.Num(0); return DynValue.Nil; });
         Def(t, "GetVerticalScroll", (o, _) => Number(o.Value));
         Def(t, "GetVerticalScrollRange", (_, _) => Number(0));
-        Stub(t, "SetHorizontalScroll", "UpdateScrollChildRect");
+        Def(t, "SetHorizontalScroll", (o, a) => { o.HorizontalScroll = a.Num(0); return DynValue.Nil; });
+        Def(t, "GetHorizontalScroll", (o, _) => Number(o.HorizontalScroll));
+        Def(t, "GetHorizontalScrollRange", (_, _) => Number(0));
+        Stub(t, "UpdateScrollChildRect");
     }
 
     private void AddTexture(Table t)
@@ -343,7 +389,7 @@ internal sealed class WidgetMethods
             _world.Touch();
             return DynValue.Nil;
         });
-        Def(t, "GetTexture", (o, _) => Text(o.Texture));
+        Def(t, "GetTexture", (o, _) => o.Texture is { } file && (_world.TextureExists?.Invoke(file) ?? true) ? Text(file) : DynValue.Nil);
         Def(t, "SetTexCoord", (o, a) =>
         {
             o.TexCoords = a.Count >= 8

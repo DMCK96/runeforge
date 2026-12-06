@@ -127,9 +127,21 @@ public sealed class SimObject
 
     public string? BarTexture { get; internal set; }
 
+    public Dictionary<string, DynValue> Attributes { get; } = new(StringComparer.Ordinal);
+
     public Dictionary<string, DynValue> Scripts { get; } = new(StringComparer.Ordinal);
 
     public Dictionary<string, List<DynValue>> Hooks { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Events registered with Ascension's <c>HookEvent</c>: each is delivered by calling the method of the same name.</summary>
+    public bool AllEvents { get; set; }
+
+    public double HorizontalScroll { get; set; }
+
+    /// <summary>The <c>ButtonText</c> region of a button: the label the client draws, which <c>SetText</c> keeps in step.</summary>
+    public SimObject? ButtonFontString { get; internal set; }
+
+    public HashSet<string> HookedEvents { get; } = new(StringComparer.Ordinal);
 
     public HashSet<string> Events { get; } = new(StringComparer.Ordinal);
 
