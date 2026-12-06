@@ -2,7 +2,8 @@
 #Requires -Version 5.1
 param(
     [string]$Version,
-    [switch]$Installer
+    [switch]$Installer,
+    [switch]$Force
 )
 $ErrorActionPreference = 'Stop'
 
@@ -165,6 +166,9 @@ if ($Version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+([.+-][A-Za-z0-9.-]+)?$') {
 }
 $PackageDir = Join-Path $Dist "Runeforge-$Version-$Rid"
 $Archive = Join-Path $Dist "Runeforge-$Version-$Rid.zip"
+if ((Test-Path -LiteralPath $Archive) -and -not $Force) {
+    throw "$Archive already exists. A released version must not be rebuilt with different content: bump <Version> in Directory.Build.props, or pass -Force to overwrite on purpose."
+}
 
 Write-Host "Publishing Runeforge $Version for $Rid..."
 if (Test-Path -LiteralPath $PackageDir) { Remove-Item -LiteralPath $PackageDir -Recurse -Force }
