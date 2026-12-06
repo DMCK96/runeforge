@@ -260,6 +260,10 @@ public static class ProjectCodec
                     writer.WriteString("sourceName", sourceName);
                 if (frame.Anonymous)
                     writer.WriteBoolean("anonymous", true);
+                if (frame.Virtual)
+                    writer.WriteBoolean("virtual", true);
+                if (frame.FromTemplate)
+                    writer.WriteBoolean("fromTemplate", true);
                 if (frame.Inherits is { Length: > 0 } inherits)
                     writer.WriteString("inherits", inherits);
                 if (frame.Hook is { Length: > 0 } hook)
@@ -665,6 +669,8 @@ public static class ProjectCodec
             ExtraAnchors = ReadExtraAnchors(element, path, errors),
             SourceName = ReadOptionalString(element, "sourceName"),
             Anonymous = anonymous,
+            Virtual = element.TryGetProperty("virtual", out var virtualElement) && virtualElement.ValueKind == JsonValueKind.True,
+            FromTemplate = element.TryGetProperty("fromTemplate", out var templateElement) && templateElement.ValueKind == JsonValueKind.True,
             Inherits = ReadOptionalString(element, "inherits"),
             Placeholder = placeholder,
             Hook = ReadOptionalString(element, "hook"),

@@ -266,4 +266,30 @@ public class SerializationTests
         Assert.Equal(before.Rects, after.Rects);
         Assert.Equal(before.PaintOrder, after.PaintOrder);
     }
+
+    [Fact]
+    public void VirtualAndTemplateFlagsRoundTripAndAreOmittedWhenFalse()
+    {
+        var project = new Project
+        {
+            Name = "t",
+            Frames =
+            [
+                new FrameDef { Name = "RowTemplate", Virtual = true },
+                new FrameDef { Name = "RowTemplate.Icon", Parent = "RowTemplate", ParentKey = "Icon", Kind = FrameKind.TEXTURE },
+                new FrameDef { Name = "Row1", Inherits = "RowTemplate" },
+                new FrameDef { Name = "Row1.Icon", Parent = "Row1", ParentKey = "Icon", Kind = FrameKind.TEXTURE, FromTemplate = true },
+            ],
+        };
+
+        var text = ProjectCodec.Serialize(project);
+        var parsed = ProjectCodec.Parse(text);
+
+        Assert.True(parsed.Project!.Find("RowTemplate")!.Virtual);
+        Assert.True(parsed.Project.Find("Row1.Icon")!.FromTemplate);
+        Assert.False(parsed.Project.Find("Row1")!.Virtual);
+        Assert.Equal(project, parsed.Project);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(text, "\"virtual\""));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(text, "\"fromTemplate\""));
+    }
 }

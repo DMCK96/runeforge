@@ -240,6 +240,30 @@ public static class LayoutResolver
         return new AnchorOutcome(FrameRect.FromSize(left, top, width, height), notes0);
     }
 
+    /// <summary>The project without template definitions: a virtual frame and everything under it is never drawn.</summary>
+    private static Project WithoutTemplates(Project project)
+    {
+        if (!project.Frames.Any(f => f.Virtual))
+            return project;
+
+        var parents = project.Frames.GroupBy(f => f.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Parent, StringComparer.Ordinal);
+        var virtualRoots = project.Frames.Where(f => f.Virtual).Select(f => f.Name).ToHashSet(StringComparer.Ordinal);
+
+        bool UnderTemplate(FrameDef frame)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            for (string? at = frame.Name; at is not null && seen.Add(at); at = parents.GetValueOrDefault(at))
+            {
+                if (virtualRoots.Contains(at))
+                    return true;
+            }
+
+            return false;
+        }
+
+        return project with { Frames = [.. project.Frames.Where(f => !UnderTemplate(f))] };
+    }
+
     private static bool IsRegion(FrameDef frame) => frame.Kind is FrameKind.TEXTURE or FrameKind.FONTSTRING;
 
     private static int LayerRank(string? layer) => layer?.ToUpperInvariant() switch
@@ -268,6 +292,7 @@ public static class LayoutResolver
     /// </summary>
     public static IReadOnlyList<string> ComputePaintOrder(Project project)
     {
+        project = WithoutTemplates(project);
         var depth = FrameHierarchy.Depths(project);
         var byName = project.Frames.GroupBy(f => f.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 
@@ -307,6 +332,7 @@ public static class LayoutResolver
     public static LayoutResult Resolve(Project project)
     {
         ArgumentNullException.ThrowIfNull(project);
+        project = WithoutTemplates(project);
 
         var screen = ScreenRect(project.Screen);
         var byName = new Dictionary<string, FrameDef>(StringComparer.Ordinal);

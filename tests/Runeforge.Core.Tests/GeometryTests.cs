@@ -411,4 +411,19 @@ public class GeometryTests
 
         Assert.Equal(["Tab", "Back", "Checked", "Label", "Glow", "Child"], LayoutResolver.ComputePaintOrder(project));
     }
+
+    [Fact]
+    public void VirtualFramesAreNotLaidOutOrPainted()
+    {
+        var project = ProjectFactory.Create("templates", [
+            new FrameDef { Name = "RowTemplate", Virtual = true, Width = 200, Height = 30 },
+            new FrameDef { Name = "RowTemplate.Icon", Parent = "RowTemplate", ParentKey = "Icon", Kind = FrameKind.TEXTURE, Width = 24, Height = 24 },
+            new FrameDef { Name = "Window", Width = 400, Height = 300 },
+        ]);
+
+        var layout = LayoutResolver.Resolve(project);
+
+        Assert.Equal(["Window"], LayoutResolver.ComputePaintOrder(project));
+        Assert.Equal(["Window"], layout.Rects.Keys);
+    }
 }

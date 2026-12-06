@@ -133,6 +133,18 @@ public sealed record FrameDef
 
     public bool Anonymous { get; init; }
 
+    /// <summary>
+    /// A template definition (<c>virtual="true"</c>): other frames inherit it by name. It and its children are not part of
+    /// the drawn window and are not laid out.
+    /// </summary>
+    public bool Virtual { get; init; }
+
+    /// <summary>
+    /// Created by a template this frame's owner inherits. The client recreates it from the template, so exporters do not
+    /// write it.
+    /// </summary>
+    public bool FromTemplate { get; init; }
+
     public string? Inherits { get; init; }
 
     public bool Placeholder { get; init; }
