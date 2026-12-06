@@ -20,7 +20,24 @@ public sealed class DictionaryFileSource : IFileSource
 
     public string? ReadText(string path) => _files.GetValueOrDefault(Normalize(path));
 
-    internal static string Normalize(string path) => path.Replace('/', '\\').TrimStart('\\');
+    public static string Normalize(string path)
+    {
+        var parts = new List<string>();
+        foreach (var part in path.Replace('/', '\\').Split('\\', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (part == "..")
+{
+                if (parts.Count > 0)
+                    parts.RemoveAt(parts.Count - 1);
+            }
+            else if (part != ".")
+            {
+                parts.Add(part);
+            }
+        }
+
+        return string.Join('\\', parts);
+    }
 }
 
 /// <summary>A folder on disk as a file source.</summary>

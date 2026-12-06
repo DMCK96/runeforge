@@ -55,9 +55,28 @@ public sealed partial class SimWorld
             return false;
         }
 
+        if (path.EndsWith(".toc", StringComparison.OrdinalIgnoreCase))
+            return LoadToc(path);
         return path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
             ? LoadXml(text, path)
             : Run(text.TrimStart('﻿'), path);
+    }
+
+    /// <summary>Registers the <c>virtual="true"</c> templates of an XML file without instantiating anything.</summary>
+    public void RegisterTemplates(string xml)
+    {
+        try
+        {
+            var document = XDocument.Parse(xml.TrimStart('\uFEFF'));
+            foreach (var element in document.Descendants().Where(IsVirtual))
+            {
+                if ((string?)element.Attribute("name") is { Length: > 0 } name)
+                    _templates[name] = element;
+            }
+        }
+        catch (System.Xml.XmlException)
+        {
+        }
     }
 
     /// <summary>Loads FrameXML: registers its templates, runs its scripts and instantiates its frames.</summary>

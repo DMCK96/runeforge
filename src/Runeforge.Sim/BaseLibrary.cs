@@ -84,6 +84,26 @@ internal static class BaseLibrary
           return f(...)
         end
 
+        local function Absorbing(path)
+          return setmetatable({}, {
+            __index = function(_, key)
+              local full = path .. "." .. tostring(key)
+              return function() __missing(full) return nil end
+            end,
+            __call = function() __missing(path) return nil end,
+          })
+        end
+        setmetatable(_G, {
+          __index = function(globals, key)
+            if type(key) == "string" and string.sub(key, 1, 2) == "C_" then
+              local absorbed = Absorbing(key)
+              rawset(globals, key, absorbed)
+              return absorbed
+            end
+            return nil
+          end,
+        })
+
         function issecurevariable() return false end
         function tContains(t, value) for _, v in ipairs(t) do if v == value then return true end end return false end
         function CopyTable(t)

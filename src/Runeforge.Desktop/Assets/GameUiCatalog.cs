@@ -42,7 +42,11 @@ public static class GameUiCatalog
     private const string ListFile = "(listfile)";
 
     /// <summary>Scans a client. An archive whose listfile cannot be read is skipped.</summary>
-    public static IReadOnlyList<GameUiEntry> Scan(string clientRoot, IWoWArchiveReader? archives = null)
+    public static IReadOnlyList<GameUiEntry> Scan(string clientRoot, IWoWArchiveReader? archives = null) =>
+        Scan(clientRoot, archives, [".xml"]);
+
+    /// <summary>Scans a client for files under <c>Interface</c> with any of the given extensions (for example xml, lua, toc).</summary>
+    public static IReadOnlyList<GameUiEntry> Scan(string clientRoot, IWoWArchiveReader? archives, string[] extensions)
     {
         var reader = archives ?? new ManagedMpqArchiveReader();
         var winners = new Dictionary<string, GameUiEntry>(StringComparer.OrdinalIgnoreCase);
@@ -55,7 +59,7 @@ public static class GameUiCatalog
             foreach (var name in names)
             {
                 var normalized = name.Replace('/', '\\').Trim();
-                if (IsUiXml(normalized))
+                if (IsWanted(normalized, extensions))
                     winners[normalized] = new GameUiEntry(normalized, GameFileSource.Archive, archivePaths[priority], priority);
             }
         }
@@ -65,7 +69,7 @@ public static class GameUiCatalog
         {
             var loosePriority = archivePaths.Count;
             var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MatchCasing = MatchCasing.CaseInsensitive };
-            foreach (var file in Directory.EnumerateFiles(interfaceRoot, "*.xml", options))
+            foreach (var file in Directory.EnumerateFiles(interfaceRoot, "*", options).Where(f => HasExtension(f, extensions)))
             {
                 var relative = System.IO.Path.GetRelativePath(clientRoot, file).Replace('/', '\\');
                 winners[relative] = new GameUiEntry(relative, GameFileSource.Loose, file, loosePriority);
@@ -179,6 +183,12 @@ public static class GameUiCatalog
             return left.Length.CompareTo(right.Length);
         }
     }
+
+    private static bool HasExtension(string path, string[] extensions) =>
+        extensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
+
+    private static bool IsWanted(string path, string[] extensions) =>
+        path.StartsWith("Interface\\", StringComparison.OrdinalIgnoreCase) && HasExtension(path, extensions);
 
     private static bool IsUiXml(string path) =>
         path.StartsWith("Interface\\", StringComparison.OrdinalIgnoreCase)

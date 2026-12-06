@@ -133,6 +133,36 @@ internal static class Program
             return 0;
         }
 
+        var runIndex = Array.IndexOf(args, "--run-game-ui");
+        if (runIndex >= 0 && runIndex + 2 < args.Length)
+        {
+            var client = Path.GetFullPath(args[runIndex + 1]);
+            var entries = GameUiCatalog.Scan(client, null, [".xml", ".lua", ".toc"]);
+            var files = new ClientFileSource(entries);
+            var world = new Runeforge.Sim.SimWorld { Files = files };
+            var target = args[runIndex + 2].Replace('/', '\\');
+            var addon = entries.FirstOrDefault(e => e.Path.Equals(target, StringComparison.OrdinalIgnoreCase))?.Addon;
+            foreach (var entry in entries.Where(e => e.Path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
+                         && (e.Path.Contains("\\FrameXML\\", StringComparison.OrdinalIgnoreCase)
+                             || e.Path.Contains("\\GlueXML\\", StringComparison.OrdinalIgnoreCase)
+                             || e.Path.Contains("\\SharedXML\\", StringComparison.OrdinalIgnoreCase)
+                             || e.Addon.Equals(addon, StringComparison.OrdinalIgnoreCase))))
+            {
+                if (files.ReadText(entry.Path) is { } text)
+                    world.RegisterTemplates(text);
+            }
+
+            var loaded = world.LoadFile(target);
+            Console.WriteLine($"loaded={loaded} objects={world.Objects.Count} errors={world.Errors.Count} missingTemplates={world.MissingTemplates.Count} missingApis={world.Missing.Count}");
+            foreach (var error in world.Errors.Take(40))
+                Console.WriteLine("ERROR " + error);
+            foreach (var template in world.MissingTemplates.Take(20))
+                Console.WriteLine("TEMPLATE " + template);
+            foreach (var (api, count) in world.Missing.OrderByDescending(p => p.Value).Take(30))
+                Console.WriteLine($"API {api} x{count}");
+            return 0;
+        }
+
         var readGameIndex = Array.IndexOf(args, "--read-game-ui");
         if (readGameIndex >= 0)
         {
