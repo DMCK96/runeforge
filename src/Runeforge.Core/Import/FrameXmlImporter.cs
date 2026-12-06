@@ -1073,7 +1073,7 @@ public static class FrameXmlImporter
                 var match = _frames.FirstOrDefault(f => f.Parent == parent && f.ParentKey == key);
                 if (match is null)
                 {
-                    Report(FrameXmlSeverity.Warning, FrameXmlDiagnosticCodes.MultipleAnchors,
+                    Report(FrameXmlSeverity.Warning, FrameXmlDiagnosticCodes.UnresolvedReference,
                         $"\"{frame}\" anchors to relativeKey \"{path}\", which no sibling carries; it was anchored to its parent.", frame, "Anchor");
                 }
 
