@@ -84,8 +84,8 @@ internal sealed class WidgetMethods
         Def(t, "GetParent", (o, _) => o.Parent is null ? DynValue.Nil : DynValue.NewTable(o.Parent.Table));
         Def(t, "SetWidth", (o, a) => { o.Width = a.Num(0); _world.Touch(); return DynValue.Nil; });
         Def(t, "SetHeight", (o, a) => { o.Height = a.Num(0); _world.Touch(); return DynValue.Nil; });
-        Def(t, "GetWidth", (o, _) => Number(o.Width > 0 ? o.Width : o.Kind == SimKind.FontString && o.Points.Count == 0 ? _world.TextSize(o).Width : Rect(o)?.Width ?? 0));
-        Def(t, "GetHeight", (o, _) => Number(o.Height > 0 ? o.Height : o.Kind == SimKind.FontString && o.Points.Count == 0 ? _world.TextSize(o).Height : Rect(o)?.Height ?? 0));
+        Def(t, "GetWidth", (o, _) => Number(o.Width > 0 ? o.Width : UsesTextSize(o) ? _world.TextSize(o).Width : Rect(o)?.Width ?? 0));
+        Def(t, "GetHeight", (o, _) => Number(o.Height > 0 ? o.Height : UsesTextSize(o) ? _world.TextSize(o).Height : Rect(o)?.Height ?? 0));
         Def(t, "SetAlpha", (o, a) => { o.Alpha = a.Num(0, 1); _world.Touch(); return DynValue.Nil; });
         Def(t, "GetAlpha", (o, _) => Number(o.Alpha));
         Def(t, "SetPoint", (o, a) => SetPoint(o, a));
@@ -334,6 +334,9 @@ internal sealed class WidgetMethods
             Def(t, "GetChecked", (o, _) => Flag(o.Value > 0));
         }
     }
+
+    /// <summary>A font string with no size of its own is as large as its text, unless two anchors stretch it.</summary>
+    private static bool UsesTextSize(SimObject item) => item.Kind == SimKind.FontString && item.Points.Count < 2 && !item.SetAllPoints;
 
     private SimObject StateTexture(SimObject button, string state)
     {

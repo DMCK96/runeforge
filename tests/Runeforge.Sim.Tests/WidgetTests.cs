@@ -466,4 +466,27 @@ public class WidgetTests
         Assert.Equal("200", world.GlobalString("EXPLICIT"));
         Assert.Equal(world.GlobalString("PW"), world.GlobalString("CW"));
     }
+
+    [Fact]
+    public void ASinglyAnchoredFontStringIsAsWideAsItsTextButAStretchedOneFollowsItsAnchors()
+    {
+        var world = Run("""
+            local f = CreateFrame("Frame")
+            f:SetWidth(300)
+            f:SetHeight(40)
+            f:SetPoint("CENTER")
+            local one = f:CreateFontString()
+            one:SetPoint("CENTER")
+            one:SetText("Workbench")
+            ONE = one:GetWidth()
+            local stretched = f:CreateFontString()
+            stretched:SetPoint("LEFT")
+            stretched:SetPoint("RIGHT")
+            stretched:SetText("Workbench")
+            STRETCHED = stretched:GetWidth()
+            """);
+
+        Assert.True(double.Parse(world.GlobalString("ONE")!, System.Globalization.CultureInfo.InvariantCulture) > 20);
+        Assert.Equal("300", world.GlobalString("STRETCHED"));
+    }
 }
