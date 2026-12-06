@@ -231,6 +231,13 @@ public sealed class Document
             && _undo.Count > 0 && ReferenceEquals(_undo[^1], top))
         {
             var merged = top with { After = after };
+            if (merged.After.Equals(merged.Before))
+            {
+                _undo.RemoveAt(_undo.Count - 1);
+                _coalescible = null;
+                return;
+            }
+
             _undo[^1] = merged;
             _coalescible = merged;
             return;

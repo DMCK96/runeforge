@@ -27,6 +27,7 @@ public sealed record RenameFrame(string Name, string NewName) : ProjectCommand
             {
                 Name = MapRequired(f.Name),
                 Parent = Map(f.Parent),
+                Hook = f.Name == Name ? Map(f.Hook) : f.Hook,
                 RelativeTo = Map(f.RelativeTo),
                 ExtraAnchors = f.ExtraAnchors.Count == 0
                     ? f.ExtraAnchors

@@ -314,4 +314,15 @@ public class CreateDeleteRenameTests
 
         Assert.Equal(["A", "Middle", "C"], Fx.Names(doc.Project));
     }
+
+    [Fact]
+    public void RenameFollowsAHookThatWasNamedAfterTheFrame()
+    {
+        var doc = Doc(Fx.Proj(Fx.Frame("A") with { Hook = "A" }, Fx.Frame("B") with { Hook = "Other" }));
+
+        Assert.True(doc.Execute(new RenameFrame("A", "Panel")).Ok);
+
+        Assert.Equal("Panel", doc.Project.Find("Panel")!.Hook);
+        Assert.Equal("Other", doc.Project.Find("B")!.Hook);
+    }
 }

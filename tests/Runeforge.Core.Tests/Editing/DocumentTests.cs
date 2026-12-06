@@ -420,4 +420,15 @@ public class DocumentTests
 
         Assert.Equal(0, doc.Version);
     }
+
+    [Fact]
+    public void ACoalescedRunThatEndsWhereItStartedLeavesNoUndoStep()
+    {
+        var doc = Doc();
+
+        doc.Execute("Move A", p => Fx.Offset(p, "A", 5), "move:A");
+        doc.Execute("Move A", p => Fx.Offset(p, "A", -5), "move:A");
+
+        Assert.False(doc.CanUndo);
+    }
 }

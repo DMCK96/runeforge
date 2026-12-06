@@ -31,6 +31,8 @@ public partial class App : Application
             // and render passes before it inspects anything.
             if (SmokeTest.IsRequested)
                 Dispatcher.UIThread.Post(() => SmokeTest.Run(desktop), DispatcherPriority.Background);
+            else if (ScreenshotMode.OutputDirectory is not null)
+                Dispatcher.UIThread.Post(() => ScreenshotMode.Run(desktop), DispatcherPriority.Background);
         }
 
         base.OnFrameworkInitializationCompleted();
