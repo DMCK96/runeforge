@@ -18,6 +18,8 @@ public static class ScreenshotMode
 
     public static string? ClientPath { get; set; }
 
+    public static string? GameClientPath { get; set; }
+
     public static void Run(IClassicDesktopStyleApplicationLifetime desktop) => _ = RunAsync(desktop);
 
     private static async Task RunAsync(IClassicDesktopStyleApplicationLifetime desktop)
@@ -73,14 +75,26 @@ public static class ScreenshotMode
             Save(root, Path.Combine(OutputDirectory, file));
         }
 
+        if (GameClientPath is { Length: > 0 })
+        {
+            var entries = await Task.Run(() => Assets.GameUiCatalog.Scan(GameClientPath));
+            var browser = new Views.GameFilesWindow(GameClientPath, entries) { Width = 1100, Height = 520 };
+            browser.SetFilter("Appearance");
+            browser.Show();
+            await PumpAsync(8);
+            Save(browser, Path.Combine(OutputDirectory, "game-files.png"));
+            browser.Close();
+        }
+
         Console.WriteLine($"SCREENSHOT_OK {OutputDirectory} client={(vm.WoWClientPath.Length > 0 ? vm.WoWClientPath : "none")}");
         return 0;
     }
 
-    private static void Save(Control root, string path)
+    private static void Save(Control root, string path, Control? sizeFrom = null)
     {
-        var width = (int)Math.Max(1, Math.Round(root.Bounds.Width));
-        var height = (int)Math.Max(1, Math.Round(root.Bounds.Height));
+        var size = sizeFrom ?? root;
+        var width = (int)Math.Max(1, Math.Round(size.Bounds.Width));
+        var height = (int)Math.Max(1, Math.Round(size.Bounds.Height));
         var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
         bitmap.Render(root);
         bitmap.Save(path, new PngBitmapEncoderOptions());

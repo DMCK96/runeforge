@@ -9,6 +9,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
+using Runeforge.Desktop.Assets;
 using Runeforge.Core.Geometry;
 using Runeforge.Core.Export;
 using Runeforge.Core.Serialization;
@@ -634,6 +635,42 @@ public partial class MainWindow : Window
 
     private async void OnExportWow335TgaClick(object? sender, RoutedEventArgs e) =>
         await ExportWow335Async(Wow335ExportOptions.LegacyTga);
+
+    private string? _gameClientRoot;
+
+    private async void OnGameFilesClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } vm)
+            return;
+
+        var root = _gameClientRoot ?? (vm.WoWClientPath.Length > 0 ? vm.WoWClientPath : null);
+        if (root is null || !Directory.Exists(Path.Combine(root, "Data")))
+        {
+            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = "Choose the game client folder (the one that contains Data)",
+                AllowMultiple = false,
+            });
+            if (folders.Count == 0 || folders[0].Path.LocalPath is not { Length: > 0 } picked)
+                return;
+            root = picked;
+        }
+
+        vm.Status = $"Scanning the UI files in {root} ...";
+        var entries = await Task.Run(() => GameUiCatalog.Scan(root));
+        if (entries.Count == 0)
+        {
+            vm.Status = $"No UI XML files were found in {root}. Pick the folder that contains Data.";
+            return;
+        }
+
+        _gameClientRoot = root;
+        var chosen = await new GameFilesWindow(root, entries).ShowDialog<GameUiEntry?>(this);
+        if (chosen is not null)
+            vm.ImportGameUi(chosen);
+        else
+            vm.Status = "Game file import cancelled.";
+    }
 
     private async void OnExportLuaClick(object? sender, RoutedEventArgs e)
     {

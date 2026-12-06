@@ -1444,6 +1444,44 @@ public sealed partial class MainWindowViewModel : ObservableObject
             : $"{result.SummaryText} {result.WarningSummary}";
     }
 
+    /// <summary>
+    /// Imports a UI XML file out of a game client's files. Like <see cref="ImportFromFile"/> the result is an ordinary
+    /// project with no path of its own, so Save always goes through Save As.
+    /// </summary>
+    public void ImportGameUi(GameUiEntry entry)
+    {
+        var result = GameUiImporter.Import(entry);
+        if (result is null)
+        {
+            Status = $"Could not read {entry.Path} from the game files.";
+            return;
+        }
+
+        if (!result.Ok)
+        {
+            var message = string.Join(" ", result.Errors.Select(e => e.Message));
+            Source = SourceSummary.Failed(entry.FileName, entry.Path, message, result.Warnings.Count);
+            ImportDiagnostics = [.. result.Diagnostics];
+            LastImport = result;
+            RelaidOut(Project, SelectedName, $"Could not import {entry.FileName}: {message}");
+            return;
+        }
+
+        var imported = result.Project!;
+        var project = imported with
+        {
+            Name = Path.GetFileNameWithoutExtension(entry.FileName),
+            Source = imported.Source! with { ReferencePath = entry.Path },
+        };
+        Load(project, null, result.SummaryText);
+        Source = SourceSummary.Imported(entry.FileName, entry.Path, result);
+        ImportDiagnostics = [.. result.Diagnostics];
+        LastImport = result;
+        Status = result.Warnings.Count == 0
+            ? result.SummaryText
+            : $"{result.SummaryText} {result.WarningSummary}";
+    }
+
     /// <summary>Writes the project to disk. Returns false when the write was refused or failed.</summary>
     public bool SaveToFile(string path)
     {

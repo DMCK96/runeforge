@@ -201,6 +201,9 @@ internal static class Program
             var clientIndex = Array.IndexOf(args, "--client");
             if (clientIndex >= 0 && clientIndex + 1 < args.Length)
                 ScreenshotMode.ClientPath = Path.GetFullPath(args[clientIndex + 1]);
+            var gameIndex = Array.IndexOf(args, "--game-client");
+            if (gameIndex >= 0 && gameIndex + 1 < args.Length)
+                ScreenshotMode.GameClientPath = Path.GetFullPath(args[gameIndex + 1]);
         }
 
         var smoke = args.Contains("--smoke", StringComparer.Ordinal) ||
