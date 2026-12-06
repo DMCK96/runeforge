@@ -99,6 +99,15 @@ internal static class Program
             }
         }
 
+        var screenshotIndex = Array.IndexOf(args, "--screenshot");
+        if (screenshotIndex >= 0 && screenshotIndex + 1 < args.Length)
+        {
+            ScreenshotMode.OutputDirectory = Path.GetFullPath(args[screenshotIndex + 1]);
+            var clientIndex = Array.IndexOf(args, "--client");
+            if (clientIndex >= 0 && clientIndex + 1 < args.Length)
+                ScreenshotMode.ClientPath = Path.GetFullPath(args[clientIndex + 1]);
+        }
+
         var smoke = args.Contains("--smoke", StringComparer.Ordinal) ||
                     Environment.GetEnvironmentVariable("RUNEFORGE_SMOKE") is "1";
 

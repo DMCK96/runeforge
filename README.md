@@ -4,6 +4,16 @@ Runeforge is a desktop editor for designing World of Warcraft 3.3.5a interface p
 
 Runeforge is a WoW UI frame layout editor. This repository contains a clean .NET 10 / Avalonia 12 desktop application that replaces the original Electron implementation.
 
+## Screenshots
+
+The editor with the client-resolved Blizzard Dungeon Finder framework open, rendered from a local WoW 3.3.5a client. Preview draws only the visual content; Debug adds bounds, names and anchors over the same art.
+
+![Runeforge in Preview mode](docs/images/editor-preview.png)
+
+![Runeforge in Debug mode](docs/images/editor-debug.png)
+
+Regenerate them with `dotnet run --project src/Runeforge.Desktop -c Release -- --screenshot docs/images --client "<path to a 3.3.5a client>"`. The window renders headlessly; no client means no stock art, so the client path is required.
+
 ## Roadmap
 
 1. **Foundation** (done): the fork, the rename, a verified baseline, a document and command layer with undo and redo (`docs/EDITING.md`), and the project-format additions later work needs.
