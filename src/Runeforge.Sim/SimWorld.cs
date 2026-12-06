@@ -47,6 +47,7 @@ public sealed partial class SimWorld
         });
         _lua.DoString(BaseLibrary.Source, null, "base-library");
         ApiLibrary.Install(this);
+        ItemApi.Install(this);
 
         _methods = new WidgetMethods(this);
         _lua.Globals["CreateFrame"] = DynValue.NewCallback((_, args) => CreateFrameFromLua(args), "CreateFrame");
