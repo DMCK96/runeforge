@@ -60,7 +60,7 @@ internal static class Program
         {
             if (exportIndex + 2 >= args.Length)
             {
-                Console.Error.WriteLine("Usage: Runeforge --export-wow335 <project.fforge.json> <destination-directory> [--texture-format blp2|tga] [--preserve-source-resolution]");
+                Console.Error.WriteLine("Usage: Runeforge --export-wow335 <project.runeforge.json> <destination-directory> [--texture-format blp2|tga] [--preserve-source-resolution]");
                 return 2;
             }
             try

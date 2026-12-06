@@ -65,7 +65,7 @@
                     </Button.Flyout>
                 </Button>
                 <Button Content="Open" Click="OnOpenClick"
-                        ToolTip.Tip="Open a .fforge.json project or a WoW FrameXML file" />
+                        ToolTip.Tip="Open a .runeforge.json project or a WoW FrameXML file" />
                 <Button Content="Save" Click="OnSaveClick" ToolTip.Tip="Save to the current file" />
                 <Button Content="Save As" Click="OnSaveAsClick" ToolTip.Tip="Save to a new file" />
 

@@ -16,7 +16,7 @@ namespace Runeforge.Core.Models;
 public sealed record Project
 {
     /// <summary>Discriminator written to every project file.</summary>
-    public const string FormatId = "frameforge-project";
+    public const string FormatId = "runeforge-project";
 
     /// <summary>Current on-disk schema version.</summary>
     public const int FormatVersion = 1;
@@ -31,6 +31,9 @@ public sealed record Project
 
     /// <summary>Runeforge-only groups and locks; never projected into FrameXML semantics.</summary>
     public EditorMetadata Editor { get; init; } = new();
+
+    /// <summary>Addon identity used by the exporters for the .toc and the Lua namespace, or null when unset.</summary>
+    public AddonMetadata? Addon { get; init; }
 
     /// <summary>Finds a frame by name, or null.</summary>
     public FrameDef? Find(string? name) =>
@@ -75,6 +78,7 @@ public sealed record Project
         return Name == other.Name
                && Screen == other.Screen
                && Equals(Source, other.Source)
+               && Equals(Addon, other.Addon)
                && Editor.LockedElements.SequenceEqual(other.Editor.LockedElements)
                && Editor.Workspace == other.Editor.Workspace
                && Editor.ActiveDesignStateId == other.Editor.ActiveDesignStateId
@@ -109,6 +113,7 @@ public sealed record Project
         hash.Add(Name);
         hash.Add(Screen);
         hash.Add(Source);
+        hash.Add(Addon);
         hash.Add(Editor.Workspace);
         hash.Add(Editor.ActiveDesignStateId);
         foreach (var locked in Editor.LockedElements)

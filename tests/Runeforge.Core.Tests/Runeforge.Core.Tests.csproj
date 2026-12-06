@@ -25,11 +25,15 @@
 <ItemGroup>
     <!-- The shipped example project is embedded so the test compares the built-in
     Runeforge.Core example against the checked-in file. Editing
-    examples/native-hunts.fforge.json by hand will fail the test suite in CI rather than
+    examples/native-hunts.runeforge.json by hand will fail the test suite in CI rather than
     silently drifting.
     -->
-    <EmbeddedResource Include="..\..\examples\native-hunts.fforge.json"
-                      LogicalName="Runeforge.Core.Tests.examples.native-hunts.fforge.json" />
+    <EmbeddedResource Include="..\..\examples\native-hunts.runeforge.json"
+                      LogicalName="Runeforge.Core.Tests.examples.native-hunts.runeforge.json" />
+
+    <!-- The same project as the upstream editor wrote it, with the legacy format id, to prove old files still open. -->
+    <EmbeddedResource Include="Fixtures\native-hunts.fforge.json"
+                      LogicalName="Runeforge.Core.Tests.fixtures.native-hunts.fforge.json" />
 
     <!--
       A byte-for-byte copy of the real mod-native-hunts NativeHuntsFrame.xml. It is committed

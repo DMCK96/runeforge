@@ -11,7 +11,7 @@ Groups and locks have no WoW runtime meaning and never alter the imported hierar
 New keys are **additive and optional**. A reader that does not know a key ignores it, and a writer
 omits every key that holds its default. Two consequences are enforced by tests:
 
-- `examples/native-hunts.fforge.json` stays byte-identical across releases that add keys.
+- `examples/native-hunts.runeforge.json` stays byte-identical across releases that add keys.
 - A file written by an older Runeforge still loads, and re-saving it does not invent keys.
 
 ## Top level

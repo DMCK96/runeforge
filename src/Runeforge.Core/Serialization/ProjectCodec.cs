@@ -60,7 +60,13 @@ public static class ProjectCodec
     public readonly record struct OpenFilter(string Label, string[] Patterns);
 
     /// <summary>The file extension used by Runeforge projects.</summary>
-    public const string FileExtension = ".fforge.json";
+    public const string FileExtension = ".runeforge.json";
+
+    /// <summary>The extension the upstream editor used; such files still open.</summary>
+    public const string LegacyFileExtension = ".fforge.json";
+
+    /// <summary>The format id the upstream editor wrote; such files still open and are saved with <see cref="Project.FormatId"/>.</summary>
+    public const string LegacyFormatId = "frameforge-project";
 
     /// <summary>Parses a project document.</summary>
     public static ParseResult Parse(string text)
@@ -89,7 +95,7 @@ public static class ProjectCodec
 
         if (!root.TryGetProperty("format", out var format) ||
             format.ValueKind != JsonValueKind.String ||
-            format.GetString() != Project.FormatId)
+            (format.GetString() != Project.FormatId && format.GetString() != LegacyFormatId))
         {
             var found = format.ValueKind == JsonValueKind.Undefined ? "nothing" : $"\"{format}\"";
             return ParseResult.Failure(
@@ -116,6 +122,7 @@ public static class ProjectCodec
         var frames = ParseFrames(root, errors);
         var source = ParseSource(root);
         var editor = ParseEditor(root, frames, errors);
+        var addon = ParseAddon(root);
 
         if (errors.Count > 0)
             return ParseResult.Failure(errors);
@@ -127,6 +134,7 @@ public static class ProjectCodec
             Frames = frames,
             Source = source,
             Editor = editor,
+            Addon = addon,
         });
     }
 
@@ -156,6 +164,25 @@ public static class ProjectCodec
             ReferencePath = ReadOptionalString(source, "referencePath"),
             ReadOnly = source.TryGetProperty("readOnly", out var readOnly) &&
                        readOnly.ValueKind == JsonValueKind.True,
+        };
+    }
+
+    private static AddonMetadata? ParseAddon(JsonElement root)
+    {
+        if (!root.TryGetProperty("addon", out var addon) || addon.ValueKind != JsonValueKind.Object)
+            return null;
+
+        var defaults = new AddonMetadata();
+        return new AddonMetadata
+        {
+            Title = ReadOptionalString(addon, "title") ?? defaults.Title,
+            Version = ReadOptionalString(addon, "version") ?? defaults.Version,
+            Author = ReadOptionalString(addon, "author"),
+            Interface = addon.TryGetProperty("interface", out var iface) && iface.ValueKind == JsonValueKind.Number
+                        && iface.TryGetInt32(out var number)
+                ? number
+                : defaults.Interface,
+            Namespace = ReadOptionalString(addon, "namespace") ?? defaults.Namespace,
         };
     }
 
@@ -235,6 +262,8 @@ public static class ProjectCodec
                     writer.WriteBoolean("anonymous", true);
                 if (frame.Inherits is { Length: > 0 } inherits)
                     writer.WriteString("inherits", inherits);
+                if (frame.Hook is { Length: > 0 } hook)
+                    writer.WriteString("hook", hook);
                 if (frame.Placeholder)
                     writer.WriteBoolean("placeholder", true);
                 if (frame.SourceLocation is { } location)
@@ -262,6 +291,18 @@ public static class ProjectCodec
                     writer.WriteString("referencePath", referencePath);
                 if (source.ReadOnly)
                     writer.WriteBoolean("readOnly", true);
+                writer.WriteEndObject();
+            }
+
+            if (project.Addon is { } addon)
+            {
+                writer.WriteStartObject("addon");
+                writer.WriteString("title", addon.Title);
+                writer.WriteString("version", addon.Version);
+                if (addon.Author is { Length: > 0 } author)
+                    writer.WriteString("author", author);
+                writer.WriteNumber("interface", addon.Interface);
+                writer.WriteString("namespace", addon.Namespace);
                 writer.WriteEndObject();
             }
 
@@ -409,8 +450,8 @@ public static class ProjectCodec
     /// </remarks>
     public static readonly OpenFilter[] OpenDialogFilters =
     [
-        new("All Supported Files", [$"*{FileExtension}", $"*{XmlFileExtension}"]),
-        new($"Runeforge Projects (*{FileExtension})", [$"*{FileExtension}"]),
+        new("All Supported Files", [$"*{FileExtension}", $"*{LegacyFileExtension}", $"*{XmlFileExtension}"]),
+        new($"Runeforge Projects (*{FileExtension})", [$"*{FileExtension}", $"*{LegacyFileExtension}"]),
         new($"WoW FrameXML (*{XmlFileExtension})", [$"*{XmlFileExtension}"]),
         new("All Files (*)", ["*.*"]),
     ];
@@ -424,7 +465,8 @@ public static class ProjectCodec
 
     /// <summary>True when the path looks like a Runeforge project document.</summary>
     public static bool IsProjectPath(string path) =>
-        Path.GetExtension(path).Equals(FileExtension, StringComparison.OrdinalIgnoreCase);
+        path.EndsWith(FileExtension, StringComparison.OrdinalIgnoreCase)
+        || path.EndsWith(LegacyFileExtension, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Blocks a write that would land on the imported FrameXML source.
@@ -621,6 +663,7 @@ public static class ProjectCodec
             Anonymous = anonymous,
             Inherits = ReadOptionalString(element, "inherits"),
             Placeholder = placeholder,
+            Hook = ReadOptionalString(element, "hook"),
             SourceLocation = ReadSourceLocation(element, path, errors),
             Visual = ReadVisual(element, path, errors),
         };

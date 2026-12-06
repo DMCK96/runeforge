@@ -53,8 +53,8 @@
 
   <ItemGroup>
     <!-- The shipped example ships with the app so "Load Native Hunts Example" always works. -->
-    <AvaloniaResource Include="..\..\examples\native-hunts.fforge.json"
-                      Link="Assets/examples/native-hunts.fforge.json" />
+    <AvaloniaResource Include="..\..\examples\native-hunts.runeforge.json"
+                      Link="Assets/examples/native-hunts.runeforge.json" />
 
     <!--
       The real NativeHuntsFrame.xml is packaged so the desktop smoke test can exercise the

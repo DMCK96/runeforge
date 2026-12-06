@@ -1816,14 +1816,15 @@ public static class SmokeTest
             pickerTypes.Length > 0 && pickerTypes[0].Name == "All Supported Files",
             pickerTypes.FirstOrDefault()?.Name ?? "<none>");
         var Globs = (FilePickerFileType t) => t.Patterns?.ToArray() ?? [];
-        Check("picker default shows .fforge.json and .xml",
+        Check("picker default shows .runeforge.json, .fforge.json and .xml",
             pickerTypes.Length > 0
+            && Globs(pickerTypes[0]).Contains("*.runeforge.json")
             && Globs(pickerTypes[0]).Contains("*.fforge.json")
             && Globs(pickerTypes[0]).Contains("*.xml"),
             string.Join(",", pickerTypes.FirstOrDefault() is { } f ? Globs(f) : []));
         Check("picker still offers the narrow project filter",
             pickerTypes.Any(t => t.Name.Contains("Runeforge Projects", StringComparison.Ordinal)
-                && Globs(t).Contains("*.fforge.json")));
+                && Globs(t).Contains("*.runeforge.json")));
         Check("picker still offers the narrow FrameXML filter",
             pickerTypes.Any(t => t.Name.Contains("WoW FrameXML", StringComparison.Ordinal)
                 && Globs(t).Contains("*.xml")));

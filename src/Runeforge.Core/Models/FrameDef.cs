@@ -137,6 +137,9 @@ public sealed record FrameDef
 
     public bool Placeholder { get; init; }
 
+    /// <summary>Base name of the hook functions the exporters emit for this frame, or null when it has none.</summary>
+    public string? Hook { get; init; }
+
     /// <summary>Reliable parser location of the declaring XML element, when imported.</summary>
     public SourceLocation? SourceLocation { get; init; }
 

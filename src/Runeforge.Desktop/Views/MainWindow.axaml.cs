@@ -615,7 +615,7 @@ public partial class MainWindow : Window
             DefaultExtension = ProjectCodec.FileExtension.TrimStart('.'),
             ShowOverwritePrompt = true,
             FileTypeChoices = ProjectCodec.DialogFilters
-                .Select(name => new FilePickerFileType(name) { Patterns = ["*.fforge.json"] })
+                .Select(name => new FilePickerFileType(name) { Patterns = [$"*{ProjectCodec.FileExtension}"] })
                 .ToArray(),
         });
 

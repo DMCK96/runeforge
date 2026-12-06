@@ -263,7 +263,7 @@ All official releases are **self-contained** and do not require installing the .
 
 ## Project Format
 
-`.fforge.json` v1 — see `docs/PROJECT_FORMAT.md`. Native Hunts example: `examples/native-hunts.fforge.json`.
+`.fforge.json` v1 — see `docs/PROJECT_FORMAT.md`. Native Hunts example: `examples/native-hunts.runeforge.json`.
 
 ## Opening Files
 

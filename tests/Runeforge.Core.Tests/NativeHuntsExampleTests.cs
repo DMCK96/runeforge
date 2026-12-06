@@ -111,10 +111,10 @@ public class NativeHuntsExampleTests
     [Fact]
     public void ShipsAsAnEmbeddedResourceAndMatchesTheBuiltInExample()
     {
-        // examples/native-hunts.fforge.json is embedded in the test assembly so this
+        // examples/native-hunts.runeforge.json is embedded in the test assembly so this
         // comparison cannot drift from a stale copy on disk.
         using var stream = typeof(NativeHuntsExampleTests).Assembly
-            .GetManifestResourceStream("Runeforge.Core.Tests.examples.native-hunts.fforge.json");
+            .GetManifestResourceStream("Runeforge.Core.Tests.examples.native-hunts.runeforge.json");
 
         Assert.NotNull(stream);
         using var reader = new StreamReader(stream!);
