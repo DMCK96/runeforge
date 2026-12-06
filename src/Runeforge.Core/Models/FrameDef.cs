@@ -140,6 +140,12 @@ public sealed record FrameDef
     /// <summary>Base name of the hook functions the exporters emit for this frame, or null when it has none.</summary>
     public string? Hook { get; init; }
 
+    /// <summary>The WoW widget the element was declared as when <see cref="Kind"/> alone does not say (CheckButton, EditBox, ScrollFrame, DressUpModel, ...).</summary>
+    public string? WidgetType { get; init; }
+
+    /// <summary>The <c>parentKey</c> the element is stored under on its parent, so hand-written code can reach it as <c>parent.Key</c>.</summary>
+    public string? ParentKey { get; init; }
+
     /// <summary>Reliable parser location of the declaring XML element, when imported.</summary>
     public SourceLocation? SourceLocation { get; init; }
 

@@ -180,8 +180,20 @@ public static class FrameXmlImporter
         "FontString" => FrameKind.FONTSTRING,
         "Texture" => FrameKind.TEXTURE,
         "StatusBar" => FrameKind.STATUSBAR,
+        _ when OtherFrameWidgets.Contains(localName) => FrameKind.OTHER,
         _ => null,
     };
+
+    /// <summary>Frame-like widgets of 3.3.5a that have no Runeforge kind of their own; they import as OTHER and keep their type.</summary>
+    private static readonly HashSet<string> OtherFrameWidgets = new(StringComparer.Ordinal)
+    {
+        "EditBox", "ScrollFrame", "ScrollingMessageFrame", "MessageFrame", "Slider", "Model", "PlayerModel",
+        "DressUpModel", "TabardModel", "Cooldown", "ColorSelect", "GameTooltip", "SimpleHTML", "Minimap",
+        "MovieFrame", "Browser", "Checkout", "QuestPOIFrame",
+    };
+
+    private static string? WidgetTypeFor(string localName) =>
+        localName == "CheckButton" || OtherFrameWidgets.Contains(localName) ? localName : null;
 
     /// <summary>
     /// Frames a Layer level onto Runeforge's seven strata.
@@ -233,7 +245,7 @@ public static class FrameXmlImporter
         public IReadOnlyList<FrameXmlElementSummary> Elements => _elements;
 
         /// <summary>Where in the document we are; this decides a child's parent.</summary>
-        private readonly record struct Context(string? ParentName, Stratum? Stratum);
+        private readonly record struct Context(string? ParentName, Stratum? Stratum, string? Layer = null);
 
         public void Run(XElement root)
         {
@@ -337,7 +349,7 @@ public static class FrameXmlImporter
 
             if (LayoutKind(name) is { } kind)
             {
-                BuildFrame(element, kind, context);
+                BuildFrame(element, kind, context, WidgetTypeFor(name));
                 return;
             }
 
@@ -397,12 +409,12 @@ public static class FrameXmlImporter
                 }
             }
 
-            var next = new Context(context.ParentName, mapped ?? context.Stratum);
+            var next = new Context(context.ParentName, mapped ?? context.Stratum, NormalizeLayer(level));
             foreach (var child in Children(layer))
                 Visit(child, next);
         }
 
-        private void BuildFrame(XElement element, FrameKind kind, Context context)
+        private void BuildFrame(XElement element, FrameKind kind, Context context, string? widgetType = null)
         {
             var rawName = Attr(element, "name");
             var inherits = Attr(element, "inherits");
@@ -462,7 +474,7 @@ public static class FrameXmlImporter
 
             var (width, height, hasSize) = ReadSize(element, name);
             var anchors = ReadAnchors(element, name, context.ParentName);
-            var visual = ReadVisual(element, name, kind, inherits);
+            var visual = ReadVisual(element, name, kind, inherits, context.Layer);
 
             var frame = new FrameDef
             {
@@ -483,6 +495,8 @@ public static class FrameXmlImporter
                 SourceName = sourceName,
                 Anonymous = anonymous,
                 Inherits = inherits,
+                WidgetType = widgetType,
+                ParentKey = Attr(element, "parentKey") is { Length: > 0 } parentKey ? parentKey : null,
                 SourceLocation = LocationOf(element),
                 Visual = visual,
             };
@@ -596,12 +610,13 @@ public static class FrameXmlImporter
         /// because the alternative, a plausible-looking guess, is far worse than an admitted gap
         /// and impossible to tell apart from the real thing later.
         /// </remarks>
-        private FrameVisual? ReadVisual(XElement element, string name, FrameKind kind, string? inherits)
+        private FrameVisual? ReadVisual(XElement element, string name, FrameKind kind, string? inherits, string? layer = null)
         {
             var texture = kind == FrameKind.TEXTURE ? ReadTextureVisual(element, name) : null;
             var text = ReadTextVisual(element, name, kind, inherits);
             var statusBar = kind == FrameKind.STATUSBAR ? ReadStatusBarVisual(element, name) : null;
-            var drawLayer = Attr(element, "drawLayer");
+            var drawLayer = Attr(element, "drawLayer")
+                            ?? (kind is FrameKind.TEXTURE or FrameKind.FONTSTRING ? layer : null);
             var id = Attr(element, "id") is { Length: > 0 } rawId && int.TryParse(rawId, out var parsed) ? parsed : (int?)null;
 
             var visual = new FrameVisual
@@ -906,7 +921,11 @@ public static class FrameXmlImporter
         {
             var offset = Child(anchor, "Offset");
             if (offset is null)
-                return (0, 0);
+            {
+                return Attr(anchor, "x") is not null || Attr(anchor, "y") is not null
+                    ? (ReadOptionalNumber(anchor, "x", name) ?? 0, ReadOptionalNumber(anchor, "y", name) ?? 0)
+                    : (0, 0);
+            }
 
             var absolute = Child(offset, "AbsDimension");
             if (absolute is not null)
@@ -923,6 +942,16 @@ public static class FrameXmlImporter
 
             return (0, 0);
         }
+
+        private static string? NormalizeLayer(string? level) => level?.Trim().ToUpperInvariant() switch
+        {
+            "BACKGROUND" => "BACKGROUND",
+            "BORDER" => "BORDER",
+            "ARTWORK" => "ARTWORK",
+            "OVERLAY" => "OVERLAY",
+            "HIGHLIGHT" => "HIGHLIGHT",
+            _ => null,
+        };
 
         private double ReadNumber(XElement element, string attribute, string name, string elementName)
         {

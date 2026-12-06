@@ -12,12 +12,16 @@ The editor with the client-resolved Blizzard Dungeon Finder framework open, rend
 
 ![Runeforge in Debug mode](docs/images/editor-debug.png)
 
-Regenerate them with `dotnet run --project src/Runeforge.Desktop -c Release -- --screenshot docs/images --client "<path to a 3.3.5a client>"`. The window renders headlessly; no client means no stock art, so the client path is required.
+The Game Files browser lists the UI XML files of a client, loose and inside its MPQ archives, and imports the one you pick:
+
+![Game Files browser](docs/images/game-files.png)
+
+Regenerate the screenshots with `dotnet run --project src/Runeforge.Desktop -c Release -- --screenshot docs/images --client "<path to a 3.3.5a client>" --game-client "<any client folder>"`. No client means no stock art, so `--client` is required.
 
 ## Roadmap
 
 1. **Foundation** (done): the fork, the rename, a verified baseline, a document and command layer with undo and redo (`docs/EDITING.md`), and the project-format additions later work needs.
-2. **Lua exporter**: a project becomes a plain addon (`.toc`, Lua, textures).
+2. **Lua exporter and game files** (done): browse a client's UI files, import a panel such as the Wardrobe, and export it as a plain addon (`.toc`, Lua, hooks). See `docs/GAME_FILES_AND_LUA.md`.
 3. **MCP server**: read and edit tools, texture listing, export and PNGs of the canvas or a single layer.
 4. **Widgets and nine-slice**: scroll lists, tabs, edit boxes, model frames and preview states.
 5. **FrameXML exporter**: the second export format on the same model.
