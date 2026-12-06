@@ -99,6 +99,37 @@ internal static class Program
             }
         }
 
+        var luaIndex = Array.IndexOf(args, "--export-lua");
+        if (luaIndex >= 0)
+        {
+            if (luaIndex + 2 >= args.Length)
+            {
+                Console.Error.WriteLine("Usage: Runeforge --export-lua <project.runeforge.json> <directory>");
+                return 2;
+            }
+
+            try
+            {
+                var parsed = ProjectCodec.Parse(File.ReadAllText(Path.GetFullPath(args[luaIndex + 1])));
+                if (!parsed.Ok)
+                {
+                    Console.Error.WriteLine(parsed.ErrorText);
+                    return 2;
+                }
+
+                var package = LuaAddonExporter.Export(parsed.Project!, Path.GetFullPath(args[luaIndex + 2]));
+                foreach (var diagnostic in package.Diagnostics)
+                    Console.WriteLine($"{diagnostic.Severity.ToString().ToUpperInvariant()} {diagnostic.Code}: {diagnostic.Message}");
+                Console.WriteLine($"Exported addon {package.Namespace} with {package.Files.Count} files.");
+                return 0;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Console.Error.WriteLine(ex.Message);
+                return 2;
+            }
+        }
+
         var screenshotIndex = Array.IndexOf(args, "--screenshot");
         if (screenshotIndex >= 0 && screenshotIndex + 1 < args.Length)
         {

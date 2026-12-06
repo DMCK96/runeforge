@@ -635,6 +635,31 @@ public partial class MainWindow : Window
     private async void OnExportWow335TgaClick(object? sender, RoutedEventArgs e) =>
         await ExportWow335Async(Wow335ExportOptions.LegacyTga);
 
+    private async void OnExportLuaClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } vm)
+            return;
+
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Choose the AddOns folder (or any folder) to write the addon into",
+            AllowMultiple = false,
+        });
+        if (folders.Count == 0 || folders[0].Path.LocalPath is not { Length: > 0 } destination)
+            return;
+
+        try
+        {
+            var package = LuaAddonExporter.Export(vm.Project, destination);
+            var warnings = package.Diagnostics.Count;
+            vm.Status = $"Exported Lua addon {package.Namespace} ({package.Files.Count} files, {warnings} warning(s)) to {destination}";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            vm.Status = $"Lua export failed safely: {ex.Message}";
+        }
+    }
+
     private async Task ExportWow335Async(Wow335ExportOptions options)
     {
         if (ViewModel is not { } vm)

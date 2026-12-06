@@ -81,6 +81,7 @@
                             <MenuItem Header="WoW 3.3.5a — BLP2/DXT5…" Click="OnExportWow335Click" />
                             <MenuItem Header="WoW 3.3.5a — BLP2/DXT5 (preserve source resolution)…" Click="OnExportWow335PreserveClick" />
                             <MenuItem Header="WoW 3.3.5a — Legacy TGA…" Click="OnExportWow335TgaClick" />
+                            <MenuItem Header="WoW 3.3.5a — Lua addon…" Click="OnExportLuaClick" />
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
