@@ -43,6 +43,15 @@ public static class LuaAddonExporter
         var title = addon is { Title.Length: > 0 } ? addon.Title : project.Name;
 
         var exported = project.Frames.Where(f => !f.Placeholder).ToArray();
+        var globals = exported.Where(f => !f.Anonymous).Select(f => f.Name).ToHashSet(StringComparer.Ordinal);
+        if (globals.Contains(ns))
+        {
+            var renamed = ns + "_Addon";
+            diagnostics.Add(new(ExportSeverity.Warning, "NAMESPACE_COLLISION",
+                $"The addon namespace '{ns}' is also a frame's global name, so the namespace became '{renamed}'."));
+            ns = renamed;
+        }
+
         var byName = exported.ToDictionary(f => f.Name, StringComparer.Ordinal);
         var ordered = DependencyOrder(exported, byName);
         foreach (var bad in exported.Where(f => f.Hook is { Length: > 0 } && !FrameNames.IsValid(f.Hook)))

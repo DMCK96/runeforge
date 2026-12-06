@@ -135,6 +135,18 @@ public class LuaAddonFilesTests
         }
     }
 
+    [Fact]
+    public void ANamespaceThatIsAlsoAFrameNameIsRenamed()
+    {
+        var project = new Project { Name = "Panel", Frames = [new FrameDef { Name = "Panel" }] };
+
+        var package = LuaAddonExporter.Build(project);
+
+        Assert.Equal("Panel_Addon", package.Namespace);
+        Assert.Contains(package.Diagnostics, d => d.Code == "NAMESPACE_COLLISION");
+        Assert.True(package.Files.ContainsKey("Panel_Addon.toc"));
+    }
+
     private static int Count(string text, string needle)
     {
         var count = 0;

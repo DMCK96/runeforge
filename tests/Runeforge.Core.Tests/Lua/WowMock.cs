@@ -15,7 +15,7 @@ internal sealed class WowMock
         local function name_of(o) if type(o) == "table" then return o._name or "?" end return tostring(o) end
 
         local function new(kind, name, parent, isRegion, layer, inherits)
-          if name ~= nil and _G[name] ~= nil then error("duplicate global frame name: " .. name) end
+          if name ~= nil and _G[name] ~= nil then error("duplicate global frame name: " .. name .. " (existing " .. type(_G[name]) .. " " .. tostring(type(_G[name]) == "table" and _G[name]._kind) .. ", frames so far " .. #_FRAMES .. ")") end
           local o = { _kind = kind, _name = name, _parent = parent, _region = isRegion, _layer = layer,
                       _inherits = inherits, _points = {}, _shown = true }
           setmetatable(o, { __index = isRegion and regionMethods or frameMethods })
@@ -82,7 +82,7 @@ internal sealed class WowMock
           for i, o in ipairs(_FRAMES) do
             if o ~= UIParent then
               local parts = { o._kind, o._name or "-", "parent=" .. (o._parent and name_of(o._parent) or "-") }
-              if o._w then table.insert(parts, "size=" .. o._w .. "x" .. o._h) end
+              if o._w or o._h then table.insert(parts, "size=" .. tostring(o._w or 0) .. "x" .. tostring(o._h or 0)) end
               for _, p in ipairs(o._points) do
                 table.insert(parts, "pt=" .. p.point .. ">" .. name_of(p.rel) .. ":" .. p.relPoint .. ":" .. p.x .. ":" .. p.y)
               end
@@ -118,7 +118,17 @@ internal sealed class WowMock
         _script.DoString(Source, null, "wow-mock");
     }
 
-    public void Load(string chunkName, string code) => _script.DoString(code, null, chunkName);
+    public void Load(string chunkName, string code)
+    {
+        try
+        {
+            _script.DoString(code, null, chunkName);
+        }
+        catch (ScriptRuntimeException ex)
+        {
+            throw new InvalidOperationException($"{chunkName}: {ex.DecoratedMessage}", ex);
+        }
+    }
 
     public string Dump() => _script.Call(_script.Globals.Get("Dump")).String;
 
