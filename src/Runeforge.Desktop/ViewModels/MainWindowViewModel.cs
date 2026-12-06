@@ -2,7 +2,9 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Runeforge.Core;
+using Runeforge.Core.Editing;
 using Runeforge.Core.Examples;
 using Runeforge.Core.Geometry;
 using Runeforge.Core.Import;
@@ -238,6 +240,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// </para>
     /// </remarks>
     private readonly List<string> _selectedNames = [];
+    private int _gesture;
 
     /// <summary>
     /// Depth counter for tree selection re-synchronization. While non-zero, <c>SelectedTreeNode</c>
@@ -579,7 +582,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var item = index >= 0 ? values[index] : new DesignObjectMetadata { FrameName = SelectedFrame.Name };
         item = item with { DisplayName = value.Trim() };
         if (index >= 0) values[index] = item; else values.Add(item);
-        Project = Project with { Editor = Project.Editor with { DesignObjects = values } };
+        SetProject(Project with { Editor = Project.Editor with { DesignObjects = values } },
+            $"Rename {SelectedFrame.Name}", $"design-name:{SelectedFrame.Name}");
         IsDirty = true;
         NotifySelectionInspection();
     }
@@ -596,7 +600,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var item = index >= 0 ? values[index] : new DesignObjectMetadata { FrameName = SelectedFrame.Name };
         item = item with { TextOverride = value };
         if (index >= 0) values[index] = item; else values.Add(item);
-        Project = Project with { Editor = Project.Editor with { DesignObjects = values } };
+        SetProject(Project with { Editor = Project.Editor with { DesignObjects = values } },
+            $"Change text of {SelectedFrame.Name}", $"design-text:{SelectedFrame.Name}");
         IsDirty = true;
         RefreshPresentation(Project);
         NotifySelectionInspection();
@@ -959,7 +964,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         if (_syncingDesignUi || value is null)
             return;
-        Project = Project with { Editor = Project.Editor with { ActiveDesignStateId = value.Id } };
+        SetProject(Project with { Editor = Project.Editor with { ActiveDesignStateId = value.Id } },
+            $"Switch to design state {value.Name}");
         IsDirty = true;
         RelaidOut(Project, SelectedName, $"Design state: {value.Name}. Lua was not executed.");
         PruneInvisibleSelection();
@@ -992,6 +998,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(string? settingsPath, IWoWClientAssetProvider? wowAssets = null,
         IStockTemplateResolver? stockTemplates = null, IPreviewStateRegistry? previewStates = null)
     {
+        UndoCommand = new RelayCommand(Undo, () => CanUndo);
+        RedoCommand = new RelayCommand(Redo, () => CanRedo);
+        Document.Changed += OnDocumentChanged;
         _assetSettings = new AssetSettingsStore(settingsPath
             ?? Environment.GetEnvironmentVariable("RUNEFORGE_SETTINGS_PATH"));
         _wowAssets = wowAssets ?? new WoWClientAssetProvider();
@@ -1042,6 +1051,80 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         get => _project;
         private set => SetProperty(ref _project, value);
+    }
+
+    /// <summary>The document that owns the project history; every edit goes through it.</summary>
+    public Document Document { get; } = new(ProjectFactory.Empty());
+
+    public IRelayCommand UndoCommand { get; }
+
+    public IRelayCommand RedoCommand { get; }
+
+    public bool CanUndo => Document.CanUndo;
+
+    public bool CanRedo => Document.CanRedo;
+
+    public string? UndoDescription => Document.UndoDescription;
+
+    public string? RedoDescription => Document.RedoDescription;
+
+    /// <summary>Edit-menu text for the undo item.</summary>
+    public string UndoHeader => Document.UndoDescription is { } step ? $"Undo {step}" : "Undo";
+
+    /// <summary>Edit-menu text for the redo item.</summary>
+    public string RedoHeader => Document.RedoDescription is { } step ? $"Redo {step}" : "Redo";
+
+    /// <summary>
+    /// The single place the current project changes. A non-null description records the change as an undo
+    /// step; null applies a project the document already holds (a load, an undo or a redo).
+    /// </summary>
+    private void SetProject(Project next, string? description, string? coalesceKey = null)
+    {
+        if (description is not null)
+            Document.Execute(description, _ => next, coalesceKey);
+        Project = next;
+    }
+
+    public void Undo()
+    {
+        var step = Document.UndoDescription;
+        if (Document.Undo())
+            ApplyHistory($"Undid {step}.");
+    }
+
+    public void Redo()
+    {
+        var step = Document.RedoDescription;
+        if (Document.Redo())
+            ApplyHistory($"Redid {step}.");
+    }
+
+    private void ApplyHistory(string status)
+    {
+        var project = Document.Project;
+        SetProject(project, null);
+        IsDirty = true;
+        RefreshPreviewStateOptions(project);
+        RefreshGroups(project);
+        RefreshDesignStates(project);
+        Workspace = project.Editor.Workspace == "inspect" ? WorkspaceExperience.Inspect : WorkspaceExperience.Design;
+        foreach (var option in WorkspaceOptions) option.Refresh();
+        _selectedNames.RemoveAll(name => !project.Contains(name));
+        var primary = _selectedNames.Count > 0 ? _selectedNames[^1] : null;
+        SelectedName = primary;
+        RelaidOut(project, primary, status);
+    }
+
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+        OnPropertyChanged(nameof(UndoDescription));
+        OnPropertyChanged(nameof(RedoDescription));
+        OnPropertyChanged(nameof(UndoHeader));
+        OnPropertyChanged(nameof(RedoHeader));
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>True when the Native Hunts example is loaded, used to label the status hint.</summary>
@@ -1174,7 +1257,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// </remarks>
     public void Load(Project project, string? path, string status)
     {
-        Project = project;
+        Document.Reset(project);
+        SetProject(project, null);
         ProjectPath = path ?? string.Empty;
         IsDirty = false;
 
@@ -1561,7 +1645,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         var updated = frame with { OffsetX = frame.OffsetX + modelDx, OffsetY = frame.OffsetY + modelDy };
-        ReplaceFrame(name, updated);
+        ReplaceFrame(name, updated, coalesceKey: $"drag:{_gesture}:{name}");
         IsDirty = true;
     }
 
@@ -1574,7 +1658,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        Project = outcome.Project;
+        SetProject(outcome.Project, "Move selection", $"drag:{_gesture}:{string.Join(",", _selectedNames)}");
         IsDirty = true;
         RelaidOut(Project, SelectedName, outcome.Message);
     }
@@ -1597,7 +1681,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        Project = outcome.Project;
+        SetProject(outcome.Project, $"Arrange selection ({command})");
         IsDirty = true;
         RelaidOut(Project, SelectedName, outcome.Message);
     }
@@ -1605,6 +1689,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Called when a drag gesture ends.</summary>
     public void EndDrag()
     {
+        _gesture++;
         if (!IsDirty)
             return;
 
@@ -1631,7 +1716,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             RelativePoint = AnchorPoint.TOPLEFT,
         };
 
-        Project = Project with { Frames = [.. Project.Frames, frame] };
+        SetProject(Project with { Frames = [.. Project.Frames, frame] }, $"Add {name}");
         IsDirty = true;
         SelectedName = name;
         RelaidOut(Project, name, $"Added frame \"{name}\".");
@@ -1726,11 +1811,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var designObjects = Project.Editor.DesignObjects.Select(item => item.FrameName == name
             ? item with { DesignAsset = reference }
             : item).ToArray();
-        Project = Project with
+        SetProject(Project with
         {
             Frames = [.. Project.Frames.Select(item => item.Name == name ? updated : item)],
             Editor = Project.Editor with { DesignObjects = designObjects },
-        };
+        }, $"Set artwork of {name}");
         IsDirty = true;
         ConfigureAssets();
         RelaidOut(Project, name, $"Changed image to {reference}.");
@@ -1923,7 +2008,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             DesignAsset = kind == FrameKind.TEXTURE ? designAsset : null,
             TextStyle = kind == FrameKind.FONTSTRING ? new DesignTextStyleMetadata { BaseStyle = "GameFontNormal" } : null,
         };
-        Project = Project with
+        SetProject(Project with
         {
             Frames = [.. Project.Frames, frame],
             Editor = Project.Editor with
@@ -1931,7 +2016,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 DesignObjects = [.. Project.Editor.DesignObjects, designObject],
                 DesignOrder = [.. Project.Editor.EffectiveDesignOrder(Project), internalName],
             },
-        };
+        }, $"Add {kind.TagName()} {displayName}");
         NewObjectName = string.Empty;
         NewImageAsset = string.Empty;
         IsDirty = true;
@@ -1945,7 +2030,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (Workspace == workspace)
             return;
         Workspace = workspace;
-        Project = Project with { Editor = Project.Editor with { Workspace = workspace == WorkspaceExperience.Design ? "design" : "inspect" } };
+        SetProject(Project with { Editor = Project.Editor with { Workspace = workspace == WorkspaceExperience.Design ? "design" : "inspect" } },
+            "Switch workspace");
         IsDirty = true;
         foreach (var option in WorkspaceOptions) option.Refresh();
         RebuildTree(Project);
@@ -2195,7 +2281,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             ? parentName
             : null;
         var parentDescription = survivingParent ?? "the root";
-        Project = Project with
+        SetProject(Project with
         {
             Frames = frames,
             Editor = Project.Editor with
@@ -2208,7 +2294,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 DesignObjects = [.. Project.Editor.DesignObjects.Where(item => item.FrameName != name)],
                 DesignOrder = [.. Project.Editor.DesignOrder.Where(item => item != name)],
             },
-        };
+        }, $"Delete {name}");
         RefreshGroups(Project);
         IsDirty = true;
         SelectedName = survivingParent;
@@ -2577,7 +2663,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             : null;
     }
 
-    private void ReplaceFrame(string name, FrameDef updated, string? rename = null)
+    private void ReplaceFrame(string name, FrameDef updated, string? rename = null, string? coalesceKey = null)
     {
         if (Project.Editor.IsLocked(name))
         {
@@ -2613,7 +2699,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 DesignOrder = [.. editor.DesignOrder.Select(item => item == name ? targetName : item)],
             };
         }
-        Project = Project with { Frames = frames, Editor = editor };
+        SetProject(Project with { Frames = frames, Editor = editor },
+            targetName == name ? $"Edit {name}" : $"Rename {name} to {targetName}", coalesceKey);
         RefreshGroups(Project);
         IsDirty = true;
         RelaidOut(Project, targetName, null);
@@ -2904,7 +2991,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void UpdateEditor(EditorMetadata editor, string status)
     {
-        Project = Project with { Editor = editor };
+        SetProject(Project with { Editor = editor }, status);
         IsDirty = true;
         RefreshGroups(Project);
         RefreshDesignStates(Project);

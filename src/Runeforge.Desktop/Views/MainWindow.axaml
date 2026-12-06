@@ -18,6 +18,12 @@
     MinHeight="640"
     WindowStartupLocation="CenterScreen">
 
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+        <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
+    </Window.KeyBindings>
+
     <Window.Styles>
         <Style Selector="TextBlock.label">
             <Setter Property="Foreground" Value="#8FA3B0" />
@@ -83,6 +89,8 @@
 
                 <Button Content="Add Frame" Click="OnAddFrameClick" />
                 <Button Content="Delete Frame" Click="OnDeleteFrameClick" />
+                <Button Content="Undo" Command="{Binding UndoCommand}" ToolTip.Tip="{Binding UndoHeader}" />
+                <Button Content="Redo" Command="{Binding RedoCommand}" ToolTip.Tip="{Binding RedoHeader}" />
                 <Button Content="Fit" Click="OnFitClick" ToolTip.Tip="Frame the whole layout in the canvas" />
 
                 <Rectangle Width="1" Fill="#22303A" Margin="4,2" />
