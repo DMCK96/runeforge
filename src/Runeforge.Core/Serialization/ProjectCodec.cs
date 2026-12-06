@@ -264,6 +264,10 @@ public static class ProjectCodec
                     writer.WriteString("inherits", inherits);
                 if (frame.Hook is { Length: > 0 } hook)
                     writer.WriteString("hook", hook);
+                if (frame.WidgetType is { Length: > 0 } widgetType)
+                    writer.WriteString("widgetType", widgetType);
+                if (frame.ParentKey is { Length: > 0 } parentKey)
+                    writer.WriteString("parentKey", parentKey);
                 if (frame.Placeholder)
                     writer.WriteBoolean("placeholder", true);
                 if (frame.SourceLocation is { } location)
@@ -664,6 +668,8 @@ public static class ProjectCodec
             Inherits = ReadOptionalString(element, "inherits"),
             Placeholder = placeholder,
             Hook = ReadOptionalString(element, "hook"),
+            WidgetType = ReadOptionalString(element, "widgetType"),
+            ParentKey = ReadOptionalString(element, "parentKey"),
             SourceLocation = ReadSourceLocation(element, path, errors),
             Visual = ReadVisual(element, path, errors),
         };

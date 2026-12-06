@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Runeforge.Desktop.Assets;
 using Runeforge.Desktop.Services;
 using Runeforge.Core.Export;
 using Runeforge.Core.Serialization;
@@ -97,6 +98,69 @@ internal static class Program
                 Console.Error.WriteLine(ex.Message);
                 return 2;
             }
+        }
+
+        var listIndex = Array.IndexOf(args, "--list-game-ui");
+        if (listIndex >= 0)
+        {
+            if (listIndex + 1 >= args.Length)
+            {
+                Console.Error.WriteLine("Usage: Runeforge --list-game-ui <client directory> [filter]");
+                return 2;
+            }
+
+            var filter = listIndex + 2 < args.Length ? args[listIndex + 2] : null;
+            foreach (var entry in GameUiCatalog.Scan(Path.GetFullPath(args[listIndex + 1]))
+                         .Where(e => filter is null || e.Path.Contains(filter, StringComparison.OrdinalIgnoreCase)))
+                Console.WriteLine($"{entry.Source}	{entry.Path}	{Path.GetFileName(entry.PhysicalPath)}");
+            return 0;
+        }
+
+        var readGameIndex = Array.IndexOf(args, "--read-game-ui");
+        if (readGameIndex >= 0)
+        {
+            if (readGameIndex + 3 >= args.Length)
+            {
+                Console.Error.WriteLine("Usage: Runeforge --read-game-ui <client directory> <Interface/Path/File.xml> <output file>");
+                return 2;
+            }
+
+            var wanted = args[readGameIndex + 2].Replace('/', '\\');
+            var found = GameUiCatalog.Scan(Path.GetFullPath(args[readGameIndex + 1]))
+                .FirstOrDefault(e => e.Path.Equals(wanted, StringComparison.OrdinalIgnoreCase));
+            var bytes = found is null ? null : GameUiCatalog.Read(found);
+            if (bytes is null)
+            {
+                Console.Error.WriteLine("The client has no such UI file.");
+                return 2;
+            }
+
+            File.WriteAllBytes(Path.GetFullPath(args[readGameIndex + 3]), bytes);
+            Console.WriteLine($"Wrote {bytes.Length} bytes from {found!.Path}.");
+            return 0;
+        }
+
+        var importGameIndex = Array.IndexOf(args, "--import-game-ui");
+        if (importGameIndex >= 0)
+        {
+            if (importGameIndex + 3 >= args.Length)
+            {
+                Console.Error.WriteLine("Usage: Runeforge --import-game-ui <client directory> <Interface/Path/File.xml> <output.runeforge.json>");
+                return 2;
+            }
+
+            var result = GameUiImporter.Import(Path.GetFullPath(args[importGameIndex + 1]), args[importGameIndex + 2]);
+            if (result?.Project is null)
+            {
+                Console.Error.WriteLine(result is null
+                    ? "The client has no such UI file."
+                    : string.Join(Environment.NewLine, result.Errors.Select(e => e.Message)));
+                return 2;
+            }
+
+            File.WriteAllText(Path.GetFullPath(args[importGameIndex + 3]), ProjectCodec.Serialize(result.Project));
+            Console.WriteLine($"Imported {result.ElementsDiscovered} elements ({result.FullySupported} full, {result.PartiallySupported} partial, {result.Unsupported} unsupported) with {result.Warnings.Count} warning(s).");
+            return 0;
         }
 
         var luaIndex = Array.IndexOf(args, "--export-lua");

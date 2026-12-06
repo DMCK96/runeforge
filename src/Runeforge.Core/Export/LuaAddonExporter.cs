@@ -27,6 +27,13 @@ public static class LuaAddonExporter
     public const string HooksFileName = "Hooks.lua";
     public const string StartFileName = "Start.lua";
 
+    /// <summary>Widget types the 3.3.5a <c>CreateFrame</c> accepts that an import can carry.</summary>
+    private static readonly HashSet<string> CreatableWidgets = new(StringComparer.Ordinal)
+    {
+        "CheckButton", "EditBox", "ScrollFrame", "ScrollingMessageFrame", "MessageFrame", "Slider", "Model",
+        "PlayerModel", "DressUpModel", "TabardModel", "Cooldown", "ColorSelect", "GameTooltip", "SimpleHTML",
+    };
+
     /// <summary>Builds the addon files without touching the disk. <c>Hooks.lua</c> here is the fresh template.</summary>
     public static LuaAddonPackage Build(Project project)
     {
@@ -183,7 +190,8 @@ public static class LuaAddonExporter
         text.Append("local function ref(name)\n  return F[name] or _G[name] or UIParent\nend\n\n");
         text.Append("local function newFrame(kind, name, parent, inherits)\n");
         text.Append("  if inherits then\n    local ok, frame = pcall(CreateFrame, kind, name, parent, inherits)\n    if ok then return frame end\n  end\n");
-        text.Append("  return CreateFrame(kind, name, parent)\nend\n\n");
+        text.Append("  local ok, frame = pcall(CreateFrame, kind, name, parent)\n  if ok then return frame end\n");
+        text.Append("  return CreateFrame(\"Frame\", name, parent)\nend\n\n");
         text.Append("local function newRegion(owner, method, name, layer, inherits)\n");
         text.Append("  if inherits then\n    local ok, region = pcall(owner[method], owner, name, layer, inherits)\n    if ok then return region end\n  end\n");
         text.Append("  return owner[method](owner, name, layer)\nend\n\n");
@@ -232,13 +240,15 @@ public static class LuaAddonExporter
         }
         else
         {
-            var kind = frame.Kind switch
-            {
-                FrameKind.BUTTON => "Button",
-                FrameKind.STATUSBAR => "StatusBar",
-                _ => "Frame",
-            };
-            if (frame.Kind == FrameKind.OTHER)
+            var kind = frame.WidgetType is { } widget && CreatableWidgets.Contains(widget)
+                ? widget
+                : frame.Kind switch
+                {
+                    FrameKind.BUTTON => "Button",
+                    FrameKind.STATUSBAR => "StatusBar",
+                    _ => "Frame",
+                };
+            if (frame.Kind == FrameKind.OTHER && kind == "Frame")
             {
                 diagnostics.Add(new(ExportSeverity.Warning, "KIND_AS_FRAME",
                     $"'{frame.Name}' has no direct Lua kind and was created as a Frame.", frame.Name));
@@ -250,6 +260,8 @@ public static class LuaAddonExporter
         }
 
         text.Append("    F[").Append(key).Append("] = f\n");
+        if (frame.ParentKey is { Length: > 0 } parentKey && frame.Parent is { } keyParent && byName.ContainsKey(keyParent))
+            text.Append("    F[").Append(Q(keyParent)).Append("][").Append(Q(parentKey)).Append("] = f\n");
         WriteGeometry(text, frame, byName);
         if (!isRegion)
         {
@@ -285,8 +297,10 @@ public static class LuaAddonExporter
             return;
         }
 
-        text.Append("    f:SetWidth(").Append(N(frame.Width)).Append(")\n");
-        text.Append("    f:SetHeight(").Append(N(frame.Height)).Append(")\n");
+        if (frame.Width > 0)
+            text.Append("    f:SetWidth(").Append(N(frame.Width)).Append(")\n");
+        if (frame.Height > 0)
+            text.Append("    f:SetHeight(").Append(N(frame.Height)).Append(")\n");
         foreach (var anchor in frame.AllAnchors)
         {
             text.Append("    f:SetPoint(").Append(Q(anchor.Point.ToString())).Append(", ")

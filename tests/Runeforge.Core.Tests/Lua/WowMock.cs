@@ -69,7 +69,10 @@ internal sealed class WowMock
         _G.UIParent = UIParent
 
         _KNOWN_TEMPLATES = { UIPanelButtonTemplate = true, GameFontNormal = true }
+        _KNOWN_KINDS = { Frame = true, Button = true, CheckButton = true, EditBox = true, ScrollFrame = true,
+                         Slider = true, StatusBar = true, DressUpModel = true, Cooldown = true, MessageFrame = true }
         function CreateFrame(kind, name, parent, inherits)
+          if not _KNOWN_KINDS[kind] then error("unknown frame type: " .. tostring(kind)) end
           if inherits ~= nil and not _KNOWN_TEMPLATES[inherits] then error("unknown template: " .. inherits) end
           return new(kind, name, parent or UIParent, false, nil, inherits)
         end

@@ -247,4 +247,56 @@ public class LuaAddonExporterTests
 
         Assert.Equal(first.Files, second.Files);
     }
+
+    [Fact]
+    public void WidgetTypesAreCreatedAsTheirOwnTypeAndFallBackToFrameWhenUnknown()
+    {
+        var model = Frame("Model", "Main", FrameKind.OTHER) with { WidgetType = "DressUpModel" };
+        var box = Frame("Box", "Main", FrameKind.BUTTON) with { WidgetType = "CheckButton" };
+        var odd = Frame("Odd", "Main", FrameKind.OTHER) with { WidgetType = "Browser" };
+
+        var package = LuaAddonExporter.Build(Proj(Frame("Main"), model, box, odd));
+        var mock = new WowMock();
+        mock.Load("Layout.lua", package.Files["Layout.lua"]);
+        mock.Load("Start.lua", package.Files["Start.lua"]);
+
+        Assert.Contains(mock.Lines, line => line.StartsWith("DressUpModel Model ", StringComparison.Ordinal));
+        Assert.Contains(mock.Lines, line => line.StartsWith("CheckButton Box ", StringComparison.Ordinal));
+        Assert.Contains(mock.Lines, line => line.StartsWith("Frame Odd ", StringComparison.Ordinal));
+        Assert.Contains(package.Diagnostics, d => d.Code == "KIND_AS_FRAME" && d.FrameName == "Odd");
+    }
+
+    [Fact]
+    public void AFrameTheMockDoesNotKnowStillBecomesAFrame()
+    {
+        var odd = Frame("Odd", "Main", FrameKind.OTHER) with { WidgetType = "ScrollingMessageFrame" };
+
+        var package = LuaAddonExporter.Build(Proj(Frame("Main"), odd));
+        var mock = new WowMock();
+        mock.Load("Layout.lua", package.Files["Layout.lua"]);
+        mock.Load("Start.lua", package.Files["Start.lua"]);
+
+        Assert.Contains(mock.Lines, line => line.StartsWith("Frame Odd ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ParentKeysAreStoredOnTheirParent()
+    {
+        var go = Frame("Go", "Main", FrameKind.BUTTON) with { ParentKey = "GoButton" };
+        var package = LuaAddonExporter.Build(Proj(Frame("Main"), go));
+        var mock = new WowMock();
+        mock.Load("Layout.lua", package.Files["Layout.lua"]);
+        mock.Load("Start.lua", package.Files["Start.lua"]);
+
+        mock.Load("check.lua", "KEYED = Main.GoButton");
+        Assert.Equal("Go", mock.Global("KEYED").Table.Get("_name").String);
+    }
+
+    [Fact]
+    public void ZeroSizesAreLeftUnsetSoTheClientDecides()
+    {
+        var mock = Run(Proj(Frame("Main", width: 0, height: 0)));
+
+        Assert.Equal(["Frame Main parent=UIParent pt=TOPLEFT>UIParent:TOPLEFT:0:0"], mock.Lines);
+    }
 }
