@@ -1444,6 +1444,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
             : $"{result.SummaryText} {result.WarningSummary}";
     }
 
+    /// <summary>
+    /// Shows what the simulator built as an ordinary project: editable, savable and exportable. Edits made to the previous
+    /// simulated result are carried into <paramref name="project"/> by the caller before it gets here.
+    /// </summary>
+    public void LoadSimulated(Project project, string status) => Load(project, null, status);
+
     /// <summary>The last scan of the game client, used to resolve the templates an imported panel inherits.</summary>
     public IReadOnlyList<GameUiEntry>? GameUiEntries { get; set; }
 

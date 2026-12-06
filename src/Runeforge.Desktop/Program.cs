@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Runeforge.Desktop.Assets;
+using Runeforge.Sim;
 using Runeforge.Desktop.Services;
 using Runeforge.Core.Export;
 using Runeforge.Core.Serialization;
@@ -133,6 +134,87 @@ internal static class Program
             return 0;
         }
 
+        var inheritsIndex = Array.IndexOf(args, "--inherits-game-ui");
+        if (inheritsIndex >= 0 && inheritsIndex + 2 < args.Length)
+        {
+            var found = GameUiCatalog.Scan(Path.GetFullPath(args[inheritsIndex + 1]), null, [".xml", ".lua"]);
+            var source = new ClientFileSource(found);
+            var prefix = args[inheritsIndex + 2].Replace('/', (char)92);
+            var pattern = new System.Text.RegularExpressions.Regex(@"inherits=""([^""]+)""|CreateFrame\(\s*""\w+""\s*,[^,]*,[^,]*,\s*""([^""]+)""");
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var entry in found.Where(e => e.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+            {
+                foreach (System.Text.RegularExpressions.Match match in pattern.Matches(source.ReadText(entry.Path) ?? string.Empty))
+                {
+                    foreach (var name in (match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                        counts[name] = counts.GetValueOrDefault(name) + 1;
+                }
+            }
+
+            foreach (var (name, count) in counts.OrderByDescending(p => p.Value).Take(60))
+                Console.WriteLine($"{count}	{name}");
+            return 0;
+        }
+
+        var grepIndex = Array.IndexOf(args, "--grep-game-ui");
+        if (grepIndex >= 0 && grepIndex + 2 < args.Length)
+        {
+            var found = GameUiCatalog.Scan(Path.GetFullPath(args[grepIndex + 1]), null, [".xml", ".lua", ".toc"]);
+            var source = new ClientFileSource(found);
+            foreach (var entry in found)
+            {
+                if (source.ReadText(entry.Path) is { } text && text.Contains(args[grepIndex + 2], StringComparison.Ordinal))
+                    Console.WriteLine($"{entry.Path}	{Path.GetFileName(entry.PhysicalPath)}");
+            }
+
+            return 0;
+        }
+
+        var simIndex = Array.IndexOf(args, "--simulate-game-ui");
+        if (simIndex >= 0 && simIndex + 3 < args.Length)
+        {
+            var client = Path.GetFullPath(args[simIndex + 1]);
+            var entries = GameUiCatalog.Scan(client, null, [".xml", ".lua", ".toc"]);
+            var wanted = DictionaryFileSource.Normalize(args[simIndex + 2]);
+            var target = entries.FirstOrDefault(e => e.Path.Equals(wanted, StringComparison.OrdinalIgnoreCase));
+            if (target is null)
+            {
+                Console.Error.WriteLine("The client has no such UI file.");
+                return 2;
+            }
+
+            var session = new SimulationSession(entries, target) { ClientRoot = client };
+            var loaded = session.Run();
+            File.WriteAllText(Path.GetFullPath(args[simIndex + 3]), ProjectCodec.Serialize(session.Panel!));
+            Console.WriteLine($"loaded={loaded} frames={session.Panel!.Frames.Count} errors={session.Errors.Count} missingTemplates={session.World!.MissingTemplates.Count} missingApis={session.Missing.Count}");
+            if (Environment.GetEnvironmentVariable("RUNEFORGE_SIM_PROBE") is { Length: > 0 } probe)
+            {
+                var before = session.World.Output.Count;
+                if (!session.World.Run(File.Exists(probe) ? File.ReadAllText(probe) : probe, "probe"))
+                    Console.WriteLine("PROBE ERROR " + session.World.Errors[^1]);
+                foreach (var line in session.World.Output.Skip(before))
+                    Console.WriteLine("PROBE " + line);
+            }
+
+            if (Environment.GetEnvironmentVariable("RUNEFORGE_SIM_ENV") == "1")
+            {
+                foreach (var error in session.EnvironmentProblems)
+                    Console.WriteLine("ENV " + error);
+            }
+
+            Console.WriteLine("TIMINGS " + string.Join(", ", session.Timings));
+            if (session.PlaceholderStrings.Count > 0)
+                Console.WriteLine("PLACEHOLDERS " + string.Join(", ", session.PlaceholderStrings));
+
+            foreach (var error in session.Errors.Take(30))
+                Console.WriteLine("ERROR " + error);
+            foreach (var template in session.World.MissingTemplates.Take(20))
+                Console.WriteLine("TEMPLATE " + template);
+            foreach (var (api, count) in session.Missing.OrderByDescending(p => p.Value).Take(40))
+                Console.WriteLine($"API {api} x{count}");
+            return 0;
+        }
+
         var runIndex = Array.IndexOf(args, "--run-game-ui");
         if (runIndex >= 0 && runIndex + 2 < args.Length)
         {
@@ -173,9 +255,11 @@ internal static class Program
             }
 
             var wanted = args[readGameIndex + 2].Replace('/', '\\');
-            var found = GameUiCatalog.Scan(Path.GetFullPath(args[readGameIndex + 1]))
+            var readRoot = Path.GetFullPath(args[readGameIndex + 1]);
+            var found = GameUiCatalog.Scan(readRoot, null, [".xml", ".lua", ".toc"])
                 .FirstOrDefault(e => e.Path.Equals(wanted, StringComparison.OrdinalIgnoreCase));
-            var bytes = found is null ? null : GameUiCatalog.Read(found);
+            var text = found is null ? new ClientFileSource([], null, GameUiCatalog.DiscoverArchives(readRoot)).ReadText(wanted) : null;
+            var bytes = found is not null ? GameUiCatalog.Read(found) : text is null ? null : System.Text.Encoding.UTF8.GetBytes(text);
             if (bytes is null)
             {
                 Console.Error.WriteLine("The client has no such UI file.");
@@ -183,7 +267,7 @@ internal static class Program
             }
 
             File.WriteAllBytes(Path.GetFullPath(args[readGameIndex + 3]), bytes);
-            Console.WriteLine($"Wrote {bytes.Length} bytes from {found!.Path}.");
+            Console.WriteLine($"Wrote {bytes.Length} bytes from {found?.Path ?? wanted + " (not in any listfile)"}.");
             return 0;
         }
 
@@ -248,6 +332,10 @@ internal static class Program
             var clientIndex = Array.IndexOf(args, "--client");
             if (clientIndex >= 0 && clientIndex + 1 < args.Length)
                 ScreenshotMode.ClientPath = Path.GetFullPath(args[clientIndex + 1]);
+            ScreenshotMode.Simulate = args.Contains("--simulate", StringComparer.Ordinal);
+            var projectIndex = Array.IndexOf(args, "--project");
+            if (projectIndex >= 0 && projectIndex + 1 < args.Length)
+                ScreenshotMode.ProjectPath = Path.GetFullPath(args[projectIndex + 1]);
             var panelIndex = Array.IndexOf(args, "--panel");
             if (panelIndex >= 0 && panelIndex + 1 < args.Length)
                 ScreenshotMode.PanelPath = args[panelIndex + 1];

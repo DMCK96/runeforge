@@ -14,15 +14,17 @@ public sealed partial class SimWorld
     private readonly Script _lua = new(CoreModules.Preset_SoftSandbox);
     private readonly Dictionary<Table, SimObject> _byTable = [];
     private readonly List<SimObject> _objects = [];
+    private readonly Dictionary<string, string> _chunkSources = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _usedNames = new(StringComparer.Ordinal);
     private readonly WidgetMethods _methods;
     private int _version;
     private int _layoutVersion = -1;
-    private LayoutResult? _layout;
-    private Project? _layoutProject;
+    private readonly Dictionary<SimObject, FrameRect?> _rects = [];
 
-    public SimWorld(Screen? screen = null)
+    public SimWorld(Screen? screen = null, SimProfile profile = SimProfile.Stock335)
     {
         Screen = screen ?? Screen.Default;
+        Profile = profile;
         _lua.Options.DebugPrint = _ => { };
         _lua.Globals["print"] = DynValue.NewCallback((_, args) =>
         {
@@ -38,7 +40,13 @@ public sealed partial class SimWorld
             Missing[name] = Missing.GetValueOrDefault(name) + 1;
             return DynValue.Nil;
         });
+        _lua.Globals["__logError"] = DynValue.NewCallback((_, args) =>
+        {
+            Errors.Add($"C_Logger.Error: {args[0].CastToString()}");
+            return DynValue.Nil;
+        });
         _lua.DoString(BaseLibrary.Source, null, "base-library");
+        ApiLibrary.Install(this);
 
         _methods = new WidgetMethods(this);
         _lua.Globals["CreateFrame"] = DynValue.NewCallback((_, args) => CreateFrameFromLua(args), "CreateFrame");
@@ -49,6 +57,17 @@ public sealed partial class SimWorld
     }
 
     public Screen Screen { get; }
+
+    public SimProfile Profile { get; }
+
+    /// <summary>True when the simulated UI is the login screens (GlueXML), which is what <c>InGlue()</c> reports.</summary>
+    public bool InGlue { get; set; }
+
+    /// <summary>What the API layer reads: the player, realms and client settings the panel sees.</summary>
+    public MockData Data { get; set; } = MockGenerators.Default();
+
+    /// <summary>Whether a texture file exists in the client; <c>GetTexture</c> reports nil for one that does not. Null accepts everything.</summary>
+    public Func<string, bool>? TextureExists { get; set; }
 
     public SimObject UIParent { get; }
 
@@ -115,7 +134,13 @@ public sealed partial class SimWorld
         var located = System.Text.RegularExpressions.Regex.Match(message, @"([^\s:][^:]*?\.lua):\((\d+),(\d+)-(\d+)\)");
         string? source = code;
         string[] groups;
-        if (located.Success && Files?.ReadText(located.Groups[1].Value) is { } fileText)
+        var chunkMatch = System.Text.RegularExpressions.Regex.Match(message, @"^(.*?):\((\d+),(\d+)-(\d+)\)");
+        if (chunkMatch.Success && _chunkSources.TryGetValue(chunkMatch.Groups[1].Value, out var wrapped))
+        {
+            source = wrapped;
+            groups = [chunkMatch.Groups[2].Value, chunkMatch.Groups[3].Value];
+        }
+        else if (located.Success && Files?.ReadText(located.Groups[1].Value) is { } fileText)
         {
             source = fileText;
             groups = [located.Groups[2].Value, located.Groups[3].Value];
@@ -134,18 +159,22 @@ public sealed partial class SimWorld
         if (line < 0 || line >= lines.Length || column < 0 || column > lines[line].Length)
             return message;
 
-        var rest = lines[line][column..];
+        // MoonSharp's span for a failed call starts at the last character of the callee's name (or at the ':' of a method
+        // call) and runs to the closing parenthesis, so the callee is found by reading backwards from the span start.
+        var text = lines[line];
+        var rest = text[column..];
         string kind;
         string name;
-        var member = System.Text.RegularExpressions.Regex.Match(rest, @"^[.:]\s*([A-Za-z_]\w*)\s*\(");
-        if (member.Success)
+        var method = System.Text.RegularExpressions.Regex.Match(rest, @"^:\s*([A-Za-z_]\w*)\s*\(");
+        if (method.Success)
         {
-            kind = rest[0] == ':' ? "method" : "field";
-            name = member.Groups[1].Value;
+            kind = "method";
+            name = method.Groups[1].Value;
         }
         else
         {
-            var chained = System.Text.RegularExpressions.Regex.Match(rest, @"^([A-Za-z_]\w*(?:\s*[.:]\s*[A-Za-z_]\w*)*)\s*\(");
+            var prefix = text[..Math.Min(text.Length, column + 1)];
+            var chained = System.Text.RegularExpressions.Regex.Match(prefix, @"([A-Za-z_]\w*(?:\s*[.:]\s*[A-Za-z_]\w*)*)$");
             if (!chained.Success)
                 return message;
 
@@ -171,10 +200,36 @@ public sealed partial class SimWorld
 
     public DynValue Global(string name) => _lua.Globals.Get(name);
 
+    /// <summary>Sets a global string, as the client's string tables would.</summary>
+    public void DefineString(string name, string value) => _lua.Globals[name] = DynValue.NewString(value);
+
     public string? GlobalString(string name)
     {
         var value = Global(name);
         return value.IsNil() ? null : value.CastToString();
+    }
+
+    /// <summary>
+    /// Sets the Lua globals listed under <c>globals</c> in the mock data: strings and values the client engine supplies
+    /// (such as realm expansion names) that no UI file defines.
+    /// </summary>
+    public void ApplyDataGlobals()
+    {
+        if (Data.Get("globals") is not System.Text.Json.Nodes.JsonObject globals)
+            return;
+
+        foreach (var (name, node) in globals)
+        {
+            if (node is not System.Text.Json.Nodes.JsonValue value)
+                continue;
+
+            if (value.TryGetValue<string>(out var text))
+                _lua.Globals[name] = DynValue.NewString(text);
+            else if (MockData.AsNumber(value) is { } number)
+                _lua.Globals[name] = DynValue.NewNumber(number);
+            else if (value.TryGetValue<bool>(out var flag))
+                _lua.Globals[name] = DynValue.NewBoolean(flag);
+        }
     }
 
     public SimObject? Find(string name) => Global(name) is { Type: DataType.Table } table ? ResolveTable(table.Table) : null;
@@ -194,6 +249,8 @@ public sealed partial class SimWorld
         {
             Inherits = inherits,
         };
+        item.UniqueName = name is { Length: > 0 } && _usedNames.Add(name) ? name : $"{(name is { Length: > 0 } ? name : kind.ToString())}#{item.Serial}";
+        _usedNames.Add(item.UniqueName);
         _byTable[table] = item;
         _objects.Add(item);
         if (parent is not null)
@@ -213,7 +270,14 @@ public sealed partial class SimWorld
     private DynValue CreateFrameFromLua(CallbackArguments args)
     {
         var typeName = args.Count > 0 ? args[0].CastToString() : null;
-        if (!Enum.TryParse<SimKind>(typeName, ignoreCase: true, out var kind) || kind is SimKind.Texture or SimKind.FontString)
+        var aliased = typeName switch
+        {
+            "SimpleHTML" or "GameTooltip" => "Frame",
+            "ScrollingMessageFrame" => "MessageFrame",
+            "PlayerModel" or "DressUpModel" or "TabardModel" => "Model",
+            _ => typeName,
+        };
+        if (!Enum.TryParse<SimKind>(aliased, ignoreCase: true, out var kind) || kind is SimKind.Texture or SimKind.FontString)
             throw new ScriptRuntimeException($"CreateFrame: Unknown frame type '{typeName}'");
 
         var name = args.Count > 1 && !args[1].IsNil() ? args[1].CastToString() : null;
@@ -241,8 +305,46 @@ public sealed partial class SimWorld
         var values = arguments.Select(ToDyn).ToArray();
         foreach (var item in _objects.ToArray())
         {
-            if (item.Events.Contains(name))
+            if (item.Events.Contains(name) || item.AllEvents)
                 CallScript(item, "OnEvent", [DynValue.NewString(name), .. values]);
+            if (item.HookedEvents.Contains(name))
+                CallMethod(item, name, values);
+        }
+    }
+
+    /// <summary>A frame's name, or the nearest named ancestor and its own type when it has none.</summary>
+    internal static string Describe(SimObject item)
+    {
+        if (item.Name is { Length: > 0 } name)
+            return name;
+
+        for (var parent = item.Parent; parent is not null; parent = parent.Parent)
+        {
+            if (parent.Name is { Length: > 0 } parentName)
+                return $"{parentName}>{item.TypeName}";
+        }
+
+        return item.TypeName;
+    }
+
+    /// <summary>Calls <c>item[method](item, ...)</c> when the frame has such a function.</summary>
+    internal void CallMethod(SimObject item, string method, DynValue[] arguments)
+    {
+        var function = item.Table.Get(method);
+        if (function.Type != DataType.Function)
+            return;
+
+        try
+        {
+            _lua.Call(function, [DynValue.NewTable(item.Table), .. arguments]);
+        }
+        catch (ScriptRuntimeException ex)
+        {
+            Errors.Add($"{Describe(item)}:{method}: {NameTheCall(ex.DecoratedMessage, null)}");
+        }
+        catch (InternalErrorException ex)
+        {
+            Errors.Add($"{Describe(item)}:{method}: engine error (MoonSharp): {ex.Message}");
         }
     }
 
@@ -262,11 +364,11 @@ public sealed partial class SimWorld
             }
             catch (ScriptRuntimeException ex)
             {
-                Errors.Add($"{item.Name ?? item.TypeName}:{script}: {NameTheCall(ex.DecoratedMessage, null)}");
+                Errors.Add($"{Describe(item)}:{script}: {NameTheCall(ex.DecoratedMessage, null)}");
             }
             catch (InternalErrorException ex)
             {
-                Errors.Add($"{item.Name ?? item.TypeName}:{script}: engine error (MoonSharp): {ex.Message}");
+                Errors.Add($"{Describe(item)}:{script}: engine error (MoonSharp): {ex.Message}");
             }
         }
     }
@@ -282,16 +384,50 @@ public sealed partial class SimWorld
         _ => DynValue.NewString(Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty),
     };
 
-    /// <summary>The resolved layout of the current frame tree, recomputed only after the tree changed.</summary>
-    internal (Project Project, LayoutResult Layout) Layout()
+    /// <summary>
+    /// The resolved rectangle of one frame or region, or null when it cannot be placed. Only the frames it depends on (its
+    /// parents and anchor targets, transitively) are laid out, and the results are kept until the tree next changes: a
+    /// panel asks for sizes thousands of times while it builds itself, and laying out every frame for each question is
+    /// what made loading large panels slow.
+    /// </summary>
+    internal FrameRect? RectOf(SimObject item)
     {
-        if (_layout is null || _layoutVersion != _version)
+        if (_layoutVersion != _version)
         {
-            _layoutProject = Snapshot();
-            _layout = LayoutResolver.Resolve(_layoutProject);
+            _rects.Clear();
             _layoutVersion = _version;
         }
 
-        return (_layoutProject!, _layout);
+        if (_rects.TryGetValue(item, out var cached))
+            return cached;
+
+        var closure = LayoutClosure(item);
+        var layout = LayoutResolver.Resolve(Build(closure, clip: false));
+        foreach (var member in closure)
+            _rects[member] = layout.Rects.TryGetValue(InternalName(member), out var rect) ? rect : null;
+        return _rects[item];
+    }
+
+    private HashSet<SimObject> LayoutClosure(SimObject item)
+    {
+        var closure = new HashSet<SimObject>();
+        var pending = new Stack<SimObject>();
+        pending.Push(item);
+        while (pending.Count > 0)
+        {
+            var next = pending.Pop();
+            if (next == UIParent || !closure.Add(next))
+                continue;
+
+            if (next.Parent is { } parent)
+                pending.Push(parent);
+            foreach (var point in next.Points)
+            {
+                if (point.RelativeTo is { } target)
+                    pending.Push(target);
+            }
+        }
+
+        return closure;
     }
 }

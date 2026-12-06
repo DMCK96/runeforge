@@ -2,6 +2,16 @@ using MoonSharp.Interpreter;
 
 namespace Runeforge.Sim;
 
+/// <summary>Which client's API the simulator imitates.</summary>
+public enum SimProfile
+{
+    /// <summary>Stock 3.3.5a: methods added after 3.3.5 (<c>SetSize</c>, <c>SetShown</c>, <c>SetAtlas</c>) do not exist.</summary>
+    Stock335,
+
+    /// <summary>Ascension's client, which adds retail-style methods to the 3.3.5a widgets.</summary>
+    Ascension,
+}
+
 /// <summary>The widget types the simulator models.</summary>
 public enum SimKind
 {
@@ -47,6 +57,9 @@ public sealed class SimObject
 
     internal int Serial { get; }
 
+    /// <summary>The name this object has in a snapshot: its global name, made unique when the game reused one.</summary>
+    internal string UniqueName { get; set; } = string.Empty;
+
     public bool IsRegion => Kind is SimKind.Texture or SimKind.FontString;
 
     public List<SimObject> Children { get; } = [];
@@ -83,6 +96,9 @@ public sealed class SimObject
 
     public string? Texture { get; internal set; }
 
+    /// <summary>The atlas name set with <c>SetAtlas</c>, when the texture came from one.</summary>
+    public string? Atlas { get; internal set; }
+
     public double[]? TexCoords { get; internal set; }
 
     public double[]? Color { get; internal set; }
@@ -111,9 +127,21 @@ public sealed class SimObject
 
     public string? BarTexture { get; internal set; }
 
+    public Dictionary<string, DynValue> Attributes { get; } = new(StringComparer.Ordinal);
+
     public Dictionary<string, DynValue> Scripts { get; } = new(StringComparer.Ordinal);
 
     public Dictionary<string, List<DynValue>> Hooks { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Events registered with Ascension's <c>HookEvent</c>: each is delivered by calling the method of the same name.</summary>
+    public bool AllEvents { get; set; }
+
+    public double HorizontalScroll { get; set; }
+
+    /// <summary>The <c>ButtonText</c> region of a button: the label the client draws, which <c>SetText</c> keeps in step.</summary>
+    public SimObject? ButtonFontString { get; internal set; }
+
+    public HashSet<string> HookedEvents { get; } = new(StringComparer.Ordinal);
 
     public HashSet<string> Events { get; } = new(StringComparer.Ordinal);
 

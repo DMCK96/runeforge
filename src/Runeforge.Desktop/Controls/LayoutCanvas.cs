@@ -328,7 +328,7 @@ public class LayoutCanvas : Control
             return;
 
         const double margin = 40;
-        var rect = FitBox(_layout) ?? LayoutResolver.ScreenRect(_project?.Screen ?? Screen.Default);
+        var rect = FitBox(_layout, _project) ?? LayoutResolver.ScreenRect(_project?.Screen ?? Screen.Default);
         var zoomX = (Bounds.Width - margin * 2) / Math.Max(rect.Width, 1);
         var zoomY = (Bounds.Height - margin * 2) / Math.Max(rect.Height, 1);
         var zoom = Viewport.ClampZoom(Math.Min(zoomX, zoomY));
@@ -354,14 +354,27 @@ public class LayoutCanvas : Control
     /// <summary>
     /// The box to fit: the union of every frame that occupies real area, or null if there is none.
     /// </summary>
-    private static FrameRect? FitBox(LayoutResult layout)
+    private static FrameRect? FitBox(LayoutResult layout, Project? project)
     {
         FrameRect? box = null;
+        var hidden = project is null ? [] : HiddenNames(project);
+        var byName = project is null ? [] : project.Frames.GroupBy(f => f.Name).ToDictionary(g => g.Key, g => g.First());
 
-        foreach (var frame in layout.Frames.Values)
+        foreach (var (name, frame) in layout.Frames)
         {
-            if (frame.Rect is not { } rect || rect.Width <= 0 || rect.Height <= 0)
+            if (frame.Rect is not { } rect || rect.Width <= 0 || rect.Height <= 0 || hidden.Contains(name))
                 continue;
+
+            if (ClippingAncestorRect(name, byName, layout) is { } clip)
+            {
+                var left = Math.Max(rect.Left, clip.Left);
+                var right = Math.Min(rect.Right, clip.Right);
+                var top = Math.Min(rect.Top, clip.Top);
+                var bottom = Math.Max(rect.Bottom, clip.Bottom);
+                if (right <= left || top <= bottom)
+                    continue;
+                rect = new FrameRect(left, top, right, bottom);
+            }
 
             if (box is not { } current)
             {
@@ -378,6 +391,45 @@ public class LayoutCanvas : Control
         }
 
         return box;
+    }
+
+    /// <summary>The rectangle of the nearest scroll frame above <paramref name="name"/>, which clips what the frame draws.</summary>
+    private static FrameRect? ClippingAncestorRect(string name, Dictionary<string, FrameDef> byName, LayoutResult layout)
+    {
+        var seen = new HashSet<string>();
+        var at = byName.GetValueOrDefault(name)?.Parent;
+        while (at is not null && seen.Add(at) && byName.TryGetValue(at, out var frame))
+        {
+            if (frame.WidgetType == "ScrollFrame")
+                return layout.Rects.TryGetValue(at, out var rect) && rect.Width > 0 && rect.Height > 0 ? rect : null;
+            at = frame.Parent;
+        }
+
+        return null;
+    }
+
+    /// <summary>Frames that are hidden themselves or sit under a hidden frame: nothing of them is drawn, so they do not frame the view.</summary>
+    private static HashSet<string> HiddenNames(Project project)
+    {
+        var byName = project.Frames.GroupBy(f => f.Name).ToDictionary(g => g.Key, g => g.First());
+        var hidden = new HashSet<string>();
+        foreach (var frame in project.Frames)
+        {
+            var seen = new HashSet<string>();
+            for (var at = frame; at is not null; at = at.Parent is { } parent && byName.TryGetValue(parent, out var up) ? up : null)
+            {
+                if (!seen.Add(at.Name))
+                    break;
+
+                if (!at.Visible)
+                {
+                    hidden.Add(frame.Name);
+                    break;
+                }
+            }
+        }
+
+        return hidden;
     }
 
     /// <inheritdoc />
