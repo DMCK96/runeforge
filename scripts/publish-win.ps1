@@ -207,10 +207,10 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $Zip = [System.IO.Compression.ZipFile]::OpenRead($Archive)
 try {
     $EntryNames = @($Zip.Entries | ForEach-Object FullName)
-    if (-not ($EntryNames | Where-Object { $_ -match '(^|/)Runeforge\.exe$' })) {
+    if (-not ($EntryNames | Where-Object { $_ -match '(^|[\\/])Runeforge\.exe$' })) {
         throw "Runeforge.exe is missing from completed ZIP: $Archive"
     }
-    if (-not ($EntryNames | Where-Object { $_ -match '(^|/)frameforge-icon\.png$' })) {
+    if (-not ($EntryNames | Where-Object { $_ -match '(^|[\\/])frameforge-icon\.png$' })) {
         throw "frameforge-icon.png is missing from completed ZIP: $Archive"
     }
 }
