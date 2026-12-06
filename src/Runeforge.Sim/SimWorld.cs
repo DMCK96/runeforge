@@ -299,6 +299,27 @@ public sealed partial class SimWorld
         }
     }
 
+    /// <summary>Addon messages the panel sent with <c>SendAddonMessage</c>, in order.</summary>
+    public List<SentAddonMessage> SentAddonMessages { get; } = [];
+
+    /// <summary>
+    /// Delivers the mock data's <c>addonMessages</c> in order as <c>CHAT_MSG_ADDON</c> whispers from the player, the way
+    /// the server's replies reach a panel. Entries without a prefix or message are skipped.
+    /// </summary>
+    public void DeliverAddonMessages()
+    {
+        var player = Data.GetString("player.name", "Unknown") ?? "Unknown";
+        foreach (var node in Data.GetArray("addonMessages") ?? [])
+        {
+            if (node is System.Text.Json.Nodes.JsonObject message
+                && message["prefix"] is System.Text.Json.Nodes.JsonValue prefix && prefix.TryGetValue<string>(out var prefixText)
+                && message["message"] is System.Text.Json.Nodes.JsonValue body && body.TryGetValue<string>(out var bodyText))
+            {
+                FireEvent("CHAT_MSG_ADDON", prefixText, bodyText, "WHISPER", player);
+            }
+        }
+    }
+
     /// <summary>Delivers an event to every frame registered for it: <c>OnEvent(self, event, ...)</c>.</summary>
     public void FireEvent(string name, params object?[] arguments)
     {

@@ -19,6 +19,12 @@ internal static class ApiLibrary
         DynValue Num(double value) => DynValue.NewNumber(value);
         string Pl(string key, string fallback = "") => D().GetString("player." + key, fallback) ?? fallback;
 
+        Def("SendAddonMessage", a =>
+        {
+            world.SentAddonMessages.Add(new SentAddonMessage(a[0].CastToString() ?? string.Empty, a[1].CastToString() ?? string.Empty,
+                a[2].CastToString() ?? string.Empty, a.Count > 3 && !a[3].IsNil() ? a[3].CastToString() : null));
+            return DynValue.Nil;
+        });
         Def("UnitName", a => IsPlayer(a) ? Str(Pl("name", "Unknown")) : DynValue.Nil);
         Def("UnitClass", a => IsPlayer(a)
             ? DynValue.NewTuple(Str(Pretty(Pl("class", "WARRIOR"))), Str(Pl("class", "WARRIOR")))
