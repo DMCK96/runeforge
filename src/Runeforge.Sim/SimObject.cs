@@ -53,6 +53,12 @@ public sealed class SimObject
 
     public SimObject? Parent { get; internal set; }
 
+    /// <summary>
+    /// The instance whose inherited template created this object, or null when the panel wrote or created it itself. The
+    /// client recreates such objects from the template, so exporters leave them out.
+    /// </summary>
+    public SimObject? TemplateOwner { get; internal set; }
+
     public Table Table { get; }
 
     internal int Serial { get; }

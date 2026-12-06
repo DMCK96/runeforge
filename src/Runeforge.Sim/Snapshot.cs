@@ -51,6 +51,7 @@ public sealed partial class SimWorld
                 SetAllPoints = item.SetAllPoints,
                 Visible = item.Shown && (!clip || ShownAtRest(item)),
                 Anonymous = item.Name is null,
+                FromTemplate = item.TemplateOwner is not null,
                 Inherits = item.Inherits,
                 Stratum = item.Strata is { } s && Enum.TryParse<Stratum>(s, out var parsed) ? parsed : null,
                 Level = item.Level,

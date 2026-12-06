@@ -193,7 +193,7 @@ public sealed partial class SimWorld
                 _templates[name] = new XElement(virtualElement);
         }
 
-        TemplateExpander.Expand(root, name => _templates.GetValueOrDefault(name));
+        TemplateExpander.Expand(root, name => _templates.GetValueOrDefault(name), markInherited: true);
         LoadChildren(root, null, chunkName);
         ResolvePendingAnchors();
         return Errors.Count == before;
@@ -273,7 +273,7 @@ public sealed partial class SimWorld
         if (name is not null)
             element.SetAttributeValue("name", name);
 
-        TemplateExpander.Expand(wrapper, template => _templates.GetValueOrDefault(template));
+        TemplateExpander.Expand(wrapper, template => _templates.GetValueOrDefault(template), markInherited: true);
         var created = Instantiate(element, kind, parent, "CreateFrame");
         ResolvePendingAnchors();
         return created;
@@ -290,6 +290,8 @@ public sealed partial class SimWorld
         var expanded = name is null ? null : ExpandName(name, parent);
         var inherits = (string?)element.Attribute("inherits");
         var item = Create(kind, expanded, parentObject, inherits);
+        if (element.Attribute(TemplateExpander.InheritedAttribute) is not null && parent is not null)
+            item.TemplateOwner = parent.TemplateOwner ?? parent;
         if (element.Name.LocalName != kind.ToString())
             item.Tag = element.Name.LocalName;
         item.Shown = !ReadBool(element, "hidden");
@@ -344,16 +346,28 @@ public sealed partial class SimWorld
         ReadButtonText(element, item);
         ReadStatusBar(element, item);
 
-        if ((string?)element.Attribute("mixin") is { Length: > 0 } mixins)
-            ApplyMixins(item, mixins);
+        var initialising = item.TemplateOwner ?? (item.Inherits is { Length: > 0 } ? item : null);
+        if (initialising is not null)
+            _initialising.Push(initialising);
+        try
+        {
+            if ((string?)element.Attribute("mixin") is { Length: > 0 } mixins)
+                ApplyMixins(item, mixins);
 
-        foreach (var scripts in element.Children("Scripts"))
-            ReadScripts(scripts, item, chunk);
+            foreach (var scripts in element.Children("Scripts"))
+                ReadScripts(scripts, item, chunk);
 
-        foreach (var (attributeName, value) in ReadAttributes(element))
-            CallScript(item, "OnAttributeChanged", DynValue.NewString(attributeName), value);
+            foreach (var (attributeName, value) in ReadAttributes(element))
+                CallScript(item, "OnAttributeChanged", DynValue.NewString(attributeName), value);
 
-        CallScript(item, "OnLoad");
+            CallScript(item, "OnLoad");
+        }
+        finally
+        {
+            if (initialising is not null)
+                _initialising.Pop();
+        }
+
         return item;
     }
 
@@ -378,6 +392,8 @@ public sealed partial class SimWorld
         var kind = KindOfTag(element.Name.LocalName)!.Value;
         var name = (string?)element.Attribute("name");
         var region = Create(kind, name is null ? null : ExpandName(name, owner), owner, (string?)element.Attribute("inherits"));
+        if (element.Attribute(TemplateExpander.InheritedAttribute) is not null)
+            region.TemplateOwner = owner.TemplateOwner ?? owner;
         region.DrawLayer = (string?)element.Attribute("drawLayer")?.Value.ToUpperInvariant() ?? layer;
         region.Shown = !ReadBool(element, "hidden");
         if (ReadBool(element, "setAllPoints"))

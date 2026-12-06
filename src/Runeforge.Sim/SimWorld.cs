@@ -237,6 +237,27 @@ public sealed partial class SimWorld
 
     internal SimObject? ResolveTable(Table table) => _byTable.GetValueOrDefault(table);
 
+    /// <summary>
+    /// Templated instances whose template scripts are running: objects their scripts create under them belong to the
+    /// template, as the frames the template declares do.
+    /// </summary>
+    private readonly Stack<SimObject> _initialising = new();
+
+    private static bool IsWithin(SimObject? item, SimObject ancestor)
+    {
+        for (var at = item; at is not null; at = at.Parent)
+        {
+            if (at == ancestor)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>The frame or region a Lua value is, or null when it is not one.</summary>
+    public SimObject? ObjectOf(DynValue value) =>
+        value.Type == DataType.Table ? _byTable.GetValueOrDefault(value.Table) : null;
+
     internal SimObject Resolve(DynValue value) =>
         value.Type == DataType.Table && _byTable.TryGetValue(value.Table, out var found)
             ? found
@@ -254,6 +275,8 @@ public sealed partial class SimWorld
         _usedNames.Add(item.UniqueName);
         _byTable[table] = item;
         _objects.Add(item);
+        if (_initialising.TryPeek(out var initialising) && IsWithin(parent, initialising))
+            item.TemplateOwner = initialising;
         if (parent is not null)
         {
             if (item.IsRegion)
