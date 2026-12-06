@@ -36,6 +36,16 @@ internal static class ItemApi
                 DynValue.NewNumber(1), Text(item, "equipLoc"), Text(item, "icon"), DynValue.NewNumber(0));
         });
         Def("GetItemIcon", a => Item(world, EntryOf(a[0])) is { } item ? Text(item, "icon") : DynValue.Nil);
+        Def("SetPortraitToTexture", a =>
+        {
+            if (world.ObjectOf(a[0]) is { Kind: SimKind.Texture } texture)
+            {
+                texture.Texture = a[1].CastToString();
+                world.Touch();
+            }
+
+            return DynValue.Nil;
+        });
         Def("GetSpellInfo", a =>
         {
             var id = a[0].CastToNumber();

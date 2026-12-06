@@ -402,4 +402,28 @@ public class WidgetTests
 
         Assert.Equal("LeftButton", world.GlobalString("LOG"));
     }
+
+    [Fact]
+    public void GetTexCoordReturnsTheEightCornerValuesOfTheClient()
+    {
+        var world = Run("""
+            local t = CreateFrame("Frame"):CreateTexture()
+            t:SetTexCoord(0.25, 0.75, 0.1, 0.9)
+            C = table.concat({ t:GetTexCoord() }, ",")
+            """);
+
+        Assert.Equal("0.25,0.1,0.25,0.9,0.75,0.1,0.75,0.9", world.GlobalString("C"));
+    }
+
+    [Fact]
+    public void SetPortraitToTexturePutsTheFileOnTheTexture()
+    {
+        var world = Run("""
+            local t = CreateFrame("Frame"):CreateTexture()
+            SetPortraitToTexture(t, "Interface\\Icons\\Trade_Engraving")
+            P = t:GetTexture()
+            """);
+
+        Assert.Equal(@"Interface\Icons\Trade_Engraving", world.GlobalString("P"));
+    }
 }

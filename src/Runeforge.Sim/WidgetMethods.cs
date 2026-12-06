@@ -408,7 +408,11 @@ internal sealed class WidgetMethods
             return DynValue.Nil;
         });
         Def(t, "GetTexCoord", (o, _) =>
-            o.TexCoords is { } c ? DynValue.NewTuple(c.Select(Number).ToArray()) : DynValue.NewTuple(Number(0), Number(1), Number(0), Number(1)));
+        {
+            // The client returns the four corners: upper left, lower left, upper right, lower right (x then y each).
+            var (left, right, top, bottom) = o.TexCoords is { Length: 4 } c ? (c[0], c[1], c[2], c[3]) : (0d, 1d, 0d, 1d);
+            return DynValue.NewTuple(Number(left), Number(top), Number(left), Number(bottom), Number(right), Number(top), Number(right), Number(bottom));
+        });
         Def(t, "SetVertexColor", (o, a) => { o.Color = [a.Num(0), a.Num(1), a.Num(2), a.Num(3, 1)]; _world.Touch(); return DynValue.Nil; });
         Def(t, "SetBlendMode", (o, a) => { o.BlendMode = a.Str(0); _world.Touch(); return DynValue.Nil; });
         Def(t, "SetDrawLayer", (o, a) => { o.DrawLayer = a.Str(0) ?? "ARTWORK"; _world.Touch(); return DynValue.Nil; });
