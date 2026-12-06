@@ -1,6 +1,16 @@
-# FrameForge
+# Runeforge
 
-FrameForge is a WoW UI frame layout editor. This repository contains a clean .NET 10 / Avalonia 12 desktop application that replaces the original Electron implementation.
+Runeforge is a desktop editor for designing World of Warcraft 3.3.5a interface panels and exporting them as addons. It is a one-time fork of [FrameForge](https://github.com/Hisha/FrameForge) by Hisha (MIT); see `NOTICE.md`.
+
+Runeforge is a WoW UI frame layout editor. This repository contains a clean .NET 10 / Avalonia 12 desktop application that replaces the original Electron implementation.
+
+## Roadmap
+
+1. **Foundation** (done): the fork, the rename, a verified baseline, a document and command layer with undo and redo (`docs/EDITING.md`), and the project-format additions later work needs.
+2. **Lua exporter**: a project becomes a plain addon (`.toc`, Lua, textures).
+3. **MCP server**: read and edit tools, texture listing, export and PNGs of the canvas or a single layer.
+4. **Widgets and nine-slice**: scroll lists, tabs, edit boxes, model frames and preview states.
+5. **FrameXML exporter**: the second export format on the same model.
 
 ## Current Version
 
@@ -9,11 +19,11 @@ FrameXML hierarchy and state visibility, and independently verified deterministi
 
 ## Architecture
 
-- **FrameForge.Core**: UI-independent model, geometry, hierarchy, anchor resolution, visibility, paint order, viewport transforms, JSON serialization, the generic FrameXML importer, and Native Hunts example.
-- **FrameForge.Desktop**: Avalonia desktop UI with one layered canvas (visual content, debug overlay,
+- **Runeforge.Core**: UI-independent model, geometry, hierarchy, anchor resolution, visibility, paint order, viewport transforms, JSON serialization, the generic FrameXML importer, and Native Hunts example.
+- **Runeforge.Desktop**: Avalonia desktop UI with one layered canvas (visual content, debug overlay,
   selection overlay), frame tree, inspector, diagnostics, and a live smoke self-check.
 
-Dependency direction: `FrameForge.Desktop → FrameForge.Core`.
+Dependency direction: `Runeforge.Desktop → Runeforge.Core`.
 
 ## WoW Coordinate Semantics
 
@@ -58,10 +68,10 @@ the separation between authored design states and imported preview states.
 
 ## FrameXML Import
 
-`Open` accepts a WoW 3.3.5a FrameXML file as well as a FrameForge project; the extension picks
+`Open` accepts a WoW 3.3.5a FrameXML file as well as a Runeforge project; the extension picks
 the reader, so there is no import mode to choose.
 
-Imported XML is **read-only source material**. FrameForge never writes XML, so:
+Imported XML is **read-only source material**. Runeforge never writes XML, so:
 
 - the project keeps no path, and `Save` routes through **Save As** as `.fforge.json`;
 - any `.xml` save target is refused, not silently written;
@@ -110,7 +120,7 @@ XML does not say.
 
 ### Acceptance
 
-`tests/FrameForge.Core.Tests/Fixtures/NativeHuntsFrame.xml` is an unmodified copy of the real
+`tests/Runeforge.Core.Tests/Fixtures/NativeHuntsFrame.xml` is an unmodified copy of the real
 addon file (SHA-256 `42673d3f…a47c0`). The Core tests and the desktop smoke test both run
 against it; the desktop smoke test also imports it from disk and hashes the file afterwards to
 prove it was not modified.
@@ -125,14 +135,14 @@ Editor provenance, composition, groups, locks, and origin filtering are document
 
 The normal stock-art workflow is deliberately short:
 
-1. Open FrameForge.
+1. Open Runeforge.
 2. Select your WoW 3.3.5a build 12340 client once in **WoW Client**.
 3. Open FrameXML.
 4. Choose **Resolve Missing Assets**.
-5. FrameForge stores only the required preview assets, focused XML/Lua definitions, and font in its
+5. Runeforge stores only the required preview assets, focused XML/Lua definitions, and font in its
    machine-local cache.
 
-FrameForge ships **no Blizzard artwork** and never writes to the WoW installation or its MPQs.
+Runeforge ships **no Blizzard artwork** and never writes to the WoW installation or its MPQs.
 The selected client path and extracted preview copies stay on the local machine and are never put
 in `.fforge.json`. Opening and editing still works with no client configured: custom artwork and
 existing cache entries render, while uncached stock artwork/templates/fonts keep honest stand-ins
@@ -144,26 +154,26 @@ extraction troubleshooting. The exact Native Hunts dependency evidence is in
 [docs/NATIVE_HUNTS_TEMPLATE_INVENTORY.md](docs/NATIVE_HUNTS_TEMPLATE_INVENTORY.md).
 
 ```bash
-dotnet restore FrameForge.slnx
-dotnet build FrameForge.slnx
+dotnet restore Runeforge.slnx
+dotnet build Runeforge.slnx
 ```
 
 ## Test
 
 ```bash
-dotnet test FrameForge.slnx
+dotnet test Runeforge.slnx
 ```
 
 ## Run (Desktop)
 
 ```bash
-dotnet run --project src/FrameForge.Desktop/FrameForge.Desktop.csproj
+dotnet run --project src/Runeforge.Desktop/Runeforge.Desktop.csproj
 ```
 
 ## Smoke Test (Headless Validation)
 
 ```bash
-FRAMEFORGE_SMOKE_OUT=/tmp/frameforge-smoke.png dotnet run --project src/FrameForge.Desktop/FrameForge.Desktop.csproj -- --smoke
+FRAMEFORGE_SMOKE_OUT=/tmp/frameforge-smoke.png dotnet run --project src/Runeforge.Desktop/Runeforge.Desktop.csproj -- --smoke
 ```
 
 Returns `0` on SMOKE_PASS. Writes two screenshots: one for the built-in example, and
@@ -175,21 +185,21 @@ Returns `0` on SMOKE_PASS. Writes two screenshots: one for the built-in example,
 bash scripts/publish-linux.sh
 ```
 
-Produces `dist/FrameForge-<version>-linux-x64.zip` (self-contained, no .NET runtime required).
-After extracting the ZIP, run `./FrameForge` directly or install it for the current user:
+Produces `dist/Runeforge-<version>-linux-x64.zip` (self-contained, no .NET runtime required).
+After extracting the ZIP, run `./Runeforge` directly or install it for the current user:
 
 ```bash
 bash install.sh
 ```
 
 The installer requires no sudo. It copies the complete application to
-`$XDG_DATA_HOME/FrameForge-app` (normally `~/.local/share/FrameForge-app`) and writes
+`$XDG_DATA_HOME/Runeforge-app` (normally `~/.local/share/Runeforge-app`) and writes
 `frameforge.desktop` under `$XDG_DATA_HOME/applications`. Running a newer package's installer
-again replaces only the marked application directory and refreshes the launcher. FrameForge
+again replaces only the marked application directory and refreshes the launcher. Runeforge
 settings, its machine-local WoW asset cache, and user projects remain outside that directory and
 are not removed.
 
-To uninstall the application files, remove `FrameForge-app` and
+To uninstall the application files, remove `Runeforge-app` and
 `applications/frameforge.desktop` from the XDG data directory. This intentionally leaves settings,
 caches, extracted assets, and projects intact.
 
@@ -201,12 +211,12 @@ pwsh scripts/publish-win.ps1
 pwsh scripts/publish-win.ps1 -Installer
 ```
 
-Produces `dist/FrameForge-<version>-win-x64.zip` and `dist/FrameForge-Setup-<version>.exe` when the installer is built.
+Produces `dist/Runeforge-<version>-win-x64.zip` and `dist/Runeforge-Setup-<version>.exe` when the installer is built.
 
 ## BLP2 export in v0.3.0
 
 BLP2/DXT5 is now the preferred WoW 3.3.5a texture export from both the desktop **Export** menu
-and `--export-wow335`. FrameForge uses a managed, cross-platform BC3 encoder, generates complete
+and `--export-wow335`. Runeforge uses a managed, cross-platform BC3 encoder, generates complete
 mip chains, and independently validates the BLP2 container and decoded base mip before publishing
 an export. The output is deterministic for the same project and source assets.
 
@@ -253,15 +263,15 @@ git push origin v0.3.0
 ```
 
 GitHub Actions builds, tests, publishes both platforms and creates the release with:
-- `FrameForge-0.3.0-linux-x64.zip`
-- `FrameForge-0.3.0-win-x64.zip`
-- `FrameForge-Setup-0.3.0.exe`
+- `Runeforge-0.3.0-linux-x64.zip`
+- `Runeforge-0.3.0-win-x64.zip`
+- `Runeforge-Setup-0.3.0.exe`
 
 All official releases are **self-contained** and do not require installing the .NET runtime separately.
 
 ## Project Format
 
-`.fforge.json` v1 — see `docs/PROJECT_FORMAT.md`. Native Hunts example: `examples/native-hunts.fforge.json`.
+`.fforge.json` v1 — see `docs/PROJECT_FORMAT.md`. Native Hunts example: `examples/native-hunts.runeforge.json`.
 
 ## Opening Files
 

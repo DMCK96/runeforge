@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-FrameForge itself is licensed under the MIT License in `LICENSE`. Its self-contained desktop
+Runeforge itself is licensed under the MIT License in `LICENSE`. Its self-contained desktop
 distribution includes the following managed dependencies for texture compression and read-only
 MPQ access.
 
@@ -17,7 +17,7 @@ licensed under the MIT License.
 
 Copyright Nick Aceves, Boris Gerretzen, and contributors.
 
-Licensed under the Apache License, Version 2.0. FrameForge distributions include the full terms at
+Licensed under the Apache License, Version 2.0. Runeforge distributions include the full terms at
 `third_party/Nmpq.Standard-LICENSE.txt`; upstream source and notice information is at
 <https://github.com/BorisGerretzen/nmpq>.
 
@@ -50,5 +50,5 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FO
 DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
 OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-These libraries are used as packaged NuGet binaries. FrameForge does not copy their source code,
+These libraries are used as packaged NuGet binaries. Runeforge does not copy their source code,
 and does not bundle or require StormLib, `smpq`, or MPQEditor.

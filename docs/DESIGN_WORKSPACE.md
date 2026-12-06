@@ -1,6 +1,6 @@
 # Design workspace
 
-FrameForge has two presentations of one project and one renderer.
+Runeforge has two presentations of one project and one renderer.
 
 - **DESIGN** is the default. It emphasizes friendly object names, canvas geometry, visibility,
   locks, and state membership. Anonymous textures use an identifiable asset filename when possible;
@@ -35,13 +35,13 @@ horizontal alignment. Size, color, outline, shadow, and alignment may be overrid
 changing the client definition; Reset returns them to the selected preset. Copy/Paste Text Style
 copies only this presentation data, never text, Name, geometry, anchors, or state membership.
 
-Only client-backed WoW styles are in scope. FrameForge stores style names and overrides but never
+Only client-backed WoW styles are in scope. Runeforge stores style names and overrides but never
 bundles Blizzard font files. Project-owned custom fonts and content export remain future work.
 
 ## Dungeon Finder starting framework
 
 `New → Blizzard UI → Dungeon Finder / LFD` requires a validated local WoW 3.3.5a build 12340 client.
-FrameForge materializes only requested resources into its existing machine-local managed cache,
+Runeforge materializes only requested resources into its existing machine-local managed cache,
 imports cached `Interface/FrameXML/LFDFrame.xml` without executing Lua, and resolves referenced art
 through the same client provider. No Blizzard resource is copied into the repository, project, or
 release package.

@@ -1,6 +1,6 @@
 # The Open dialog and its file-type filters
 
-## What FrameForge sends
+## What Runeforge sends
 
 `MainWindow.OnOpenClick` calls `IStorageProvider.OpenFilePickerAsync` with the filters declared
 by `ProjectCodec.OpenDialogFilters`, in that exact order:
@@ -8,7 +8,7 @@ by `ProjectCodec.OpenDialogFilters`, in that exact order:
 | # | Label | Globs |
 |---|-------|-------|
 | 0 | `All Supported Files` | `*.fforge.json`, `*.xml` |
-| 1 | `FrameForge Projects (*.fforge.json)` | `*.fforge.json` |
+| 1 | `Runeforge Projects (*.fforge.json)` | `*.fforge.json` |
 | 2 | `WoW FrameXML (*.xml)` | `*.xml` |
 | 3 | `All Files (*)` | `*.*` |
 
@@ -55,7 +55,7 @@ and then the dialog belongs to a remote backend. Consequences:
 The observable symptom is that on some portal backends changing the combo leaves the file list
 unchanged until the directory is re-entered or the dialog is otherwise nudged.
 
-### What this means for FrameForge
+### What this means for Runeforge
 
 This is a platform limitation, not a defect in the filter definitions, and it is why the fix is
 to make the *default* filter match both formats rather than to try to drive the combo. After the
@@ -66,7 +66,7 @@ Two further observations from reading the wire traffic, recorded so they are not
 
 * Avalonia sends an **empty MIME type** beside every glob (`("", "*.xml")`). That is legal per
   the portal specification, which permits matching on either half of the pair, and it is what
-  backends that prefer the glob expect. FrameForge does not supply explicit MIME types: doing so
+  backends that prefer the glob expect. Runeforge does not supply explicit MIME types: doing so
   could narrow matching on backends that prefer the MIME half, and the benefit could not be
   verified without driving the dialog interactively.
 * Avalonia does not send the optional `current_filter` option, so the backend preselects the

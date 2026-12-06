@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RID="linux-x64"
 DIST="$ROOT/dist"
-PROJECT="$ROOT/src/FrameForge.Desktop/FrameForge.Desktop.csproj"
+PROJECT="$ROOT/src/Runeforge.Desktop/Runeforge.Desktop.csproj"
 ICON_PNG="$ROOT/assets/branding/frameforge-icon.png"
 command -v dotnet >/dev/null 2>&1 || {
     echo "ERROR: dotnet was not found in PATH." >&2
@@ -49,12 +49,12 @@ validate_png_icon() {
 
 validate_png_icon "$ICON_PNG"
 
-VERSION="${FRAMEFORGE_VERSION:-$(dotnet msbuild "$PROJECT" -getProperty:Version)}"
+VERSION="${RUNEFORGE_VERSION:-$(dotnet msbuild "$PROJECT" -getProperty:Version)}"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.+-][A-Za-z0-9.-]+)?$ ]] || { echo "Invalid project version: $VERSION" >&2; exit 1; }
-PACKAGE_DIR="$DIST/FrameForge-$VERSION-$RID"
-ARCHIVE="$DIST/FrameForge-$VERSION-$RID.zip"
+PACKAGE_DIR="$DIST/Runeforge-$VERSION-$RID"
+ARCHIVE="$DIST/Runeforge-$VERSION-$RID.zip"
 
-echo "Publishing FrameForge $VERSION for $RID..."
+echo "Publishing Runeforge $VERSION for $RID..."
 rm -rf "$PACKAGE_DIR" "$ARCHIVE"
 mkdir -p "$PACKAGE_DIR"
 
@@ -64,14 +64,14 @@ dotnet publish "$PROJECT" \
     --self-contained true \
     -o "$PACKAGE_DIR"
 
-# Main executable name matches project (FrameForge.Desktop produces FrameForge.Desktop; rename to FrameForge for usability)
-if [[ -f "$PACKAGE_DIR/FrameForge.Desktop" ]]; then
-    mv "$PACKAGE_DIR/FrameForge.Desktop" "$PACKAGE_DIR/FrameForge"
-elif [[ -f "$PACKAGE_DIR/FrameForge.Desktop.bin" ]]; then
-    mv "$PACKAGE_DIR/FrameForge.Desktop.bin" "$PACKAGE_DIR/FrameForge.bin"
-    mv "$PACKAGE_DIR/FrameForge.Desktop" "$PACKAGE_DIR/FrameForge" 2>/dev/null || true
+# Main executable name matches project (Runeforge.Desktop produces Runeforge.Desktop; rename to Runeforge for usability)
+if [[ -f "$PACKAGE_DIR/Runeforge.Desktop" ]]; then
+    mv "$PACKAGE_DIR/Runeforge.Desktop" "$PACKAGE_DIR/Runeforge"
+elif [[ -f "$PACKAGE_DIR/Runeforge.Desktop.bin" ]]; then
+    mv "$PACKAGE_DIR/Runeforge.Desktop.bin" "$PACKAGE_DIR/Runeforge.bin"
+    mv "$PACKAGE_DIR/Runeforge.Desktop" "$PACKAGE_DIR/Runeforge" 2>/dev/null || true
 fi
-chmod +x "$PACKAGE_DIR/FrameForge" "$PACKAGE_DIR/FrameForge.bin" 2>/dev/null || true
+chmod +x "$PACKAGE_DIR/Runeforge" "$PACKAGE_DIR/Runeforge.bin" 2>/dev/null || true
 
 cp "$ROOT/README.md" "$PACKAGE_DIR/README.md" 2>/dev/null || true
 cp "$ROOT/LICENSE" "$PACKAGE_DIR/LICENSE" 2>/dev/null || true
@@ -80,7 +80,7 @@ mkdir -p "$PACKAGE_DIR/third_party"
 cp "$ROOT/third_party/Nmpq.Standard-LICENSE.txt" "$PACKAGE_DIR/third_party/Nmpq.Standard-LICENSE.txt"
 cp "$ICON_PNG" "$PACKAGE_DIR/frameforge-icon.png"
 cp "$ROOT/scripts/install-linux.sh" "$PACKAGE_DIR/install.sh"
-chmod +x "$PACKAGE_DIR/FrameForge" "$PACKAGE_DIR/install.sh"
+chmod +x "$PACKAGE_DIR/Runeforge" "$PACKAGE_DIR/install.sh"
 
 # Remove development-only files
 find "$PACKAGE_DIR" -type f \( -name '*.pdb' -o -name '*.Development.json' \) -delete
@@ -93,8 +93,8 @@ find "$PACKAGE_DIR" -type f \( -name '*.pdb' -o -name '*.Development.json' \) -d
     echo "ERROR: install.sh is not executable in the Linux release payload." >&2
     exit 1
 }
-[[ -x "$PACKAGE_DIR/FrameForge" ]] || {
-    echo "ERROR: FrameForge is not executable in the Linux release payload." >&2
+[[ -x "$PACKAGE_DIR/Runeforge" ]] || {
+    echo "ERROR: Runeforge is not executable in the Linux release payload." >&2
     exit 1
 }
 
@@ -117,4 +117,4 @@ rm -rf "$PACKAGE_DIR"
 
 echo "Created $ARCHIVE"
 ls -lh "$ARCHIVE"
-echo "Extract and run ./FrameForge, or bash install.sh for a per-user application-menu installation."
+echo "Extract and run ./Runeforge, or bash install.sh for a per-user application-menu installation."

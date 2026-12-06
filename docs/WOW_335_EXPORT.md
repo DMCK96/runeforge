@@ -1,6 +1,6 @@
 # WoW 3.3.5a export
 
-FrameForge exports DESIGN presentation as a deterministic package for World of Warcraft
+Runeforge exports DESIGN presentation as a deterministic package for World of Warcraft
 3.3.5a build 12340. It does not generate Lua behavior, execute Lua, modify imported XML, or
 package Blizzard-owned content.
 
@@ -9,7 +9,7 @@ package Blizzard-owned content.
 `Project` is first translated into a validated, UI-independent `WowExportModel`. The model is
 then written as:
 
-- `FrameForgeLayout.xml`: build-12340 FrameXML presentation.
+- `RuneforgeLayout.xml`: build-12340 FrameXML presentation.
 - `frameforge-manifest.json`: versioned state and runtime-binding contract.
 - `assets-manifest.json`: project artwork conversion/packaging contract.
 - `export-report.txt`: deterministic diagnostics and importer self-check result.
@@ -19,7 +19,7 @@ Desktop exposes preferred **WoW 3.3.5a — BLP2/DXT5…**, the same encoder with
 preserved, and **Legacy TGA…** under **Export**. Automation uses:
 
 ```text
-FrameForge --export-wow335 <project.fforge.json> <directory> \
+Runeforge --export-wow335 <project.fforge.json> <directory> \
   [--texture-format blp2|tga] [--preserve-source-resolution]
 ```
 
@@ -48,13 +48,13 @@ replaced with underscores, leading digits are protected, and collisions receive 
 suffixes in authored order. The manifest records the internal-to-runtime mapping and object type.
 
 An empty state membership means `allStates: true`. Each authored state has explicit `show` and
-`hide` arrays, so later addon code can implement `ApplyState(name)` without FrameForge knowing
+`hide` arrays, so later addon code can implement `ApplyState(name)` without Runeforge knowing
 anything about a particular module's behavior or data sources. For Texture and FontString
 regions, those arrays address the generated owning frame; `visibilityRuntimeId` records that
 owner separately from the region's `runtimeId` used for text/value updates.
 
 Runtime values are opt-in DESIGN metadata on FontString and StatusBar objects. **Runtime value**
-must be enabled and a semantic **Binding Key** supplied; FrameForge never infers a binding from
+must be enabled and a semantic **Binding Key** supplied; Runeforge never infers a binding from
 blank text, object type, editor identity, or display name. Keys use dot-separated lowerCamel
 identifiers such as `hunt.targetName`. The manifest emits `runtimeBinding`, `valueType`, and
 `operation` only for explicitly bound objects (`string` / `SetText` for FontString,
@@ -101,11 +101,11 @@ Stock textures such as `Interface\TargetingFrame\UI-StatusBar` remain logical cl
 Project-owned PNG, TGA, and BLP inputs are copied unchanged into the export's `assets/` directory.
 PNG inputs preferably produce BLP2 type-1 textures using DXT compression, eight-bit alpha,
 DXT5/BC3 alpha encoding 7, and a complete mip chain. `BCnEncoder.Net` performs only BC3 block
-compression. FrameForge writes and verifies the BLP2 container, every mip offset and length, file
+compression. Runeforge writes and verifies the BLP2 container, every mip offset and length, file
 bounds, and an independent base-mip decode. Legacy export still writes deterministic,
 uncompressed TGA type 2: 32-bit BGRA, eight alpha bits, and top-left origin.
 
-BLP preparation uses a conservative usage-based policy. For every shared PNG, FrameForge inspects
+BLP preparation uses a conservative usage-based policy. For every shared PNG, Runeforge inspects
 all consumers, their exported rectangles, and each rectangular crop. It chooses enough source
 pixels for two texels per largest displayed UI pixel, preserves the source aspect ratio, never
 upscales, and uses the largest requirement across consumers. The prepared image is resampled with
@@ -131,7 +131,7 @@ incorrect mip lengths or offsets, out-of-bounds payloads, trailing payload bytes
 decode results outside conservative lossy-error limits block publication.
 
 Each manifest entry retains the package-relative source, source SHA-256, original project
-reference(s), logical `Interface\FrameForge\...` identity, and packaging target. Converted PNG
+reference(s), logical `Interface\Runeforge\...` identity, and packaging target. Converted PNG
 entries additionally record `generatedFile`, `generatedContentSha256`, `generatedFormat`, image
 dimensions, and the exact `.blp` or `.tga` `requiredMpqDestination`. `sourceWidth` and
 `sourceHeight` describe the PNG; `preparedWidth` and `preparedHeight` describe the usage-sized
@@ -142,7 +142,7 @@ Same-name files with different content receive deterministic hash suffixes inste
 each other. Existing project-owned TGA and BLP inputs retain their prior source-packaging behavior.
 
 Re-export replaces the four root contract files and its declared source and generated texture
-files. It removes a stale file only when the previous version-2 FrameForge asset manifest proves
+files. It removes a stale file only when the previous version-2 Runeforge asset manifest proves
 ownership of that exact path; unrelated files in the selected directory are preserved. A
 conflicting unowned file blocks the export rather than being overwritten. PNG conversion occurs in
 the staging directory, so conversion or validation failure leaves a previous successful package
@@ -151,12 +151,12 @@ unchanged.
 ## Content Manager integration
 
 Generated XML keeps extensionless logical references such as
-`Interface\FrameForge\Dungeon_Finder_UI\hunt_header`; the MPQ destination recorded by the asset
+`Interface\Runeforge\Dungeon_Finder_UI\hunt_header`; the MPQ destination recorded by the asset
 manifest supplies the matching `.blp` or `.tga` file. Existing explicit EPF `content` entries can
 therefore package BLP output without a Content Manager change.
 
 Content Manager's optional `frameForgeWowUi` ingestion currently consumes the version-2 source-PNG
-contract and performs its own PNG-to-TGA conversion. It does not ingest FrameForge's generated BLP
+contract and performs its own PNG-to-TGA conversion. It does not ingest Runeforge's generated BLP
 payload. A BLP-based EPF must declare the generated `.blp` files as ordinary explicit content until
 that separate component deliberately adds BLP ingestion. Do not include both generated TGA and BLP
 destinations for the same logical texture in one test package.

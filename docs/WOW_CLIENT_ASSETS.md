@@ -1,7 +1,7 @@
 # Local WoW Client Assets
 
-FrameForge can read required stock Interface textures and a focused set of stock UI definitions and
-fonts from a user-owned World of Warcraft 3.3.5a client. FrameForge distributes no Blizzard
+Runeforge can read required stock Interface textures and a focused set of stock UI definitions and
+fonts from a user-owned World of Warcraft 3.3.5a client. Runeforge distributes no Blizzard
 content, never changes the client or its MPQs, and does not place extracted files in projects or
 releases.
 
@@ -9,7 +9,7 @@ releases.
 
 1. Expand **WoW Client**, choose **Browse**, and select the directory containing `Wow.exe` and
    `Data`.
-2. FrameForge validates exactly WoW 3.3.5a build 12340 and detects one locale.
+2. Runeforge validates exactly WoW 3.3.5a build 12340 and detects one locale.
 3. Open FrameXML. Project-owned artwork resolves relative to the project file, and logical
    `Interface/...` references resolve from the managed cache.
 4. Unresolved stock references are now resolved automatically: a normal Preview/DESIGN render of a
@@ -18,7 +18,7 @@ releases.
    a manual batch/extraction-and-reindex command (and reports provenance), but is not required for
    everyday rendering.
 5. Use **Revalidate**, **Clear**, or **Clear Stock Cache** to refresh the client state, forget the
-   selection, or remove only FrameForge-owned cached stock files.
+   selection, or remove only Runeforge-owned cached stock files.
 
 Client configuration is optional. With no valid client, custom artwork and existing cached stock
 art, definitions, and fonts continue to render; uncached stock references use explicit stand-ins
@@ -27,7 +27,7 @@ and diagnostics. FrameXML import never depends on client configuration and works
 ## Validation and locale discovery
 
 A plausible client must have `Wow.exe`, `Data`, and one locale directory containing its matching
-`locale-<locale>.MPQ`. FrameForge reads the executable's UTF-16 `FileVersion` resource directly,
+`locale-<locale>.MPQ`. Runeforge reads the executable's UTF-16 `FileVersion` resource directly,
 without Windows APIs, so a Windows installation can be validated on Linux. Only version
 `3.3.5.12340` is supported. Other readable versions are reported as unsupported rather than used.
 
@@ -57,7 +57,7 @@ uses two pure-managed, read-only paths:
 
 - `Nmpq.Standard` reads the official WotLK version-1 archives used by the acceptance client.
 - `War3Net.IO.Mpq` is a fallback when Nmpq rejects a classic version-0 archive, including local
-  custom patch archives. It is not used as an editor and FrameForge exposes no MPQ write operation.
+  custom patch archives. It is not used as an editor and Runeforge exposes no MPQ write operation.
 
 Real-client probes showed Nmpq reading the three required official entries byte-identically, while
 War3Net alone found those encrypted/sectorized entries but could not decode them. Conversely,
@@ -69,31 +69,31 @@ Native StormLib was also evaluated: it is mature and works in mod-content-manage
 platform-specific binaries, native loading/error handling, and RID-specific license/package work.
 Reusing mod-content-manager would copy that native integration rather than provide a reusable .NET
 component. `smpq`, MPQEditor, and old native-wrapper packages were rejected as production
-dependencies. FrameForge's managed approach packages the same way on Linux x64 and Windows x64.
+dependencies. Runeforge's managed approach packages the same way on Linux x64 and Windows x64.
 
 See `THIRD_PARTY_NOTICES.md` for licenses and upstream attribution. Nmpq.Standard is Apache-2.0;
-War3Net and SharpZipLib are MIT. No third-party source was copied into FrameForge.
+War3Net and SharpZipLib are MIT. No third-party source was copied into Runeforge.
 
 ## Local storage and precedence
 
 The selected client path is stored in the platform application-settings directory:
 
-- Linux: `$XDG_CONFIG_HOME/FrameForge/settings.json`, normally
-  `~/.config/FrameForge/settings.json`;
-- Windows: `%APPDATA%\FrameForge\settings.json`.
+- Linux: `$XDG_CONFIG_HOME/Runeforge/settings.json`, normally
+  `~/.config/Runeforge/settings.json`;
+- Windows: `%APPDATA%\Runeforge\settings.json`.
 
 The managed cache uses the platform local-application-data directory:
 
-- Linux: `$XDG_DATA_HOME/FrameForge/assets/wow-3.3.5a-12340`, normally
-  `~/.local/share/FrameForge/assets/wow-3.3.5a-12340`;
-- Windows: `%LOCALAPPDATA%\FrameForge\assets\wow-3.3.5a-12340`.
+- Linux: `$XDG_DATA_HOME/Runeforge/assets/wow-3.3.5a-12340`, normally
+  `~/.local/share/Runeforge/assets/wow-3.3.5a-12340`;
+- Windows: `%LOCALAPPDATA%\Runeforge\assets\wow-3.3.5a-12340`.
 
 These are local state, not portable project data. Resolution order:
 
 1. project-owned artwork (`designAsset` / BarTexture with a project-relative path),
    resolved relative to the directory containing the `.fforge.json`, never shadowed;
 2. logical WoW references (`Interface/...`, `Fonts/...`) resolved from the
-   FrameForge-managed stock cache;
+   Runeforge-managed stock cache;
 3. on a managed-cache miss, normal rendering automatically materializes the reference
    through the configured build-12340 client (the same safe extractor as **Resolve
    Missing Assets**, invoked without a button press);
@@ -112,7 +112,7 @@ needed only for the explicitly requested local client font; unrelated roots rema
 traversal (`.`/`..`), empty segments, malformed/doubled separators, and cache escapes are rejected.
 Archive lookup is case-insensitive and extensionless references try `.tga`, `.blp`, then `.png`.
 
-For each request, FrameForge locates the effective archive entry, requires nonempty bytes, writes a
+For each request, Runeforge locates the effective archive entry, requires nonempty bytes, writes a
 temporary file, flushes it, and atomically moves it into the owned cache while rejecting symlink
 escapes. The MPQ is opened for reading only. A machine-local provenance manifest records the
 requested reference, client/build, locale, source MPQ, size, SHA-256, time, and cache path. The
@@ -128,7 +128,7 @@ effective geometry to a transient project clone, and preserves the imported proj
 values unchanged. Reloading or clearing the managed cache invalidates the index.
 
 The locally cached TrueType font is registered with Avalonia at runtime and measured with Skia. If
-registration is unavailable, FrameForge retains the authoritative nominal metrics and reports that
+registration is unavailable, Runeforge retains the authoritative nominal metrics and reports that
 the host fallback is being used; it does not claim pixel-perfect fidelity. Inspector lines identify
 the stock definition and inheritance chain behind effective values.
 
@@ -137,7 +137,7 @@ runtime text, dynamic icons, and selected/disabled tab state remain explicit bou
 `NATIVE_HUNTS_TEMPLATE_INVENTORY.md` for exact files, archive origins, and supported properties.
 
 **Clear Stock Cache** refuses a symlink cache root and removes only the build-specific directory
-owned by FrameForge. It never deletes the selected client, an MPQ, manual root, or project file.
+owned by Runeforge. It never deletes the selected client, an MPQ, manual root, or project file.
 
 ## Advanced manual fallback
 
@@ -152,5 +152,5 @@ smpq -x /path/to/WoW/Data/enUS/patch-enUS-2.MPQ \
   'Interface/LFGFrame/UI-LFG-FRAME.blp'
 ```
 
-Command syntax varies by `smpq` version. This is troubleshooting only: FrameForge never invokes or
+Command syntax varies by `smpq` version. This is troubleshooting only: Runeforge never invokes or
 packages `smpq`, and ordinary users do not need it.

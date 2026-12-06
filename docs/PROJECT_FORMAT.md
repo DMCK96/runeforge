@@ -1,4 +1,4 @@
-# FrameForge Project Format
+# Runeforge Project Format
 
 `.fforge.json`, format version **1**.
 
@@ -11,8 +11,8 @@ Groups and locks have no WoW runtime meaning and never alter the imported hierar
 New keys are **additive and optional**. A reader that does not know a key ignores it, and a writer
 omits every key that holds its default. Two consequences are enforced by tests:
 
-- `examples/native-hunts.fforge.json` stays byte-identical across releases that add keys.
-- A file written by an older FrameForge still loads, and re-saving it does not invent keys.
+- `examples/native-hunts.runeforge.json` stays byte-identical across releases that add keys.
+- A file written by an older Runeforge still loads, and re-saving it does not invent keys.
 
 ## Top level
 
@@ -34,7 +34,7 @@ omits every key that holds its default. Two consequences are enforced by tests:
 | `screen` | object | Pixel size the layout was authored against. |
 | `frames` | array | Flat list; `parent` expresses the hierarchy. |
 | `source` | object? | Present only when the project was imported from an external file. |
-| `editor` | object? | Optional logical groups and locks; FrameForge-only metadata. |
+| `editor` | object? | Optional logical groups and locks; Runeforge-only metadata. |
 
 ## Frames
 
@@ -73,7 +73,7 @@ both WoW and a human being refer to a frame.
 ### Optional import keys
 
 These appear only on frames that came from an imported FrameXML file. They are what lets the editor
-say *where a widget came from* instead of implying FrameForge invented it.
+say *where a widget came from* instead of implying Runeforge invented it.
 
 | Key | Type | Meaning |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ say *where a widget came from* instead of implying FrameForge invented it.
 | `sourceName` | string | The name exactly as written in the source, before `$parent` expansion. |
 | `anonymous` | bool | `true` when the source element had no name. |
 | `inherits` | string | The `inherits` template name, retained **unresolved**. |
-| `placeholder` | bool | `true` for a stand-in FrameForge synthesized for a frame the file references but does not define. |
+| `placeholder` | bool | `true` for a stand-in Runeforge synthesized for a frame the file references but does not define. |
 | `sourceLocation` | object | One-based parser-reported `line` and `column` of the declaring XML element. |
 
 `extraAnchors` entries use the same shape as the primary anchor minus `point`'s redundancy:
@@ -115,7 +115,7 @@ displayed rather than silently dropped or optimistically rewritten.
 | `referencePath` | string? | Where the source lived, relative to the project file when known. **Display only.** |
 | `readOnly` | bool | `true` when the source must never be written. |
 
-`referencePath` is provenance, not a required project dependency. FrameForge opportunistically uses
+`referencePath` is provenance, not a required project dependency. Runeforge opportunistically uses
 it to find source-relative artwork when the original XML still exists; the saved project still opens
 and uses texture fallbacks when it has been moved or deleted. When the project file is written, an
 absolute source reference is made relative to the project, falling back to just the file name, so no
@@ -200,6 +200,6 @@ Changing this list never rewrites source hierarchy, strata, levels, or FrameXML 
 ## FrameXML is never a save target
 
 A project imported from XML carries no path, so `Save` has nothing to overwrite and routes through
-**Save As**. On top of that, any `.xml` save target is refused outright: FrameForge does not write
+**Save As**. On top of that, any `.xml` save target is refused outright: Runeforge does not write
 XML at all, and silently converting an addon's FrameXML into JSON would be the worst possible
 outcome. `ProjectCodec.CanSaveTo` is the single place that decision lives.

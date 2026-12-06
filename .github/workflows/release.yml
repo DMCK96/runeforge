@@ -44,26 +44,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source_version="$(dotnet msbuild src/FrameForge.Desktop/FrameForge.Desktop.csproj -getProperty:Version)"
+          source_version="$(dotnet msbuild src/Runeforge.Desktop/Runeforge.Desktop.csproj -getProperty:Version)"
           if [[ "$source_version" != "${{ needs.validate-tag.outputs.version }}" ]]; then
             echo "ERROR: source version ${source_version} does not match tag version ${{ needs.validate-tag.outputs.version }}." >&2
             exit 1
           fi
 
       - name: Restore
-        run: dotnet restore FrameForge.slnx
+        run: dotnet restore Runeforge.slnx
 
       - name: Build
-        run: dotnet build FrameForge.slnx -c Release --no-restore -p:Version=${{ needs.validate-tag.outputs.version }}
+        run: dotnet build Runeforge.slnx -c Release --no-restore -p:Version=${{ needs.validate-tag.outputs.version }}
 
       - name: Test
-        run: dotnet test FrameForge.slnx -c Release --no-build -p:Version=${{ needs.validate-tag.outputs.version }}
+        run: dotnet test Runeforge.slnx -c Release --no-build -p:Version=${{ needs.validate-tag.outputs.version }}
 
       - name: Install Xvfb
         run: sudo apt-get update && sudo apt-get install -y xvfb
 
       - name: Source smoke test
-        run: xvfb-run -a dotnet run --project src/FrameForge.Desktop/FrameForge.Desktop.csproj -c Release --no-build -p:Version=${{ needs.validate-tag.outputs.version }} -- --smoke
+        run: xvfb-run -a dotnet run --project src/Runeforge.Desktop/Runeforge.Desktop.csproj -c Release --no-build -p:Version=${{ needs.validate-tag.outputs.version }} -- --smoke
 
   build-linux:
     needs:
@@ -88,19 +88,19 @@ jobs:
 
       - name: Build Linux release package
         env:
-          FRAMEFORGE_VERSION: ${{ needs.validate-tag.outputs.version }}
+          RUNEFORGE_VERSION: ${{ needs.validate-tag.outputs.version }}
         run: bash ./scripts/publish-linux.sh
 
       - name: Verify Linux artifact
         env:
           VERSION: ${{ needs.validate-tag.outputs.version }}
-        run: test -f "dist/FrameForge-${VERSION}-linux-x64.zip"
+        run: test -f "dist/Runeforge-${VERSION}-linux-x64.zip"
 
       - name: Upload Linux release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FrameForge-Linux-${{ needs.validate-tag.outputs.version }}
-          path: dist/FrameForge-${{ needs.validate-tag.outputs.version }}-linux-x64.zip
+          name: Runeforge-Linux-${{ needs.validate-tag.outputs.version }}
+          path: dist/Runeforge-${{ needs.validate-tag.outputs.version }}-linux-x64.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -134,8 +134,8 @@ jobs:
           VERSION: ${{ needs.validate-tag.outputs.version }}
         run: |
           $Expected = @(
-            "dist/FrameForge-$env:VERSION-win-x64.zip",
-            "dist/FrameForge-Setup-$env:VERSION.exe"
+            "dist/Runeforge-$env:VERSION-win-x64.zip",
+            "dist/Runeforge-Setup-$env:VERSION.exe"
           )
           foreach ($Path in $Expected) {
             if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
@@ -146,10 +146,10 @@ jobs:
       - name: Upload Windows release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: FrameForge-Windows-${{ needs.validate-tag.outputs.version }}
+          name: Runeforge-Windows-${{ needs.validate-tag.outputs.version }}
           path: |
-            dist/FrameForge-${{ needs.validate-tag.outputs.version }}-win-x64.zip
-            dist/FrameForge-Setup-${{ needs.validate-tag.outputs.version }}.exe
+            dist/Runeforge-${{ needs.validate-tag.outputs.version }}-win-x64.zip
+            dist/Runeforge-Setup-${{ needs.validate-tag.outputs.version }}.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -170,13 +170,13 @@ jobs:
       - name: Download Linux artifact
         uses: actions/download-artifact@v4
         with:
-          name: FrameForge-Linux-${{ needs.validate-tag.outputs.version }}
+          name: Runeforge-Linux-${{ needs.validate-tag.outputs.version }}
           path: release-assets
 
       - name: Download Windows artifacts
         uses: actions/download-artifact@v4
         with:
-          name: FrameForge-Windows-${{ needs.validate-tag.outputs.version }}
+          name: Runeforge-Windows-${{ needs.validate-tag.outputs.version }}
           path: release-assets
 
       - name: Verify exact release asset set
@@ -186,9 +186,9 @@ jobs:
         run: |
           set -euo pipefail
           expected=(
-            "FrameForge-${VERSION}-linux-x64.zip"
-            "FrameForge-${VERSION}-win-x64.zip"
-            "FrameForge-Setup-${VERSION}.exe"
+            "Runeforge-${VERSION}-linux-x64.zip"
+            "Runeforge-${VERSION}-win-x64.zip"
+            "Runeforge-Setup-${VERSION}.exe"
           )
           mapfile -t actual < <(find release-assets -maxdepth 1 -type f -printf '%f\n' | sort)
           mapfile -t wanted < <(printf '%s\n' "${expected[@]}" | sort)
@@ -207,10 +207,10 @@ jobs:
           VERSION: ${{ needs.validate-tag.outputs.version }}
         run: |
           gh release create "$TAG" \
-            "release-assets/FrameForge-${VERSION}-linux-x64.zip" \
-            "release-assets/FrameForge-${VERSION}-win-x64.zip" \
-            "release-assets/FrameForge-Setup-${VERSION}.exe" \
-            --title "FrameForge v${VERSION} — Native BLP2 Export" \
+            "release-assets/Runeforge-${VERSION}-linux-x64.zip" \
+            "release-assets/Runeforge-${VERSION}-win-x64.zip" \
+            "release-assets/Runeforge-Setup-${VERSION}.exe" \
+            --title "Runeforge v${VERSION} — Native BLP2 Export" \
             --notes-file RELEASE_NOTES.md \
             --verify-tag
             

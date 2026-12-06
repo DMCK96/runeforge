@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Runeforge.Core/Runeforge.Core.csproj" />
+    <Project Path="src/Runeforge.Desktop/Runeforge.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Runeforge.Core.Tests/Runeforge.Core.Tests.csproj" />
+    <Project Path="tests/Runeforge.Desktop.Tests/Runeforge.Desktop.Tests.csproj" />
+  </Folder>
+</Solution>
