@@ -125,6 +125,9 @@ public sealed class SimObject
 
     public bool Enabled { get; internal set; } = true;
 
+    /// <summary>A button's visual state: NORMAL, or PUSHED while held.</summary>
+    public string ButtonState { get; internal set; } = "NORMAL";
+
     public double Min { get; internal set; }
 
     public double Max { get; internal set; } = 1;

@@ -426,4 +426,18 @@ public class WidgetTests
 
         Assert.Equal(@"Interface\Icons\Trade_Engraving", world.GlobalString("P"));
     }
+
+    [Fact]
+    public void AButtonStartsNormalAndKeepsTheStateItIsGiven()
+    {
+        var world = Run("""
+            local b = CreateFrame("Button")
+            A = b:GetButtonState()
+            b:SetButtonState("PUSHED")
+            B = b:GetButtonState()
+            """);
+
+        Assert.Equal("NORMAL", world.GlobalString("A"));
+        Assert.Equal("PUSHED", world.GlobalString("B"));
+    }
 }
