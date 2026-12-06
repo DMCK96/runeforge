@@ -16,4 +16,4 @@ Recorded 2026-12-06 on the machine that builds Runeforge. Numbers come from the 
 
 ## After the foundation
 
-Recorded 2026-12-06 at the end of the foundation work: `dotnet build Runeforge.slnx -c Release -m:2` has 0 warnings; `Runeforge.Core.Tests` 548 passed (from 357); `Runeforge.Desktop.Tests` 246 passed (from 219); the smoke test passes (`SMOKE_PASS`).
+Recorded 2026-12-06 at the end of the foundation work: `dotnet build Runeforge.slnx -c Release -m:2` has 0 warnings; `Runeforge.Core.Tests` 560 passed (from 357); `Runeforge.Desktop.Tests` 248 passed (from 219); the smoke test passes (`SMOKE_PASS`).

@@ -82,7 +82,7 @@ public class LuaAddonFilesTests
         Assert.StartsWith(existing.TrimEnd('\n'), merged, StringComparison.Ordinal);
         Assert.Contains("print(\"mine\")", merged);
         Assert.Equal(1, Count(merged, "NS.Hooks.Open"));
-        Assert.Equal(1, Count(merged, "function NS.Hooks.Close(frame)"));
+        Assert.Equal(1, Count(merged, "NS.Hooks.Close = NS.Hooks.Close or function(frame)"));
         Assert.Equal(merged, LuaAddonExporter.MergeHooks(merged, package));
     }
 
@@ -126,7 +126,7 @@ public class LuaAddonFilesTests
 
             var after = File.ReadAllText(hooksPath);
             Assert.StartsWith(edited.TrimEnd('\n'), after, StringComparison.Ordinal);
-            Assert.Contains("function NS.Hooks.Close(frame)", after);
+            Assert.Contains("NS.Hooks.Close = NS.Hooks.Close or function(frame)", after);
         }
         finally
         {

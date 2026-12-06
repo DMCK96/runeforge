@@ -60,7 +60,7 @@ public sealed class GameUiCatalogTests : IDisposable
     }
 
     [Fact]
-    public void RootArchivesLoadBeforeSubfolderArchivesAndLaterOnesOverride()
+    public void RootThenLocaleThenOtherFoldersAndLaterOnesOverride()
     {
         Touch("Data/common.MPQ");
         Touch("Data/patch-2.MPQ");
@@ -78,8 +78,8 @@ public sealed class GameUiCatalogTests : IDisposable
         var order = GameUiCatalog.DiscoverArchives(_root).Select(p => Path.GetFileName(p)!).ToArray();
         var entry = Assert.Single(GameUiCatalog.Scan(_root, archives));
 
-        Assert.Equal(["common.MPQ", "patch-2.MPQ", "patch-D.MPQ", "locale-enUS.MPQ"], order);
-        Assert.Equal("locale-enUS.MPQ", Path.GetFileName(entry.PhysicalPath));
+        Assert.Equal(["common.MPQ", "patch-2.MPQ", "locale-enUS.MPQ", "patch-D.MPQ"], order);
+        Assert.Equal("patch-D.MPQ", Path.GetFileName(entry.PhysicalPath));
     }
 
     [Fact]
@@ -134,5 +134,54 @@ public sealed class GameUiCatalogTests : IDisposable
     public void AClientWithoutADataFolderYieldsNothing()
     {
         Assert.Empty(GameUiCatalog.Scan(_root, new FakeArchives([])));
+    }
+
+    [Fact]
+    public void PatchesLoadInTheClientsOwnOrderNotInAsciiOrder()
+    {
+        foreach (var file in new[]
+                 {
+                     "Data/patch-Z.MPQ", "Data/patch-2.MPQ", "Data/patch.MPQ", "Data/common.MPQ", "Data/expansion.MPQ",
+                     "Data/enUS/patch-enUS-3.MPQ", "Data/enUS/patch-enUS.MPQ", "Data/enUS/locale-enUS.MPQ",
+                     "Data/enUS/patch-enUS-10.MPQ", "Data/enUS/patch-enUS-2.MPQ",
+                 })
+        {
+            Touch(file);
+        }
+
+        var order = GameUiCatalog.DiscoverArchives(_root).Select(p => Path.GetFileName(p)!).ToArray();
+
+        Assert.Equal(
+            [
+                "common.MPQ", "expansion.MPQ", "patch.MPQ", "patch-2.MPQ", "patch-Z.MPQ",
+                "locale-enUS.MPQ", "patch-enUS.MPQ", "patch-enUS-2.MPQ", "patch-enUS-3.MPQ", "patch-enUS-10.MPQ",
+            ],
+            order);
+    }
+
+    [Fact]
+    public void AnythingAReaderThrowsIsContainedPerArchive()
+    {
+        Touch("Data/odd.MPQ");
+        Touch("Data/good.MPQ");
+        var archives = new ThrowingArchives(new FakeArchives(new()
+        {
+            ["good.MPQ"] = new() { ["(listfile)"] = "Interface\\FrameXML\\A.xml" },
+        }));
+
+        var entry = Assert.Single(GameUiCatalog.Scan(_root, archives));
+
+        Assert.Equal("good.MPQ", Path.GetFileName(entry.PhysicalPath));
+        Assert.Null(GameUiCatalog.Read(entry with { PhysicalPath = Path.Combine(_root, "Data", "odd.MPQ") }, archives));
+    }
+
+    private sealed class ThrowingArchives(IWoWArchiveReader inner) : IWoWArchiveReader
+    {
+        public bool TryRead(string archivePath, string entryPath, out byte[]? bytes)
+        {
+            if (Path.GetFileName(archivePath) == "odd.MPQ")
+                throw new NotSupportedException("unsupported archive");
+            return inner.TryRead(archivePath, entryPath, out bytes);
+        }
     }
 }

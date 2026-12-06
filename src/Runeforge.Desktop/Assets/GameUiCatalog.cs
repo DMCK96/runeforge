@@ -64,7 +64,8 @@ public static class GameUiCatalog
         if (Directory.Exists(interfaceRoot))
         {
             var loosePriority = archivePaths.Count;
-            foreach (var file in Directory.EnumerateFiles(interfaceRoot, "*.xml", SearchOption.AllDirectories))
+            var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MatchCasing = MatchCasing.CaseInsensitive };
+            foreach (var file in Directory.EnumerateFiles(interfaceRoot, "*.xml", options))
             {
                 var relative = System.IO.Path.GetRelativePath(clientRoot, file).Replace('/', '\\');
                 winners[relative] = new GameUiEntry(relative, GameFileSource.Loose, file, loosePriority);
@@ -81,26 +82,69 @@ public static class GameUiCatalog
             return File.Exists(entry.PhysicalPath) ? File.ReadAllBytes(entry.PhysicalPath) : null;
 
         var reader = archives ?? new ManagedMpqArchiveReader();
-        return reader.TryRead(entry.PhysicalPath, entry.Path, out var bytes) ? bytes : null;
+        try
+        {
+            return reader.TryRead(entry.PhysicalPath, entry.Path, out var bytes) ? bytes : null;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return null;
+        }
     }
 
-    /// <summary>Archives in load order: lowest priority first, later ones override earlier ones.</summary>
+    /// <summary>
+    /// Archives in load order, lowest priority first, so later ones override earlier ones: the archives in <c>Data</c>
+    /// (patches after the base archives), then those in the locale folder, then those in any other subfolder. Patches
+    /// order as the client does: <c>patch</c>, <c>patch-2</c> .. <c>patch-9</c>, <c>patch-A</c> .. <c>patch-Z</c>.
+    /// </summary>
     public static IReadOnlyList<string> DiscoverArchives(string clientRoot)
     {
         var data = System.IO.Path.Combine(clientRoot, "Data");
         if (!Directory.Exists(data))
             return [];
 
-        string Key(string path)
+        int FolderRank(string file)
         {
-            var relative = System.IO.Path.GetRelativePath(data, path).Replace('\\', '/');
-            var depth = relative.Count(c => c == '/');
-            return $"{depth}|{relative.ToLowerInvariant()}";
+            var relative = System.IO.Path.GetRelativePath(data, file).Replace('\\', '/');
+            var slash = relative.IndexOf('/');
+            if (slash < 0)
+                return 0;
+            return System.Text.RegularExpressions.Regex.IsMatch(relative[..slash], "^[a-z]{2}[A-Z]{2}$") ? 1 : 2;
         }
 
-        return [.. Directory.EnumerateFiles(data, "*", SearchOption.AllDirectories)
+        string Stem(string file) => System.IO.Path.GetFileNameWithoutExtension(file);
+
+        return [.. Directory.EnumerateFiles(data, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
             .Where(file => file.EndsWith(".mpq", StringComparison.OrdinalIgnoreCase))
-            .OrderBy(Key, StringComparer.Ordinal)];
+            .OrderBy(FolderRank)
+            .ThenBy(file => System.IO.Path.GetRelativePath(data, file).Replace('\\', '/').Contains('/')
+                ? System.IO.Path.GetDirectoryName(System.IO.Path.GetRelativePath(data, file))!.ToLowerInvariant()
+                : string.Empty, StringComparer.Ordinal)
+            .ThenBy(file => Stem(file).StartsWith("patch", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+            .ThenBy(Stem, new PatchOrder())];
+    }
+
+    private sealed class PatchOrder : IComparer<string>
+    {
+        public int Compare(string? x, string? y)
+        {
+            var left = (x ?? string.Empty).Split('-');
+            var right = (y ?? string.Empty).Split('-');
+            for (var i = 0; i < Math.Min(left.Length, right.Length); i++)
+            {
+                var leftNumber = int.TryParse(left[i], out var a);
+                var rightNumber = int.TryParse(right[i], out var b);
+                var compared = leftNumber && rightNumber
+                    ? a.CompareTo(b)
+                    : leftNumber != rightNumber
+                        ? (leftNumber ? -1 : 1)
+                        : string.Compare(left[i], right[i], StringComparison.OrdinalIgnoreCase);
+                if (compared != 0)
+                    return compared;
+            }
+
+            return left.Length.CompareTo(right.Length);
+        }
     }
 
     private static bool IsUiXml(string path) =>
@@ -117,7 +161,7 @@ public static class GameUiCatalog
             names = Encoding.UTF8.GetString(bytes).Split(['\r', '\n', ';'], StringSplitOptions.RemoveEmptyEntries);
             return true;
         }
-        catch (Exception ex) when (ex is InvalidDataException or IOException or Nmpq.MpqParsingException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             return false;
         }

@@ -51,7 +51,12 @@ internal sealed class WowMock
         function frameMethods:SetStatusBarTexture(t) self._barTexture = t end
         function frameMethods:SetStatusBarColor(r, g, b, a) self._barColor = r .. "," .. g .. "," .. b .. "," .. tostring(a) end
         function frameMethods:CreateTexture(name, layer, inherits) return new("Texture", name, self, true, layer, inherits) end
-        function frameMethods:CreateFontString(name, layer, inherits) return new("FontString", name, self, true, layer, inherits) end
+        function frameMethods:CreateFontString(name, layer, inherits)
+          if inherits ~= nil and not _KNOWN_TEMPLATES[inherits] then error("unknown font object: " .. inherits) end
+          local r = new("FontString", name, self, true, layer, inherits)
+          if inherits ~= nil then r._font = inherits end
+          return r
+        end
 
         function regionMethods:SetTexture(a, b, c, d)
           if type(a) == "number" then self._solid = a .. "," .. b .. "," .. c .. "," .. tostring(d)
@@ -60,7 +65,12 @@ internal sealed class WowMock
         function regionMethods:SetTexCoord(l, r, t, b) self._coords = l .. "," .. r .. "," .. t .. "," .. b end
         function regionMethods:SetVertexColor(r, g, b, a) self._vertex = r .. "," .. g .. "," .. b .. "," .. tostring(a) end
         function regionMethods:SetBlendMode(m) self._blend = m end
-        function regionMethods:SetText(t) self._text = t end
+        function regionMethods:SetText(t)
+          if self._kind == "FontString" and not self._font then error("Font not set") end
+          self._text = t
+        end
+        function regionMethods:SetFontObject(f) self._font = f end
+        function regionMethods:GetFont() return self._font end
         function regionMethods:SetJustifyH(j) self._justifyH = j end
         function regionMethods:SetJustifyV(j) self._justifyV = j end
 
@@ -68,6 +78,7 @@ internal sealed class WowMock
         UIParent._name = "UIParent"
         _G.UIParent = UIParent
 
+        GameFontNormal = {}
         _KNOWN_TEMPLATES = { UIPanelButtonTemplate = true, GameFontNormal = true }
         _KNOWN_KINDS = { Frame = true, Button = true, CheckButton = true, EditBox = true, ScrollFrame = true,
                          Slider = true, StatusBar = true, DressUpModel = true, Cooldown = true, MessageFrame = true }

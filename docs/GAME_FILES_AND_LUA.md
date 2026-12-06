@@ -7,7 +7,7 @@ Runeforge can browse the UI files of a game client, import a panel from them, an
 `Game Files` in the toolbar (or the CLI below) scans a client folder, the one that contains `Data`. It does not need `Wow.exe`, so custom clients such as Ascension's work.
 
 - Loose files: every `*.xml` under `Interface`.
-- Archives: every `Interface\*.xml` name in the `(listfile)` of each MPQ under `Data`. Archives load in this order, later ones override earlier ones: files in `Data`, then archives in subfolders (`area-52`, `enUS`, ...), each sorted by name. Loose files override archives.
+- Archives: every `Interface\*.xml` name in the `(listfile)` of each MPQ under `Data`. Archives load in this order, later ones override earlier ones: the archives in `Data` (base archives, then `patch`, `patch-2` .. `patch-9`, `patch-A` .. `patch-Z`), then the locale folder (`enUS`: locale archives, then `patch-enUS`, `patch-enUS-2`, ...), then any other subfolder such as `area-52`. Loose files override archives. The browser shows each file's winning copy.
 
 ![Game Files browser](images/game-files.png)
 
@@ -48,7 +48,11 @@ Fidelity notes, all reported as export diagnostics where they apply:
 - `inherits` templates are applied with a safe fallback: if the client does not have the template, the frame is created without it. The Wardrobe uses Ascension-only templates, so on a stock client those frames are plain.
 - Texture and status-bar files are written as client paths and must exist in the client. Project-owned artwork is not packaged by the Lua export yet.
 - Widget types 3.3.5a cannot create fall back to `Frame`; regions with no owner frame are skipped.
-- If the addon namespace equals a frame's global name, the namespace gets an `_Addon` suffix.
+- If the addon namespace equals a frame's global name or a built-in global (`print`, `select`, ...), the namespace gets an `_Addon` suffix.
+- A panel imported from Blizzard's own UI keeps the frames' global names, which can replace the originals in game, and its parents and templates may live in load-on-demand Blizzard addons; the export warns (`BLIZZARD_SOURCE`).
+- Artwork that is not a client path (`art/button.png`) is reported (`ARTWORK_NOT_PACKAGED`); it will be blank in game.
+- FontStrings without a font object get `GameFontNormal`, so literal text never fails with "Font not set". A `text` value that looks like a global string token (`CANCEL`) is looked up in `_G`, as FrameXML does.
+- Hook names that are Lua keywords are refused. When a re-export finds hooks missing in `Hooks.lua` it appends guarded stubs (`NS.Hooks.X = NS.Hooks.X or function(frame) end`), so a hook you wrote in any style is never replaced.
 
 ## Testing
 

@@ -657,7 +657,17 @@ public partial class MainWindow : Window
         }
 
         vm.Status = $"Scanning the UI files in {root} ...";
-        var entries = await Task.Run(() => GameUiCatalog.Scan(root));
+        IReadOnlyList<GameUiEntry> entries;
+        try
+        {
+            entries = await Task.Run(() => GameUiCatalog.Scan(root));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            vm.Status = $"Could not scan {root}: {ex.Message}";
+            return;
+        }
+
         if (entries.Count == 0)
         {
             vm.Status = $"No UI XML files were found in {root}. Pick the folder that contains Data.";
@@ -667,7 +677,16 @@ public partial class MainWindow : Window
         _gameClientRoot = root;
         var chosen = await new GameFilesWindow(root, entries).ShowDialog<GameUiEntry?>(this);
         if (chosen is not null)
-            vm.ImportGameUi(chosen);
+        {
+            try
+            {
+                vm.ImportGameUi(chosen);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                vm.Status = $"Could not import {chosen.FileName}: {ex.Message}";
+            }
+        }
         else
             vm.Status = "Game file import cancelled.";
     }
