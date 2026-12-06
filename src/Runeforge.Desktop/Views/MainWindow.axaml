@@ -76,6 +76,8 @@
                 <Button Content="Save As" Click="OnSaveAsClick" ToolTip.Tip="Save to a new file" />
                 <Button Content="Game Files" Click="OnGameFilesClick"
                         ToolTip.Tip="Browse a game client's UI files (loose and inside MPQ archives) and import a panel" />
+                <Button Content="Addon" Click="OnSimulateAddonClick"
+                        ToolTip.Tip="Run an addon folder (its toc and Lua) in the simulator with mock data, one design state per tab" />
 
                 <Button Content="Export" ToolTip.Tip="Export presentation and runtime contracts">
                     <Button.Flyout>
@@ -84,6 +86,7 @@
                             <MenuItem Header="WoW 3.3.5a — BLP2/DXT5 (preserve source resolution)…" Click="OnExportWow335PreserveClick" />
                             <MenuItem Header="WoW 3.3.5a — Legacy TGA…" Click="OnExportWow335TgaClick" />
                             <MenuItem Header="WoW 3.3.5a — Lua addon…" Click="OnExportLuaClick" />
+                            <MenuItem Header="WoW 3.3.5a — Addon layout (FrameXML with templates)…" Click="OnExportFrameXmlClick" />
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
@@ -359,6 +362,19 @@
                                     <Button Content="Rename" Click="OnRenameStateClick" Margin="0,0,4,4" />
                                     <Button Content="Delete" Click="OnDeleteStateClick" Margin="0,0,4,4" />
                                 </WrapPanel>
+                            </StackPanel>
+                        </Expander>
+
+                        <Expander Header="Addon layout" Margin="0,4,0,0" IsVisible="{Binding IsDesignWorkspace}">
+                            <StackPanel Spacing="5" Margin="0,6,0,0">
+                                <TextBlock Text="Make a template from the selected frame" TextWrapping="Wrap" />
+                                <TextBox x:Name="TemplateNameBox" PlaceholderText="Template name, e.g. CoAEnchantingItemRowTemplate" />
+                                <TextBox x:Name="TemplateCopiesBox" PlaceholderText="Runtime copies to remove (comma separated)" />
+                                <Button Content="Make template" Click="OnMakeTemplateClick" />
+                                <TextBlock Text="Bindings the panel's code looks up (one per line)" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                <TextBox AcceptsReturn="True" MinHeight="80" Classes="mono"
+                                         Text="{Binding BindingsText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                                <TextBlock Text="{Binding BindingProblems}" Foreground="#E07B67" TextWrapping="Wrap" />
                             </StackPanel>
                         </Expander>
 

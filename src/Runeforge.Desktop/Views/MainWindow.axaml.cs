@@ -9,6 +9,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
+using Runeforge.Sim;
 using Runeforge.Desktop.Assets;
 using Runeforge.Core.Geometry;
 using Runeforge.Core.Export;
@@ -700,6 +701,92 @@ public partial class MainWindow : Window
         }
         else
             vm.Status = "Game file import cancelled.";
+    }
+
+    private async void OnSimulateAddonClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } vm)
+            return;
+
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Choose the addon folder (the one with the .toc)",
+            AllowMultiple = false,
+        });
+        if (folders.Count == 0 || folders[0].Path.LocalPath is not { Length: > 0 } folder)
+            return;
+
+        var addon = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
+        var toc = File.Exists(Path.Combine(folder, addon + ".toc"))
+            ? addon + ".toc"
+            : Directory.EnumerateFiles(folder, "*.toc").Select(Path.GetFileName).FirstOrDefault();
+        if (toc is null)
+        {
+            vm.Status = $"{folder} has no .toc file.";
+            return;
+        }
+
+        var root = _gameClientRoot ?? (vm.WoWClientPath.Length > 0 ? vm.WoWClientPath : null);
+        var data = addon.Equals("CoAItemProbe", StringComparison.OrdinalIgnoreCase) ? MockGenerators.Enchanting() : MockGenerators.Default();
+        vm.Status = $"Simulating {addon} ...";
+        var (project, errors) = await Task.Run(() =>
+        {
+            var environment = root is not null && Directory.Exists(Path.Combine(root, "Data"))
+                ? new ClientEnvironment(GameUiCatalog.Scan(root, null, [".xml", ".lua", ".toc"]), root)
+                : null;
+            var result = AddonSimulation.Run(folder, toc, data, AddonTabs.FromData(data), environment, out var problems);
+            return (result, problems);
+        });
+        vm.LoadAddonSimulation(project, $"Simulated {addon}: {project.Frames.Count} frames, {project.Editor.DesignStates.Count} tabs, {errors.Count} errors.");
+    }
+
+    private async void OnExportFrameXmlClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } vm)
+            return;
+
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Choose an output folder named after the addon (for example CoAItemProbe)",
+            AllowMultiple = false,
+        });
+        if (folders.Count == 0 || folders[0].Path.LocalPath is not { Length: > 0 } destination)
+            return;
+
+        var addon = Path.GetFileName(Path.TrimEndingDirectorySeparator(destination));
+        var projectFolder = vm.ProjectPath.Length > 0 ? Path.GetDirectoryName(vm.ProjectPath)! : Environment.CurrentDirectory;
+        var xmlName = $"{vm.Project.Name}.xml";
+        try
+        {
+            var diagnostics = FrameXmlPackage.Write(vm.Project, projectFolder, destination, addon, xmlName);
+            var errors = diagnostics.Where(d => d.Severity == ExportSeverity.Error).ToArray();
+            vm.Status = errors.Length > 0
+                ? $"Export blocked: {string.Join(" ", errors.Take(3).Select(d => $"{d.Code}: {d.Message}"))}"
+                : $"Wrote {xmlName} to {destination}; add it to the addon's toc before its Lua files ({diagnostics.Count} warning(s)).";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            vm.Status = $"Addon layout export failed safely: {ex.Message}";
+        }
+    }
+
+    private void OnMakeTemplateClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } vm)
+            return;
+        if (vm.SelectedName is not { } source)
+        {
+            vm.Status = "Select the frame to make a template from.";
+            return;
+        }
+
+        var name = TemplateNameBox.Text?.Trim() ?? string.Empty;
+        var copies = (TemplateCopiesBox.Text ?? string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (vm.MakeTemplate(source, name, copies))
+        {
+            TemplateNameBox.Text = string.Empty;
+            TemplateCopiesBox.Text = string.Empty;
+        }
     }
 
     private async void OnExportLuaClick(object? sender, RoutedEventArgs e)

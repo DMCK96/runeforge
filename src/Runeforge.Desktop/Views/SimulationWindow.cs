@@ -107,7 +107,8 @@ public sealed class SimulationWindow : Window
         _problems.ItemsSource = _session.Missing.OrderByDescending(p => p.Value).Select(p => $"missing API  {p.Key}  x{p.Value}")
             .Concat(_session.World!.MissingTemplates.Select(t => $"missing template  {t}"))
             .Concat(_session.PlaceholderStrings.Select(s => $"undefined string  {s}  (shown as its name; set it under globals)"))
-            .Concat(_session.Errors).ToArray();
+            .Concat(_session.Errors)
+            .Concat(_session.World!.SentAddonMessages.Select(m => $"sent {m.Prefix} {m.Message}")).ToArray();
         _status.Text = $"{(ok ? "Ran" : "Ran with errors")}: {panel.Frames.Count} frames, {_session.Errors.Count} errors, {_session.Missing.Count} missing APIs. {_session.EnvironmentErrors} errors came from the client's own base UI and are not shown. Edits you make in the editor are kept when you run again.";
         _apply(panel, $"Simulated {_session.Target.FileName}: {panel.Frames.Count} frames.");
         Finished = true;
