@@ -338,7 +338,7 @@ internal static class Program
         {
             if (frameXmlIndex + 4 >= args.Length)
             {
-                Console.Error.WriteLine("Usage: Runeforge --export-framexml <project.runeforge.json> <output folder> <addon name> <file.xml>");
+                Console.Error.WriteLine("Usage: Runeforge --export-framexml <project.runeforge.json> <output folder> <addon name> <file.xml> [--client <client folder>]");
                 return 2;
             }
 
@@ -350,8 +350,10 @@ internal static class Program
                 return 2;
             }
 
+            var clientIndex = Array.IndexOf(args, "--client");
+            var globals = clientIndex >= 0 && clientIndex + 1 < args.Length ? ClientGlobals.Scan(Path.GetFullPath(args[clientIndex + 1])) : null;
             var diagnostics = FrameXmlPackage.Write(parsedProject.Project!, Path.GetDirectoryName(projectPath)!, Path.GetFullPath(args[frameXmlIndex + 2]),
-                args[frameXmlIndex + 3], args[frameXmlIndex + 4]);
+                args[frameXmlIndex + 3], args[frameXmlIndex + 4], globals is null ? null : globals.Contains);
             foreach (var diagnostic in diagnostics)
                 Console.WriteLine($"{diagnostic.Severity.ToString().ToUpperInvariant()} {diagnostic.Code}: {diagnostic.Message}");
             return diagnostics.Any(d => d.Severity == Runeforge.Core.Export.ExportSeverity.Error) ? 1 : 0;

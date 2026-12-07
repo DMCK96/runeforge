@@ -5,7 +5,7 @@ The CoA Enchanting window (Workbench, Dissolve and Ledger tabs) is built in Lua 
 ## Files
 
 - `data.json`: the mock data the window is run with. It was written by `Runeforge --mock-data enchanting data.json`; edit it and run again. Keys the window reads: `startup` (slash commands or Lua run after the addon loads), `tabs` (`id`, `name` and `startup` for each tab, which becomes one design state), `addonMessages` (the server's `COAAFX` and `COADIS` replies, delivered as `CHAT_MSG_ADDON`), `items`, `bags`, `equipped` and `spells` (what `GetItemInfo`, `GetContainerItemLink`, `GetInventoryItemLink` and `GetSpellInfo` answer), `player` and `globals`.
-- `CoAEnchantingWindow.runeforge.json`: the window as the simulator built it, three tabs, 335 frames, 134 of them made by stock templates (locked in the editor, because the client recreates them).
+- `CoAEnchantingWindow.runeforge.json`: the window as the simulator built it, three tabs, 335 frames, 173 of them made by stock templates (locked in the editor, because the client recreates them).
 
 ## Run it
 

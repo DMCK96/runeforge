@@ -758,7 +758,11 @@ public partial class MainWindow : Window
         var xmlName = $"{vm.Project.Name}.xml";
         try
         {
-            var diagnostics = FrameXmlPackage.Write(vm.Project, projectFolder, destination, addon, xmlName);
+            var clientRoot = _gameClientRoot ?? (vm.WoWClientPath.Length > 0 ? vm.WoWClientPath : null);
+            var globals = clientRoot is not null && Directory.Exists(Path.Combine(clientRoot, "Data"))
+                ? await Task.Run(() => ClientGlobals.Scan(clientRoot))
+                : null;
+            var diagnostics = FrameXmlPackage.Write(vm.Project, projectFolder, destination, addon, xmlName, globals is null ? null : globals.Contains);
             var errors = diagnostics.Where(d => d.Severity == ExportSeverity.Error).ToArray();
             vm.Status = errors.Length > 0
                 ? $"Export blocked: {string.Join(" ", errors.Take(3).Select(d => $"{d.Code}: {d.Message}"))}"

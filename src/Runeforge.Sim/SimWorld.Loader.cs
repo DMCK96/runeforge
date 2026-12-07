@@ -454,6 +454,8 @@ public sealed partial class SimWorld
 
         var name = (string?)label.Attribute("name");
         var region = Create(SimKind.FontString, name is null ? null : ExpandName(name, item), item, null);
+        if (label.Attribute(TemplateExpander.InheritedAttribute) is not null)
+            region.TemplateOwner = item.TemplateOwner ?? item;
         region.DrawLayer = "ARTWORK";
         region.Text = item.Text;
         if ((string?)label.Attribute("parentKey") is { Length: > 0 } key)
@@ -471,6 +473,8 @@ public sealed partial class SimWorld
 
             var textureName = (string?)texture.Attribute("name");
             var region = Create(SimKind.Texture, textureName is null ? null : ExpandName(textureName, item), item, null);
+            if (texture.Attribute(TemplateExpander.InheritedAttribute) is not null)
+                region.TemplateOwner = item.TemplateOwner ?? item;
             region.FontObject = state + "Texture";
             region.Texture = (string?)texture.Attribute("file");
             region.SetAllPoints = true;

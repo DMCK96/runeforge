@@ -80,4 +80,25 @@ public class TemplateProvenanceTests
         Assert.False(project.Find("Inst")!.FromTemplate);
         Assert.Contains(project.Frames, f => f.Parent == "Inst" && f.FromTemplate);
     }
+
+    [Fact]
+    public void AButtonsLabelAndStateTexturesFromATemplateAreMarkedButItsOwnAreNot()
+    {
+        var world = Load("""
+            <Button name="TabTemplate" virtual="true">
+              <ButtonText name="$parentText"/>
+              <HighlightTexture name="$parentHighlightTexture" file="Interface\Highlight"/>
+            </Button>
+            <Button name="Tab" inherits="TabTemplate" parent="UIParent" text="Go">
+              <NormalTexture file="Interface\Own"/>
+            </Button>
+            """);
+
+        var project = world.Snapshot(0);
+
+        Assert.True(project.Find("TabText")!.FromTemplate);
+        Assert.True(project.Find("TabHighlightTexture")!.FromTemplate);
+        var own = project.Frames.Single(f => f.Parent == "Tab" && f.Visual?.Texture?.File == @"Interface\Own");
+        Assert.False(own.FromTemplate);
+    }
 }

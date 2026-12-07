@@ -573,6 +573,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-Panel-MinimizeButton-Up"
@@ -594,6 +595,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-Panel-MinimizeButton-Down"
@@ -615,6 +617,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight"
@@ -1265,6 +1268,7 @@
           "offsetY": 2
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight"
@@ -1284,6 +1288,7 @@
       "offsetY": 2,
       "visible": true,
       "kind": "FONTSTRING",
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": "Workbench",
@@ -1501,6 +1506,7 @@
           "offsetY": 2
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight"
@@ -1520,6 +1526,7 @@
       "offsetY": 2,
       "visible": true,
       "kind": "FONTSTRING",
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": "Dissolve",
@@ -1737,6 +1744,7 @@
           "offsetY": 2
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight"
@@ -1756,6 +1764,7 @@
       "offsetY": 2,
       "visible": true,
       "kind": "FONTSTRING",
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": "Ledger",
@@ -2067,6 +2076,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Up"
@@ -2088,6 +2098,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Down"
@@ -2109,6 +2120,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Highlight"
@@ -2130,6 +2142,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Disabled"
@@ -2166,6 +2179,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
@@ -2187,6 +2201,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Down"
@@ -2208,6 +2223,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Highlight"
@@ -2229,6 +2245,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Disabled"
@@ -2584,6 +2601,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -2730,6 +2748,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -2967,6 +2986,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -3113,6 +3133,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -3350,6 +3371,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -3496,6 +3518,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -3733,6 +3756,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -3879,6 +3903,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -4116,6 +4141,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -4262,6 +4288,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -4499,6 +4526,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -4645,6 +4673,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": null,
@@ -5268,6 +5297,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Down"
@@ -5289,6 +5319,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Highlight"
@@ -5310,6 +5341,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Disabled"
@@ -5346,6 +5378,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
@@ -5387,6 +5420,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Highlight"
@@ -5408,6 +5442,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Disabled"
@@ -6374,6 +6409,7 @@
           "offsetY": 1
         }
       ],
+      "fromTemplate": true,
       "visual": {
         "text": {
           "text": "Dissolve",
@@ -6914,6 +6950,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Down"
@@ -6935,6 +6972,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Highlight"
@@ -6971,6 +7009,7 @@
       "kind": "TEXTURE",
       "setAllPoints": true,
       "anonymous": true,
+      "fromTemplate": true,
       "visual": {
         "texture": {
           "file": "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Down"

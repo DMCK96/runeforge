@@ -11,9 +11,11 @@ public static class FrameXmlPackage
 {
     private const double TexelsPerUiPixel = 2;
 
-    public static IReadOnlyList<ExportDiagnostic> Write(Project project, string projectFolder, string outputFolder, string addonName, string xmlFileName)
+    /// <param name="isClientGlobal">True for a name the client already defines; export refuses to reuse one. Null skips the check.</param>
+    public static IReadOnlyList<ExportDiagnostic> Write(Project project, string projectFolder, string outputFolder, string addonName, string xmlFileName,
+        Func<string, bool>? isClientGlobal = null)
     {
-        var export = FrameXmlExporter.Build(project, new FrameXmlExportOptions($@"Interface\AddOns\{addonName}\Art"));
+        var export = FrameXmlExporter.Build(project, new FrameXmlExportOptions($@"Interface\AddOns\{addonName}\Art", isClientGlobal));
         var diagnostics = new List<ExportDiagnostic>(export.Diagnostics);
         var art = ArtReferences(project);
         foreach (var asset in art.Keys)

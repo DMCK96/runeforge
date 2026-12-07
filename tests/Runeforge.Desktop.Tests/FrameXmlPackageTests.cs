@@ -49,6 +49,17 @@ public sealed class FrameXmlPackageTests : IDisposable
         Assert.False(File.Exists(Path.Combine(output, "W.xml")));
     }
 
+    [Fact]
+    public void ANameTheClientAlreadyDefinesStopsTheExportAndNothingIsWritten()
+    {
+        var output = Path.Combine(_root, "out3");
+
+        var diagnostics = FrameXmlPackage.Write(Window(null), _root, output, "CoAItemProbe", "W.xml", name => name == "CoAEnchantingFrame");
+
+        Assert.Contains(diagnostics, d => d.Code == "name-taken" && d.Severity == ExportSeverity.Error);
+        Assert.False(File.Exists(Path.Combine(output, "W.xml")));
+    }
+
     private static string Repository()
     {
         for (var at = new DirectoryInfo(AppContext.BaseDirectory); at is not null; at = at.Parent)
