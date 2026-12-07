@@ -456,6 +456,7 @@ public sealed partial class SimWorld
         var region = Create(SimKind.FontString, name is null ? null : ExpandName(name, item), item, null);
         if (label.Attribute(TemplateExpander.InheritedAttribute) is not null)
             region.TemplateOwner = item.TemplateOwner ?? item;
+        region.Tag = "ButtonText";
         region.DrawLayer = "ARTWORK";
         region.Text = item.Text;
         if ((string?)label.Attribute("parentKey") is { Length: > 0 } key)

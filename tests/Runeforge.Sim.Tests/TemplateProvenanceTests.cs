@@ -101,4 +101,25 @@ public class TemplateProvenanceTests
         var own = project.Frames.Single(f => f.Parent == "Tab" && f.Visual?.Texture?.File == @"Interface\Own");
         Assert.False(own.FromTemplate);
     }
+
+    [Fact]
+    public void AButtonsLabelRegionIsMarkedAsButtonTextAndStaysVisibleWithItsText()
+    {
+        var world = Load("""
+            <Button name="TabTemplate" virtual="true"><ButtonText name="$parentText"/></Button>
+            <Button name="Tab" inherits="TabTemplate" parent="UIParent" text="Go"/>
+            <Button name="Own" parent="UIParent" text="Mine"><ButtonText name="$parentText"/></Button>
+            """);
+
+        var project = world.Snapshot(0);
+
+        Assert.Equal("ButtonText", project.Find("TabText")!.WidgetType);
+        Assert.True(project.Find("TabText")!.FromTemplate);
+        Assert.True(project.Find("TabText")!.Visible);
+        Assert.Equal("Go", project.Find("TabText")!.Visual!.Text!.Text);
+        Assert.Equal("ButtonText", project.Find("OwnText")!.WidgetType);
+        Assert.False(project.Find("OwnText")!.FromTemplate);
+        Assert.Equal("Mine", project.Find("OwnText")!.Visual!.Text!.Text);
+        Assert.Null(project.Find("Own")!.Visual?.Text);
+    }
 }

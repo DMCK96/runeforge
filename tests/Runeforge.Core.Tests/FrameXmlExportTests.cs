@@ -165,4 +165,34 @@ public class FrameXmlExportTests
         Assert.Contains(export.Diagnostics, d => d.Severity == ExportSeverity.Error && d.Code == "anchor-target-missing");
         Assert.Equal(string.Empty, export.Xml);
     }
+
+    [Fact]
+    public void AButtonsTextComesFromItsButtonTextRegionAndOnlyAnOwnRegionIsWritten()
+    {
+        var project = new Project
+        {
+            Name = "Win",
+            Frames =
+            [
+                new FrameDef { Name = "Win", Width = 300, Height = 100 },
+                new FrameDef { Name = "WinGo", Parent = "Win", Kind = FrameKind.BUTTON, Width = 80, Height = 24, Inherits = "TabTemplate" },
+                new FrameDef { Name = "WinGoText", Parent = "WinGo", Kind = FrameKind.FONTSTRING, WidgetType = "ButtonText", FromTemplate = true,
+                    Visual = new FrameVisual { Text = new TextVisual("Workbench", null, null, null) } },
+                new FrameDef { Name = "WinOwn", Parent = "Win", Kind = FrameKind.BUTTON, Width = 80, Height = 24 },
+                new FrameDef { Name = "WinOwnText", Parent = "WinOwn", Kind = FrameKind.FONTSTRING, WidgetType = "ButtonText",
+                    Visual = new FrameVisual { Text = new TextVisual("Mine", null, null, "GameFontNormal") } },
+            ],
+        };
+
+        var root = Root(FrameXmlExporter.Build(project, Options));
+
+        var go = root.Descendants(Ui + "Button").Single(e => (string?)e.Attribute("name") == "$parentGo");
+        Assert.Equal("Workbench", (string?)go.Attribute("text"));
+        Assert.Empty(go.Descendants(Ui + "ButtonText"));
+        Assert.Empty(go.Descendants(Ui + "FontString"));
+        var own = root.Descendants(Ui + "Button").Single(e => (string?)e.Attribute("name") == "$parentOwn");
+        Assert.Equal("Mine", (string?)own.Attribute("text"));
+        Assert.Equal("$parentText", (string?)own.Element(Ui + "ButtonText")!.Attribute("name"));
+        Assert.Empty(own.Descendants(Ui + "FontString"));
+    }
 }

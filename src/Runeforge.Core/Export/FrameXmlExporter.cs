@@ -140,8 +140,12 @@ public static class FrameXmlExporter
 
             WriteRegionChildren(frame, element);
 
+            var label = frame.Kind == FrameKind.BUTTON ? _children[frame.Name].FirstOrDefault(IsButtonText) : null;
+            if (label?.Visual?.Text?.Text is { Length: > 0 } labelText)
+                element.SetAttributeValue("text", labelText);
+
             var children = _children[frame.Name].Where(c => !c.FromTemplate).ToList();
-            var regions = children.Where(IsRegion).ToList();
+            var regions = children.Where(c => IsRegion(c) && !IsButtonText(c)).ToList();
             if (regions.Count > 0)
             {
                 var layers = new XElement(Ui + "Layers");
@@ -162,8 +166,13 @@ public static class FrameXmlExporter
             var frames = children.Where(c => !IsRegion(c)).ToList();
             if (frames.Count > 0)
                 element.Add(new XElement(Ui + "Frames", frames.Select(Write)));
+            if (label is { FromTemplate: false })
+                element.Add(Write(label));
             return element;
         }
+
+        /// <summary>A button's label region: written as the button's <c>text</c> and, when it is the button's own, as a <c>ButtonText</c> element.</summary>
+        private static bool IsButtonText(FrameDef frame) => frame.Kind == FrameKind.FONTSTRING && frame.WidgetType == "ButtonText";
 
         private static bool IsRegion(FrameDef frame) => frame.Kind is FrameKind.TEXTURE or FrameKind.FONTSTRING;
 

@@ -1289,6 +1289,7 @@
       "visible": true,
       "kind": "FONTSTRING",
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": "Workbench",
@@ -1527,6 +1528,7 @@
       "visible": true,
       "kind": "FONTSTRING",
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": "Dissolve",
@@ -1765,6 +1767,7 @@
       "visible": true,
       "kind": "FONTSTRING",
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": "Ledger",
@@ -2602,6 +2605,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -2749,6 +2753,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -2987,6 +2992,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -3134,6 +3140,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -3372,6 +3379,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -3519,6 +3527,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -3757,6 +3766,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -3904,6 +3914,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -4142,6 +4153,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -4289,6 +4301,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -4527,6 +4540,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -4674,6 +4688,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": null,
@@ -6410,6 +6425,7 @@
         }
       ],
       "fromTemplate": true,
+      "widgetType": "ButtonText",
       "visual": {
         "text": {
           "text": "Dissolve",
